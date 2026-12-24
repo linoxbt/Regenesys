@@ -42,9 +42,9 @@ KINDS = ["A", "deaf", "B", "C-audio", "C-text"]
 VOICE, TEXT = lambda c: f"flac-{c}".encode(), {f"c{i}": f"words {i}" for i in range(6)}
 
 
-def go(folder, ask, **k):
+def go(folder, ask, limit=None, **k):
     k = {"models": ["gemini-3.8-flash"], "kinds": KINDS, "max_usd": 5, **k}
-    return run_ai.run(folder, VOICE, ask, k["models"], k["kinds"], TEXT, {"ego": {"red": "x"}}, k["max_usd"],
+    return run_ai.run(folder, VOICE, ask, k["models"], k["kinds"], TEXT, {"ego": {"red": "x"}}, k["max_usd"], limit,
                       log=lambda *_: None)
 
 
@@ -59,7 +59,7 @@ def test_dry_run_sends_nothing_and_writes_nothing(folder):
 def test_spending_stops_before_the_cap(folder):
     sent = []
     with pytest.raises(SystemExit, match="Stopped"):
-        go(folder, lambda m, p: sent.append(1) or reply(out=run_ai.MAX_OUT), max_usd=0.5)
+        go(folder, lambda m, p: sent.append(1) or reply(out=run_ai.MAX_OUT), max_usd=0.5, limit=5)
     spent = sum(json.loads(x)["usd"] for x in (folder / "ai.jsonl").read_text().splitlines())
     assert len(sent) > 1 and spent <= 0.5
 
@@ -203,3 +203,14 @@ def test_small_paid_run_says_what_the_whole_test_would_cost(folder):
     run_ai.run(folder, VOICE, lambda m, p: reply(), ["gemini-3.8-flash"], ["A"], TEXT, {}, 5, limit=2, log=said.append)
     one = run_ai.cost(1000, 10, "gemini-3.8-flash")
     assert f"all 5 clips would come to ${one * 15:.2f}" in said[0]
+
+
+def test_test_that_cannot_finish_is_never_started(folder):
+    """The guess for both models was $25 against a $10 cap. It would have stopped partway, with the money gone."""
+    sent = []
+    with pytest.raises(SystemExit, match="Nothing was sent"):
+        go(folder, lambda m, p: sent.append(1) or reply(), max_usd=0.5)
+    assert not sent
+    go(folder, lambda m, p: reply(), max_usd=0.5, limit=1)          # real prices turn out far lower than the guess
+    go(folder, lambda m, p: reply(), max_usd=0.5)
+    assert len((folder / "ai.jsonl").read_text().splitlines()) == 75

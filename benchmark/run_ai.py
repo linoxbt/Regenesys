@@ -15,6 +15,7 @@ Every clip is asked in three picture orders. Raw answers, prompts and model vers
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import io
 import json
@@ -26,7 +27,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "packages")]
-from core.scenes import Scene, png  # noqa: E402
+from core.scenes import Scene, png as draw  # noqa: E402
+
+png = functools.cache(draw)      # the same few hundred pictures, asked for thousands of times
 
 NAMES = {"ego": "Eggon", "hau": "Hausa"}
 SHUFFLES = 3
@@ -153,6 +156,21 @@ def run(folder: Path, voice, ask, models: list[str], kinds: list[str], transcrip
     old = [json.loads(x) for x in out.read_text().splitlines()] if out.exists() else []
     done = {(a["kind"], a["model"], a["clip_id"], a["shuffle"]) for a in old}
     spent = sum(a["usd"] for a in old)
+    if ask and limit is None:
+        # A test that runs out of money halfway is money wasted. What was really paid so far replaces the guess where there is any.
+        paid = {}
+        for a in old:
+            paid.setdefault((a["model"], a["kind"]), []).append(a["usd"])
+        left = 0.0
+        for model in models:
+            for kind in kinds:
+                asked = [(c, n) for c in clips for n in range(SHUFFLES) if (kind, model, c["clip_id"], n) not in done]
+                real = paid.get((model, kind))
+                left += sum(sum(real) / len(real) if real else estimate(build(kind, c, orders(c["clip_id"])[n], rounds, clips, voice, transcripts, words),
+                                                                          model, c["duration_ms"] / 1000) for c, n in asked)
+        if spent + left > max_usd:
+            raise SystemExit(f"Not started: finishing would cost about ${spent + left:.2f}, over the ${max_usd:.2f} cap. Nothing was sent. "
+                             "Run a few clips first with --limit 2, which replaces the guess with real prices, or raise the cap.")
     planned = calls = 0
     for model in models:
         for kind in kinds:
