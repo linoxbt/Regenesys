@@ -26,6 +26,16 @@ def test_scripted_listener_finds_the_picture_from_the_sound_alone(seed):
         assert understand(flac, six, other)["language_ok"] == "no"
 
 
+@pytest.mark.parametrize("seed", range(6))
+def test_scripted_speech_survives_a_phones_compression_and_a_skip(seed):
+    """It once used tones that Opus throws away, so every clip from a real browser failed."""
+    six, target = pictures(seed)
+    wav = synthetic_speech(six[target], "hau", random.Random(seed))
+    phone = audio.ffmpeg(["-i", "pipe:0", "-af", "aselect='not(between(t,2.5,2.53))',asetpts=N/SR/TB", "-ar", "48000",
+                          "-c:a", "libopus", "-b:a", "48k", "-f", "webm", "pipe:1"], wav)
+    assert understand(audio.process(phone).flac, six, "hau") == {"pick": target, "language_ok": "yes"}
+
+
 def test_scripted_mumble_means_nothing():
     six, _ = pictures(1)
     flac = audio.process(synthetic_speech(None, "ego", random.Random(1))).flac

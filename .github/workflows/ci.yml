@@ -64,6 +64,22 @@ jobs:
       - run: python scripts/local_round.py --epoch 60
       - run: scripts/localnet.sh stop
         if: always()
+  round-phones: # the same round, with four people using the real app in browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: npm ci --prefix web && npm run build --prefix web
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: python scripts/local_round.py --epoch 60 --phones
+      - run: scripts/localnet.sh stop
+        if: always()
   private:
     runs-on: ubuntu-latest
     timeout-minutes: 5

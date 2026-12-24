@@ -2,6 +2,29 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, core phase 3: the phone app on the subnet
+
+**Built**
+
+- The real app now works on top of the miner. `scripts/local_round.py --phones` runs the whole round with four of the scripted people in phone-sized browsers: an Eggon speaker, a Hausa speaker and two listeners, half of them on the draft Hausa screens. They only press the app's own buttons
+- A consent screen for the subnet, version 3.0. It says results go on a public record, and that test tokens have no cash value. Older consent doesn't count there
+- The app shows the test tokens the chain holds for that person. The number is read from the chain, never worked out by us
+- The record now notes when the chain paid, and in what shares
+
+**Went wrong**
+
+- **A new epoch's weights could replace the old ones before the chain had paid on them.** Everyone in the older epoch would have earned nothing. The next epoch now waits for the chain
+- **Anyone who earned enough got a validator permit, and the station let any permit holder ask people for recordings.** On a small subnet that's nearly everyone. The owner now names the validators a station trusts
+- The made-up tones didn't survive phone audio compression, so every browser clip failed at first. That was the test's fault, not the app's
+- The first version showed a share of the pay, which drops to zero in every quiet epoch. It shows tokens earned instead
+
+**Decided**
+
+- The microphone in this test is synthetic and the ears are a decoder. Everything between them is the real app
+- One speaker loses signal, closes the page and comes back. Another deletes everything at the end, and both programs are searched for leftover copies
+
+**Not done:** no real phone, no iPhone browser, no real people. Gate 3 needs them.
+
 ## 24 December, core phase 2: miner, validator and pay
 
 **Built**

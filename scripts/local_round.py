@@ -4,6 +4,7 @@
     python scripts/local_round.py --open            open weights, for machines that can't reach api.drand.sh
     python scripts/local_round.py                   hidden weights (commit-reveal), as on testnet
     python scripts/local_round.py --open --save evidence/runs      also keep the record
+    python scripts/local_round.py --open --phones   four of them use the real app, in real phone-sized browsers. Build web/ first
 
 SIMULATED. Nobody here is a person. Scripted phones "speak" by playing tones that spell out a picture, in a made-up code
 for each language, and others decode them. The language rates are made up too. It proves the machinery, not that people
@@ -12,6 +13,7 @@ understand each other. The station and the validator are separate programs that 
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -26,6 +28,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import bittensor as bt
@@ -42,7 +45,8 @@ from scripts.chain_check import LOCAL, Wallet, bank, send  # noqa: E402
 from station.store import Station  # noqa: E402
 
 RATE = 16000
-MARK = {"ego": 7500, "hau": 7700}       # a tone that says which made-up code this is
+MARK = {"ego": 6200, "hau": 6400}       # a tone that says which made-up code this is
+SPELL = [3300 + 170 * i for i in range(16)]     # above the tune, and below what a phone's compression throws away
 RATES = {"simulated": True, "note": "Made up for a local test. Not a measurement of anything.", "languages": {
     "ego": {"native_right": 190, "native_n": 200, "ai_right": 60, "ai_n": 200},
     "hau": {"native_right": 190, "native_n": 200, "ai_right": 130, "ai_n": 200}}}
@@ -52,7 +56,7 @@ RATES = {"simulated": True, "note": "Made up for a local test. Not a measurement
 
 def bits(picture: dict, language: str) -> np.ndarray:
     h = hashlib.sha256((language + json.dumps(picture, sort_keys=True)).encode()).digest()
-    return np.unpackbits(np.frombuffer(h[:3], np.uint8))
+    return np.unpackbits(np.frombuffer(h[:2], np.uint8))
 
 
 def synthetic_speech(picture: dict | None, language: str, rng: random.Random, seconds: float = 6) -> bytes:
@@ -60,35 +64,39 @@ def synthetic_speech(picture: dict | None, language: str, rng: random.Random, se
     t = np.arange(int(RATE * 0.2)) / RATE
     tune = np.concatenate([sum(np.sin(2 * np.pi * rng.uniform(150, 3000) * t) for _ in range(3)) for _ in range(int(seconds / 0.2))])
     t = np.arange(len(tune)) / RATE
-    tones = [MARK[language]] + [4000 + 140 * i for i, on in enumerate(bits(picture, language) if picture else []) if on]
-    sound = 0.08 * tune + 0.03 * sum(np.sin(2 * np.pi * f * t) for f in tones)
+    tones = [MARK[language]] + [f for f, on in zip(SPELL, bits(picture, language) if picture else [], strict=False) if on]
+    sound = 0.08 * tune + 0.045 * sum(np.sin(2 * np.pi * f * t) for f in tones)
     out = io.BytesIO()
     soundfile.write(out, sound, RATE, format="WAV")
     return out.getvalue()
 
 
 def understand(sound: bytes, pictures: list[dict], asked: str) -> dict:
-    """What a careful listener would answer, from the sound alone."""
+    """What a careful listener would answer, from the sound alone. Like a person, it takes the closest match, so a clip that
+    a phone has squeezed or skipped is still understood, and says "I can't tell" when nothing was spelled out."""
     x = np.frombuffer(audio.ffmpeg(["-i", "pipe:0", "-f", "s16le", "pipe:1"], sound), "<i2") / 32768
     power = np.abs(np.fft.rfft(x)) / len(x)
 
-    def on(f: float) -> bool:
-        at = int(f * len(x) / RATE)
-        return power[at - 3:at + 4].max() > 0.007
-    language = next((k for k, f in MARK.items() if on(f)), None)
-    heard = np.array([on(4000 + 140 * i) for i in range(24)])
-    match = [i for i, p in enumerate(pictures) if language and (bits(p, language) == heard).all()]
-    return {"pick": match[0] if len(match) == 1 else None, "language_ok": "yes" if language == asked else "no"}
+    def loud(f: float) -> float:
+        near = power[int((f - 3) * len(x) / RATE):int((f + 3) * len(x) / RATE)]     # a skip in the sound smears a tone
+        return np.sqrt((near ** 2).sum())
+    language = max(MARK, key=lambda k: loud(MARK[k]))
+    if loud(MARK[language]) < 0.008:
+        return {"pick": None, "language_ok": "no"}
+    heard = np.array([loud(f) for f in SPELL])
+    fits = [np.where(bits(p, language) == 1, heard, -heard).sum() for p in pictures]
+    clear = heard.max() > 0.01 and sorted(fits)[-1] - sorted(fits)[-2] > 0.008
+    return {"pick": int(np.argmax(fits)) if clear else None, "language_ok": "yes" if language == asked else "no"}
 
 
 # ------------------------------------------------------------------------------- scripted phones
 
 class Phone(threading.Thread):
     """One scripted participant, using the same web API as the real app."""
-    def __init__(self, base: str, token: str, role: str, does: str, limit: int, seed: int, heard: dict):
+    def __init__(self, base: str, token: str, role: str, does: str, limit: int, seed: int, overheard):
         super().__init__(daemon=True)
         self.http = httpx.Client(base_url=base + "/api/", headers={"Authorization": "Bearer " + token}, timeout=20, trust_env=False)
-        self.role, self.does, self.limit, self.rng, self.heard = role, does, limit, random.Random(seed), heard
+        self.role, self.does, self.limit, self.rng, self.overheard = role, does, limit, random.Random(seed), overheard
         self.done, self.stop, self.error = 0, threading.Event(), None
 
     def run(self) -> None:
@@ -103,15 +111,13 @@ class Phone(threading.Thread):
 
     def speak(self, task: dict) -> None:
         if self.does == "copy":
-            sound = self.heard.get("clip")      # somebody else's recording, once it has been sent and collected
-            if sound is None or time.monotonic() - self.heard["at"] < 6:
+            sound = self.overheard()        # somebody else's recording
+            if sound is None:
                 return
         else:
             sound = synthetic_speech(None if self.does == "mumble" else task["pictures"][task["target"]], task["language"], self.rng)
         self.http.post(f"clip/{task['task_id']}", content=sound).raise_for_status()
         self.done += 1
-        if self.does == "speak" and "clip" not in self.heard:
-            self.heard.update(clip=sound, at=time.monotonic())
 
     def listen(self, task: dict) -> None:
         if self.does == "guess":
@@ -123,6 +129,62 @@ class Phone(threading.Thread):
             answer = understand(r.content, task["pictures"], task["language"])
         self.http.post("answer", json={"task_id": task["task_id"], "answer_ms": 3000, **answer}).raise_for_status()
         self.done += 1
+
+
+class Voice(BaseHTTPRequestHandler):
+    """A mouth and ears for the browsers. They send only what a person would have: the picture on their screen to say
+    aloud, or the sound that came to their phone and the pictures they can see."""
+    def do_POST(self) -> None:
+        asked = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/say":
+            answer = base64.b64encode(synthetic_speech(asked["picture"], asked["language"], random.SystemRandom())).decode()
+        else:
+            answer = next(({"pick": a["pick"], "language": x} for x in MARK for a in
+                           [understand(base64.b64decode(asked["sound"]), asked["pictures"], x)] if a["language_ok"] == "yes"),
+                          {"pick": None, "language": None})
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps(answer).encode())
+
+    def log_message(self, *_) -> None:
+        pass
+
+
+class Browsers:
+    """Real Chromium pages, driven by tests/e2e/phones.js. Everything they do goes through the app's own buttons."""
+    def __init__(self, base: str, people: list[dict], shots: Path | None):
+        voice = ThreadingHTTPServer(("127.0.0.1", 0), Voice)
+        threading.Thread(target=voice.serve_forever, daemon=True).start()
+        self.phones = {p["name"]: BrowserPhone(self, p["name"]) for p in people}
+        self.program = subprocess.Popen(["node", str(ROOT / "tests" / "e2e" / "phones.js")], stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, text=True)
+        self.tell(base=base, voice=f"http://127.0.0.1:{voice.server_port}", people=people, shots=str(shots) if shots else None)
+        threading.Thread(target=self.read, daemon=True).start()
+
+    def tell(self, **what) -> None:
+        self.program.stdin.write(json.dumps(what) + "\n")
+        self.program.stdin.flush()
+
+    def read(self) -> None:
+        for line in self.program.stdout:
+            said = json.loads(line)
+            vars(self.phones[said.pop("name")]).update(said)
+        for ph in self.phones.values():
+            ph.error = ph.error or (None if ph.stop.is_set() else "the browser closed")
+
+
+class BrowserPhone:
+    def __init__(self, browsers: Browsers, name: str):
+        self.browsers, self.name, self.stop = browsers, name, threading.Event()
+        self.done, self.error, self.survived, self.earned, self.left = 0, None, False, None, False
+
+    def start(self) -> None:
+        self.browsers.tell(do="start", name=self.name)
+
+
+IN_BROWSERS = {     # which of the cast use the real app, the screens they read, and whose signal drops while sending
+    "speaker one": {"screens": "en", "drops": True}, "speaker two": {"screens": "hau"},
+    "listener 1": {"screens": "en"}, "listener 2": {"screens": "hau"}}
 
 
 CAST = [    # name, role, what they do, languages, clips they send
@@ -163,6 +225,8 @@ def main() -> int:
     p.add_argument("--open", action="store_true", help="turn commit-reveal off on this local subnet")
     p.add_argument("--save", type=Path, help="copy the record into this folder")
     p.add_argument("--epoch", type=float, default=30)
+    p.add_argument("--phones", action="store_true", help="four people use the real app in browsers. Needs node and playwright")
+    p.add_argument("--shots", type=Path, help="with --phones, keep screenshots here")
     a = p.parse_args()
     started, failed = time.time(), []
 
@@ -212,7 +276,8 @@ def main() -> int:
     check("a subnet with one validator and everyone's own hotkey", True, f"netuid {netuid}, {len(people)} hotkeys, all ours")
 
     programs: dict[str, subprocess.Popen] = {}
-    phones: dict[str, Phone] = {}
+    phones: dict[str, Phone | BrowserPhone] = {}
+    browsers: Browsers | None = None
     record = folder / "run"
     env = {**os.environ, "REGENESYS_APP_DATA": str(folder / "app"), "REGENESYS_VALIDATOR_DATA": str(folder / "validator"),
            "NO_PROXY": "*", "no_proxy": "*"}
@@ -234,7 +299,9 @@ def main() -> int:
         for name in ("recorder one", "recorder two"):
             subprocess.run([sys.executable, "-m", "validator", "gold", people[name].hotkey.ss58_address], cwd=ROOT, env=env,
                            check=True, stdout=subprocess.DEVNULL)
-        start("station", "station", "serve", "--port", str(web), "--netuid", str(netuid), "--miner-host", host, "--miner-port", str(port))
+        start("station", "station", "serve", "--port", str(web), "--netuid", str(netuid), "--miner-host", host, "--miner-port", str(port),
+              "--validator", validator.hotkey.ss58_address,
+              *(["--drafts"] if a.phones else []))      # nobody here is real, so the unchecked Hausa screens can be used
         base = f"http://127.0.0.1:{web}"
         for _ in range(100):
             try:
@@ -244,13 +311,21 @@ def main() -> int:
                 time.sleep(0.2)
         start_validator()
 
-        heard: dict = {}
+        def overheard() -> bytes | None:
+            """What a copycat could get hold of: a clip of the first speaker's that the validator already has."""
+            clip = rows(f"SELECT c.id FROM clips c JOIN rounds r ON r.task_id=c.round WHERE speaker='{key['speaker one']}' ORDER BY at")
+            return (folder / "app" / "station" / "recorded" / f"{clip[0][0]}.flac").read_bytes() if clip else None
+        key = {n: w.hotkey.ss58_address for n, w in people.items()}
         for n, (name, role, does, _, limit) in enumerate(CAST):
-            phones[name] = Phone(base, tokens[name], role, does, limit, n, heard if not name.startswith("recorder") else {})
+            phones[name] = Phone(base, tokens[name], role, does, limit, n, overheard)
+        if a.phones:
+            limits = {name: limit for name, _, _, _, limit in CAST}
+            browsers = Browsers(base, [{"name": n, "token": tokens[n], "role": n.split()[0], "limit": limits[n], **how}
+                                       for n, how in IN_BROWSERS.items()], a.shots)
+            phones.update(browsers.phones)
         early = [k for k in phones if k.startswith(("recorder", "listener", "guesser"))]
         for k in early:
             phones[k].start()
-        key = {n: w.hotkey.ss58_address for n, w in people.items()}
 
         def rows(sql: str) -> list:
             import sqlite3
@@ -282,8 +357,21 @@ def main() -> int:
 
         def shown() -> bool:
             last = max(e["epoch"] for e in evidence.read(record) if e["kind"] == "epoch" and e["facts"]["clips"])
-            return any(e["kind"] == "seen" and e["epoch"] >= last for e in evidence.read(record))
-        wait("the chain shows the weights", shown, 120)
+            return any(e["kind"] == "paid" and e["epoch"] >= last for e in evidence.read(record))
+        wait("the chain shows the weights, and paid on them", shown, 120)
+        held_by = lambda: {n.hotkey: n.alpha_stake.alpha for n in chain.subnets.metagraph(netuid, commitments=False).neurons}  # noqa: E731
+        if a.phones:
+            check("a clip sent while the signal was gone survived closing the page", phones["speaker one"].survived)
+
+            browsers.tell(do="earned", name="speaker one")
+            wait("the speaker's phone shows the tokens the chain holds for them", lambda: (phones["speaker one"].earned or 0) > 0
+                 and abs(phones["speaker one"].earned - held_by()[key["speaker one"]]) < 0.1, 40)
+            mine = [r[0] for r in rows(f"SELECT c.id FROM clips c JOIN rounds r ON r.task_id=c.round WHERE speaker='{key['speaker two']}'")]
+            copies = lambda: [f for f in folder.rglob("*.flac") if f.stem in mine]  # noqa: E731
+            had = len(copies())
+            browsers.tell(do="leave", name="speaker two")
+            wait("one tap deleted the other speaker's voice from both programs", lambda: phones["speaker two"].left and not copies(), 30)
+            check("there were copies to delete", had >= 2 * len(mine) >= 8, f"{had} files of {len(mine)} clips")
         for ph in phones.values():
             ph.stop.set()
         for x in programs.values():
@@ -316,6 +404,9 @@ def main() -> int:
               and set(outcome["mumbler"]) == {"failed"} and set(outcome["copycat"]) == {"duplicate"})
         check("the harder language paid more", earned["speaker one"] > earned["speaker two"],
               f"{earned['speaker one']:.3f} against {earned['speaker two']:.3f}")
+        holds = {n: held_by()[k] for n, k in key.items()}
+        check("the chain holds tokens for everyone who earned, and none for the cheats", all(
+            (holds[n] > 0) == (earned.get(n, 0) > 0) for n in holds), f"speaker one {holds['speaker one']:.2f}, guesser {holds['guesser']:.2f}")
         check("every listener who worked was paid", all(earned.get(f"listener {n}", 0) > 0 for n in range(1, 11)))
 
         print("\nChecking the record, as anyone could:")
@@ -327,6 +418,8 @@ def main() -> int:
     finally:
         for ph in phones.values():
             ph.stop.set()
+        if browsers:
+            browsers.program.kill()
         for x in programs.values():
             if x.poll() is None:
                 x.kill()

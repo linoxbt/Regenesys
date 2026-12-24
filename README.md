@@ -30,7 +30,7 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 | Public site, with a practice round that needs no login | Live | [Site](https://regenesys-two.vercel.app) |
 | The app: consent, record, listen, delete, English and draft Hausa | Live, by invitation. **Only simulated people have used it** | `web/`, `station/` |
 | Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
-| Miner and validator as separate programs, signed requests, votes to pay, pay to weights | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |
+| Miner and validator as separate programs, signed requests, votes to pay, pay to weights, and the app on top | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |
 | A record of every vote that anyone can check | Works. [Simulated runs only](evidence/runs) | `make verify` |
 | Scoring and picture rounds | Works | `packages/core/` |
 | The 20-clip test page, AI comparison and report | Ready. No recordings yet | `benchmark/` |
@@ -151,6 +151,7 @@ make verify
 pip install -e ".[chain]"
 scripts/localnet.sh start
 python scripts/local_round.py         # add --open if api.drand.sh is blocked where you are
+python scripts/local_round.py --phones    # four of them use the real app in browsers. Needs node, Playwright and web/ built
 scripts/localnet.sh stop
 ```
 
