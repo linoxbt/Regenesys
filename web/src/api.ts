@@ -59,4 +59,4 @@ export const post = (path: string, body: object = {}) =>
   call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 export const sendClip = (task: string, sound: ArrayBuffer) =>
   call('clip/' + task, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: sound }, 1)
-export const getSound = async (path: string) => URL.createObjectURL(await (await call(path)).blob())
+export const getSound = async (path: string) => (await call(path)).blob()

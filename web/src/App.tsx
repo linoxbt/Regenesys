@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { getState, key, post, type State } from './api'
 import { Listen } from './Listen'
 import { dropAll, keepOnly } from './outbox'
 import { micOff, Speak } from './Speak'
-import { Big, Problem, Small, Spoken, Title } from './ui'
+import { Big, Mark, Problem, Quiet, Small, smoothly, Spoken, Title } from './ui'
 import { preferred, show, t, type Screen } from './words'
 
 const CHECK_MS = 3000
@@ -36,23 +36,25 @@ export function App() {
 
   function page() {
     if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Each person gets a personal link. Ask the person who invited you.')}</p></>
-    if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <p>{t('Loading…')}</p>
+    if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p></>
-    if (leaving) return <Leave back={() => setLeaving(false)} gone={() => { setLeaving(false); refresh() }} />
+    if (leaving) return <Leave back={() => smoothly(() => setLeaving(false))} gone={() => { setLeaving(false); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
     if (!kind) return <>
       <Title>{t('What would you like to do?')}</Title>
-      <Big look="main" onClick={() => setDoing('speak')}>{t('Speak')}<br /><span className="text-base font-normal">{t('Describe a picture')}</span></Big>
-      <Big look="main" onClick={() => setDoing('listen')}>{t('Listen')}<br /><span className="text-base font-normal">{t('Find the picture')}</span></Big>
+      <Choice look="main" title={t('Speak')} about={t('Describe a picture')} onClick={() => smoothly(() => setDoing('speak'))}>
+        <circle cx="0" cy="60" r="26" /><g fill="none" stroke="currentColor" strokeWidth="13" strokeLinecap="round"><path d="M38 28A50 50 0 0 1 38 92M62 4A84 84 0 0 1 62 116" /></g></Choice>
+      <Choice look="plain" title={t('Listen')} about={t('Find the picture')} onClick={() => smoothly(() => setDoing('listen'))}>
+        {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i % 2 * 48 + 8} y={(i >> 1) * 42 - 1} width="40" height="34" rx="8" className={i === 3 ? 'fill-voice' : 'fill-line'} />)}</Choice>
       <p className="text-base">{t('You\'ve sent {0} and answered {1}.', s.speak!.done, s.listen!.done)}</p>
     </>
-    if (moving) return <><Title>{t('Getting the next one…')}</Title><Problem>{problem}</Problem></>
-    if (!task) return <>
+    if (moving) return <Quiet><Title>{t('Getting the next one…')}</Title><Problem>{problem}</Problem></Quiet>
+    if (!task) return <Quiet>
       <Title>{t('Nothing for you right now')}</Title>
       <p role="status">{t('Keep this page open. The next one will appear by itself.')}</p>
       <p className="text-base">{t('You\'ve finished {0}.', s[kind]!.done)}</p>
       <Problem>{problem}</Problem>
-    </>
+    </Quiet>
     const props = { language: s.language_names[task.language], done: s[kind]!.done, next }
     return <>
       {s[kind]!.done === 0 && <Spoken name={kind} languages={s.languages} names={s.language_names} have={s.spoken} />}
@@ -60,19 +62,27 @@ export function App() {
     </>
   }
 
-  return <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 p-4">
-    {s && s.screens.length > 1 && <header className="-mb-4 flex flex-wrap items-center justify-between gap-x-4">
-      <span className="text-base text-red-700">{s.draft_screens.includes(shown) && 'Draft Hausa. Not checked by a Hausa speaker yet.'}</span>
-      <Small lang={shown === 'hau' ? 'en' : 'ha'} onClick={() => { const to = shown === 'hau' ? 'en' : 'hau'; show(to, true); setScreen(to) }}>
-        {shown === 'hau' ? 'English' : 'Hausa'}</Small>
-    </header>}
-    <main className="flex flex-col gap-4">{page()}</main>
-    {s?.step === 'work' && !leaving && <footer className="mt-auto flex flex-wrap justify-between gap-x-6 pt-6">
-      {doing && s.roles.length > 1 ? <Small onClick={() => { setDoing(null); refresh() }}>{t('Do something else')}</Small> : <span />}
-      <Small onClick={() => setLeaving(true)}>{t('Delete everything I gave')}</Small>
+  return <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3">
+    <header className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+      <span className="flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" />{s?.name}</span>
+      {s && s.screens.length > 1 && <Small lang={shown === 'hau' ? 'en' : 'ha'} onClick={() => { const to = shown === 'hau' ? 'en' : 'hau'; show(to, true); setScreen(to) }}>
+        {shown === 'hau' ? 'English' : 'Hausa'}</Small>}
+      {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{'Draft Hausa. Not checked by a Hausa speaker yet.'}</span>}
+    </header>
+    <main className="flex flex-col gap-4 pb-6">{page()}</main>
+    {s?.step === 'work' && !leaving && <footer className="mt-auto flex flex-wrap justify-between gap-x-6 pb-3">
+      {doing && s.roles.length > 1 ? <Small onClick={() => { smoothly(() => setDoing(null)); refresh() }}>{t('Do something else')}</Small> : <span />}
+      <Small onClick={() => smoothly(() => setLeaving(true))}>{t('Delete everything I gave')}</Small>
     </footer>}
   </div>
 }
+
+/** A tall key with its own drawing. */
+const Choice = ({ look, title, about, onClick, children }: { look: 'main' | 'plain'; title: string; about: string; onClick: () => void; children: ReactNode }) =>
+  <Big look={look} onClick={onClick} className="h-44 items-end justify-between overflow-hidden p-5 text-left">
+    <span><span className="block text-3xl">{title}</span><span className="text-lg font-medium">{about}</span></span>
+    <svg viewBox="-28 -8 132 136" aria-hidden="true" className="h-28 shrink-0 self-center fill-current">{children}</svg>
+  </Big>
 
 function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => void }) {
   const speaks = s.roles.includes('speak'), listens = s.roles.includes('listen')
@@ -87,7 +97,7 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => vo
   return <>
     <Title>{t('Before you start')}</Title>
     <Spoken name="consent" languages={s.languages} names={s.language_names} have={s.spoken} />
-    <ul className="flex list-disc flex-col gap-2 pl-6">
+    <ul className="flex list-disc flex-col gap-3 pl-5 marker:text-voice-edge">
       {speaks && <li>{t('You describe pictures aloud. We record your voice.')}</li>}
       {listens && <li>{speaks ? t('You also hear short recordings and choose the picture that matches. We save your choices.') : t('You hear short recordings and choose the picture that matches. We save your choices.')}</li>}
       {speaks && <li>{t('Other people taking part will hear your recordings. We keep them on a private server we rent.')}</li>}
@@ -108,13 +118,13 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => vo
 }
 
 const Tick = ({ on, set, children }: { on: boolean; set: (v: boolean) => void; children: string }) =>
-  <label className="flex min-h-14 items-center gap-3 rounded-xl border-2 border-neutral-500 p-3">
-    <input type="checkbox" className="size-7" checked={on} onChange={e => set(e.target.checked)} />{children}</label>
+  <label className="flex min-h-16 items-center gap-3 rounded-2xl bg-panel p-4 font-medium ring-1 ring-line has-checked:ring-2 has-checked:ring-ink">
+    <input type="checkbox" checked={on} onChange={e => set(e.target.checked)} />{children}</label>
 
 const YesNo = ({ name, ask, yes, set }: { name: string; ask: string; yes: boolean; set: (v: boolean) => void }) =>
-  <fieldset className="rounded-xl border-2 border-neutral-500 p-3"><legend className="px-1">{ask}</legend>
-    <div className="flex gap-8">{[false, true].map(v => <label key={String(v)} className="flex min-h-11 items-center gap-2">
-      <input type="radio" name={name} className="size-7" checked={yes === v} onChange={() => set(v)} />{v ? t('Yes') : t('No')}</label>)}</div>
+  <fieldset className="rounded-2xl bg-panel px-4 py-3 ring-1 ring-line"><legend className="float-left mb-2 w-full font-medium">{ask}</legend>
+    <div className="clear-both flex gap-8">{[false, true].map(v => <label key={String(v)} className="flex min-h-11 items-center gap-2">
+      <input type="radio" name={name} checked={yes === v} onChange={() => set(v)} />{v ? t('Yes') : t('No')}</label>)}</div>
   </fieldset>
 
 function Leave({ back, gone }: { back: () => void; gone: () => void }) {
@@ -128,7 +138,7 @@ function Leave({ back, gone }: { back: () => void; gone: () => void }) {
     <Title>{t('Delete everything you gave?')}</Title>
     <p>{t('This can\'t be undone, and your link will stop working.')}</p>
     <Problem>{problem}</Problem>
-    <Big look="record" disabled={busy} onClick={go}>{t('Yes, delete it')}</Big>
+    <Big look="danger" disabled={busy} onClick={go}>{t('Yes, delete it')}</Big>
     <Big disabled={busy} onClick={back}>{t('No, go back')}</Big>
   </>
 }

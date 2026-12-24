@@ -1,9 +1,83 @@
 @import 'tailwindcss';
 
-/* Plain on purpose. The look comes after the 20-clip test. */
+@font-face { font-family: Onest; src: url('./fonts/onest-latin.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Onest; src: url('./fonts/onest-african.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02FF; }
+@font-face { font-family: Unbounded; src: url('./fonts/unbounded.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+/* The app is a voice recorder: a pale body, a dark display that draws the real voice, and keys that go down when pressed.
+   Gold always means the voice: the picture to describe, the sound, and the next key to press. */
+@theme {
+  --font-sans: Onest, system-ui, sans-serif;
+  --font-dial: Unbounded, Onest, sans-serif;
+  --color-body: #e3e7df;
+  --color-panel: #f6f8f3;
+  --color-line: #b4bdaf;
+  --color-soft: #485145;
+  --color-ink: #10130f;
+  --color-voice: #ffb21a;
+  --color-voice-edge: #b97700;
+  --color-stop: #b3261e;
+  --color-stop-edge: #7a130d;
+}
+
 @layer base {
-  body { @apply bg-white text-black text-lg leading-snug; }
-  h1 { @apply text-2xl font-bold leading-tight; }
-  :focus-visible { outline: 5px solid #0a58ca; outline-offset: 2px; }
+  body { @apply bg-body text-ink text-lg leading-snug antialiased; -webkit-tap-highlight-color: transparent; }
+  h1 { @apply text-[1.6rem] font-bold leading-[1.12] tracking-tight text-balance; }
+  button, label { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 4px solid #0a4fc4; outline-offset: 3px; }
   h1:focus { outline: none; }
+  input[type='checkbox'], input[type='radio'] {
+    @apply size-7 shrink-0 appearance-none border-2 border-ink bg-panel transition-[background-color,box-shadow] duration-150;
+  }
+  input[type='checkbox'] { @apply rounded-lg; }
+  input[type='radio'] { @apply rounded-full; }
+  input[type='checkbox']:checked {
+    background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb21a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center / 100%;
+  }
+  input[type='radio']:checked { background: var(--color-ink); box-shadow: inset 0 0 0 5px var(--color-panel); }
+}
+
+@layer components {
+  /* A key has an edge you can see, and pressing it takes the edge away. */
+  .key {
+    --edge: var(--color-line);
+    @apply relative flex min-h-16 w-full items-center justify-center gap-3 rounded-[1.15rem] px-4 py-3 text-xl font-bold leading-tight;
+    background: var(--face);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / .55), 0 5px 0 var(--edge);
+    transition: transform .12s cubic-bezier(.2, .8, .3, 1), box-shadow .12s cubic-bezier(.2, .8, .3, 1), background-color .2s, opacity .2s;
+  }
+  .key:active:not(:disabled), .key-down { transform: translateY(4px); box-shadow: inset 0 2px 0 rgb(0 0 0 / .08), 0 1px 0 var(--edge); }
+  .key:disabled { opacity: .45; }
+  .key-plain { --face: var(--color-panel); }
+  .key-main { --face: var(--color-voice); --edge: var(--color-voice-edge); }
+  .key-danger { --face: var(--color-stop); --edge: var(--color-stop-edge); @apply text-white; }
+
+  /* --level is how loud the person is right now, 0 to 1. Speak.tsx sets it from the microphone. */
+  .key-live { box-shadow: inset 0 2px 0 rgb(0 0 0 / .08), 0 1px 0 var(--edge), 0 0 0 calc(4px + var(--level, 0) * 16px) rgb(255 178 26 / .4); }
+  .glow { box-shadow: 0 0 0 5px var(--color-voice), 0 0 calc(18px + var(--level, 0) * 34px) 6px rgb(255 178 26 / .75); }
+
+  .deck {
+    @apply sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 rounded-t-[1.75rem] bg-body px-4 pt-3;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    box-shadow: 0 -1px 0 var(--color-line), 0 -14px 24px -14px rgb(16 19 15 / .22);
+  }
+  .display { @apply rounded-2xl bg-ink p-3 text-panel; box-shadow: inset 0 0 0 1px #000, 0 1px 0 #fff; }
+
+  /* Keeps all six pictures above the keys. The second number is the height of everything else on the screen. */
+  .fit-speak { @apply mx-auto w-full; max-width: max(15rem, 100vh - 24.5rem); }
+  .fit-listen { @apply mx-auto w-full; max-width: max(17rem, (100vh - 21.5rem) * .66); }
+
+  .enter { animation: enter .32s cubic-bezier(.2, .8, .3, 1) both; }
+  .wait { animation: wait 1.8s ease-in-out infinite; transform-origin: 26px 26px; }
+}
+
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes wait { 50% { transform: scale(.55); } }
+
+::view-transition-old(root) { animation-duration: .09s; }
+::view-transition-new(root) { animation-duration: .2s; animation-delay: .07s; }
+::view-transition-group(chosen) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }

@@ -1,20 +1,39 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { getSound } from './api'
+import { usePlayer, Wave } from './wave'
 import { t } from './words'
 
-const LOOK = {
-  main: 'border-black bg-black text-white',
-  plain: 'border-black bg-white text-black',
-  record: 'border-red-700 bg-red-700 text-white',
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
+const LOOK = { main: 'key-main', plain: 'key-plain', danger: 'key-danger' }
+
+export const Big = ({ look = 'plain', className = '', ...rest }: ButtonProps & { look?: keyof typeof LOOK }) =>
+  <button type="button" {...rest} className={`key ${LOOK[look]} ${className}`} />
+
+export const Small = ({ className = '', ...rest }: ButtonProps) =>
+  <button type="button" {...rest} className={`min-h-12 py-2 text-left text-base text-soft underline decoration-line decoration-2 underline-offset-4 ${className}`} />
+
+/** Slides from one screen to the next where the browser can, and just changes where it can't. */
+export function smoothly(change: () => void) {
+  const doc = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void> } }
+  if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+  doc.startViewTransition(() => flushSync(change)).ready.catch(() => undefined)
 }
 
-export function Big({ look = 'plain', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof LOOK }) {
-  return <button type="button" {...rest}
-    className={`min-h-17 w-full rounded-2xl border-3 px-3 py-3 text-xl font-bold disabled:opacity-40 ${LOOK[look]} ${className}`} />
-}
+/** The logo. The dot is the voice, and the loop around it is the person listening. */
+export const Mark = ({ className = '', waiting = false }: { className?: string; waiting?: boolean }) =>
+  <svg viewBox="0 0 52 57" aria-hidden="true" className={className}>
+    <path d="M5 52V26A21 21 0 1 1 30.01 46.61M34.82 37.5L46 52" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
+    <circle cx="26" cy="26" r="7" className={`fill-voice ${waiting ? 'wait' : ''}`} />
+  </svg>
 
-export const Small = (p: ButtonHTMLAttributes<HTMLButtonElement>) =>
-  <button type="button" {...p} className="min-h-12 py-2 text-base text-neutral-700 underline" />
+const ICONS = {
+  play: <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.800l-12-7.5A1 1 0 0 0 7 4.5z" />,
+  stop: <rect x="5" y="5" width="14" height="14" rx="2.5" />,
+  record: <circle cx="12" cy="12" r="8" />,
+}
+export const Icon = ({ is }: { is: keyof typeof ICONS }) =>
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 shrink-0 fill-current">{ICONS[is]}</svg>
 
 /** Each screen's heading takes focus, so a screen reader says where you are. */
 export function Title({ children }: { children: ReactNode }) {
@@ -24,35 +43,42 @@ export function Title({ children }: { children: ReactNode }) {
 }
 
 export const Problem = ({ children }: { children: ReactNode }) =>
-  children ? <p role="alert" className="border-l-6 border-red-700 bg-red-50 p-3">{typeof children === 'string' ? t(children) : children}</p> : null
+  children ? <p role="alert" className="enter rounded-xl border-2 border-stop bg-panel p-3 font-medium text-stop-edge">{typeof children === 'string' ? t(children) : children}</p> : null
 
-export function Pictures({ svgs, target, chosen, onPick }:
-  { svgs: string[]; target?: number; chosen?: number | null; onPick?: (i: number) => void }) {
-  return <div className="grid grid-cols-2 gap-3">
-    {svgs.map((svg, i) => {
-      const on = i === target || i === chosen
-      const image = <img src={'data:image/svg+xml,' + encodeURIComponent(svg)} className="block w-full"
-        alt={i === target ? t('Picture {0}, the one to describe', i + 1) : t('Picture {0}', i + 1)} draggable={false} />
-      const frame = `block overflow-hidden rounded-xl border-5 ${on ? 'border-amber-600 ring-6 ring-amber-300' : 'border-neutral-300'}`
-      return onPick
-        ? <button key={i} type="button" className={frame} aria-pressed={i === chosen} onClick={() => onPick(i)}>{image}</button>
-        : <div key={i} className={`${frame} ${target !== undefined && !on ? 'opacity-50' : ''}`}>{image}</div>
-    })}
+/** Nothing to press: loading, waiting, sending. */
+export const Quiet = ({ still, children }: { still?: boolean; children: ReactNode }) =>
+  <div className="enter flex flex-col gap-4 pt-10"><Mark waiting={!still} className="mb-2 h-20 self-start" />{children}</div>
+
+export const picture = (svg: string) => 'data:image/svg+xml,' + encodeURIComponent(svg)
+
+/** Six pictures. For a speaker the one to describe is big and first, so where it sits says nothing. For a listener all six are equal. */
+export function Pictures({ svgs, target, onPick }: { svgs: string[]; target?: number; onPick?: (i: number) => void }) {
+  const [tapped, setTapped] = useState<number | null>(null)
+  const image = (i: number) => <img src={picture(svgs[i])} className="block size-full" draggable={false}
+    alt={i === target ? t('Picture {0}, the one to describe', i + 1) : t('Picture {0}', i + 1)} />
+  if (!onPick) return <div className="enter fit-speak grid grid-cols-3 gap-3">
+    {svgs.map((_, i) => <div key={i} className={i === target
+      ? 'glow col-span-2 col-start-1 row-span-2 row-start-1 overflow-hidden rounded-2xl' : 'overflow-hidden rounded-xl'}
+      style={{ viewTransitionName: i === target ? 'chosen' : 'none' }}>{image(i)}</div>)}
+  </div>
+  return <div className="enter fit-listen grid grid-cols-2 gap-3">
+    {svgs.map((_, i) => <button key={i} type="button" onClick={() => { flushSync(() => setTapped(i)); onPick(i) }}
+      style={{ viewTransitionName: i === tapped ? 'chosen' : 'none' }}
+      className="aspect-square overflow-hidden rounded-2xl ring-1 ring-line transition-transform duration-150 active:scale-95">{image(i)}</button>)}
   </div>
 }
 
-/** One big play button. */
-export function Play({ src, label, onPlayed }: { src: string; label: string; onPlayed?: () => void }) {
-  const sound = useRef<HTMLAudioElement>(null)
-  const [on, setOn] = useState(false), [played, setPlayed] = useState(false), [broken, setBroken] = useState(false)
+/** The recorder's display with the voice on it, and the key that plays it. `beside` is a second key next to it. */
+export function Player({ sound, label, onPlayed, beside }: { sound: Blob | null; label: string; onPlayed?: () => void; beside?: ReactNode }) {
+  const p = usePlayer(sound, onPlayed)
   return <>
-    <audio ref={sound} src={src} preload="auto" onPlay={() => { setOn(true); setPlayed(true); onPlayed?.() }}
-      onPause={() => setOn(false)} onEnded={() => setOn(false)} />
-    <Big look={played ? 'plain' : 'main'} onClick={() => {
-      const a = sound.current!
-      if (on) { a.pause(); a.currentTime = 0 } else a.play().catch(() => setBroken(true))
-    }}>{on ? '■ ' + t('Stop') : '▶ ' + (played ? t('Play again') : label)}</Big>
-    <Problem>{broken && t('This phone couldn\'t play the sound. Please try Chrome or Safari.')}</Problem>
+    <Problem>{p.broken && t('This phone couldn\'t play the sound. Please try Chrome or Safari.')}</Problem>
+    <div className="display"><Wave levels={p.levels} at={p.at} moving={p.on} className="h-12" /></div>
+    <div className="grid auto-cols-fr grid-flow-col gap-3">
+      <Big look={p.played ? 'plain' : 'main'} disabled={!sound} onClick={p.toggle}>
+        <Icon is={p.on ? 'stop' : 'play'} />{p.on ? t('Stop') : p.played ? t('Play again') : label}</Big>
+      {beside}
+    </div>
   </>
 }
 
@@ -62,11 +88,7 @@ export function Spoken({ name, languages, names, have }:
   return <>{languages.filter(l => have.includes(`${name}_${l}`)).map(l => <SpokenOne key={l} path={`spoken/${name}/${l}`} label={t('Hear this in {0}', names[l])} />)}</>
 }
 function SpokenOne({ path, label }: { path: string; label: string }) {
-  const [src, setSrc] = useState('')
-  useEffect(() => {
-    let url = ''
-    getSound(path).then(u => setSrc(url = u)).catch(() => undefined)
-    return () => URL.revokeObjectURL(url)
-  }, [path])
-  return src ? <Play src={src} label={label} /> : null
+  const [sound, setSound] = useState<Blob | null>(null)
+  useEffect(() => { getSound(path).then(setSound).catch(() => undefined) }, [path])
+  return sound ? <Player sound={sound} label={label} /> : null
 }

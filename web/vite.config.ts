@@ -4,6 +4,6 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  build: { target: ['chrome87', 'safari14'] },
+  build: { target: ['chrome87', 'safari14'], assetsInlineLimit: 0 },
   server: { proxy: { '/api': 'http://localhost:8000' } },
 })

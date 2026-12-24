@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Offline, pause, post, sendClip, type SpeakTask } from './api'
 import { drop, keep, kept } from './outbox'
-import { Big, Pictures, Play, Problem, Small, Title } from './ui'
+import { Big, Icon, picture, Pictures, Player, Problem, Quiet, Small, smoothly, Title } from './ui'
+import { BARS, level, unwatch, watch, Wave } from './wave'
 import { m, t } from './words'
 
 const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']
@@ -12,12 +13,13 @@ let mic: MediaStream | null = null
 export function micOff() {
   mic?.getTracks().forEach(t => t.stop())
   mic = null
+  unwatch()
 }
 
 async function micOn() {
   if (mic?.active) return
   if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error(m('This browser can\'t record. Please open your link in Chrome or Safari.'))
-  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }) }
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }); watch(mic) }
   catch (e) {
     throw new Error((e as Error).name === 'NotAllowedError'
       ? m('The microphone is blocked. Allow it for this page in your browser settings, then press the button again.')
@@ -25,12 +27,13 @@ async function micOn() {
   }
 }
 
-type Step = { is: 'loading' | 'mic' | 'ready' | 'recording' } | { is: 'review'; sound: ArrayBuffer; url: string } | { is: 'sending'; offline: boolean }
+type Step = { is: 'loading' | 'mic' | 'ready' | 'recording' } | { is: 'review'; sound: Blob } | { is: 'sending'; offline: boolean }
 
 export function Speak({ task, language, done, next }: { task: SpeakTask; language: string; done: number; next: () => void }) {
   const [step, setStep] = useState<Step>({ is: 'loading' })
-  const [problem, setProblem] = useState(''), [secs, setSecs] = useState(0)
+  const [problem, setProblem] = useState(''), [secs, setSecs] = useState(0), [heard, setHeard] = useState(false)
   const rec = useRef<MediaRecorder | null>(null), pressed = useRef(0), alive = useRef(true)
+  const levels = useRef<number[]>([]), began = useRef(0), box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     alive.current = true
@@ -48,7 +51,7 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
       if (s >= task.max_s && r.state === 'recording') r.stop()
     }, 100)
     r.ondataavailable = e => { if (e.data.size) parts.push(e.data) }
-    r.onstop = async () => {
+    r.onstop = () => {
       clearInterval(clock)
       if (!alive.current) return
       if (Date.now() - from < (task.min_s + SPARE_S) * 1000) {
@@ -56,12 +59,18 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
         setStep({ is: 'ready' })
         return
       }
-      const blob = new Blob(parts, { type: r.mimeType })
-      setStep({ is: 'review', sound: await blob.arrayBuffer(), url: URL.createObjectURL(blob) })
+      setHeard(false); smoothly(() => setStep({ is: 'review', sound: new Blob(parts, { type: r.mimeType }) }))
     }
     r.start(500)
-    rec.current = r
+    rec.current = r; levels.current = []; began.current = from
     setSecs(0); setProblem(''); setStep({ is: 'recording' })
+  }
+  /** Runs on every frame while recording: draws the voice so far and makes the key and the picture glow with it. */
+  function voice() {
+    const far = Math.min(1, (Date.now() - began.current) / 1000 / task.max_s), bar = Math.min(BARS - 1, Math.floor(far * BARS)), loud = level()
+    levels.current[bar] = Math.max(levels.current[bar] ?? 0.04, loud)
+    box.current?.style.setProperty('--level', loud.toFixed(2))
+    return far
   }
   const stop = () => { if (rec.current?.state === 'recording') rec.current.stop() }
 
@@ -87,45 +96,62 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
     }
   }
 
-  async function again(reason: string, url: string) {
-    URL.revokeObjectURL(url); setStep({ is: 'ready' })
+  function again(reason: string) {
+    smoothly(() => setStep({ is: 'ready' }))
     post('redo', { task_id: task.task_id, reason }).catch(() => undefined)
   }
 
-  if (step.is === 'loading') return <p>{t('Loading…')}</p>
+  if (step.is === 'loading') return <Quiet><p>{t('Loading…')}</p></Quiet>
   if (step.is === 'mic') return <>
     <Title>{t('Turn on the microphone')}</Title>
     <p>{t('Your browser will ask. Choose "Allow".')}</p>
     <Problem>{problem}</Problem>
     <Big look="main" onClick={() => micOn().then(() => { setProblem(''); setStep({ is: 'ready' }) }, e => setProblem(e.message))}>{t('Turn on')}</Big>
   </>
-  if (step.is === 'sending') return <>
+  if (step.is === 'sending') return <Quiet still={step.offline}>
     <Title>{step.offline ? t('Saved on this phone') : t('Sending…')}</Title>
     <p role="status">{step.offline ? t('There\'s no connection. It will send by itself when you\'re back online. You can close this page and open your link again later.') : t('This takes a few seconds.')}</p>
-  </>
+  </Quiet>
   if (step.is === 'review') return <>
     <Title>{t('Listen, then send it')}</Title>
-    <Play src={step.url} label={t('Play my recording')} />
-    <Big look="main" onClick={() => { URL.revokeObjectURL(step.url); send(step.sound) }}>{t('Send')}</Big>
+    <img src={picture(task.pictures[task.target])} alt={t('Picture {0}, the one to describe', task.target + 1)} style={{ viewTransitionName: 'chosen' }} className="mx-auto aspect-square w-3/5 max-w-60 rounded-2xl" />
+    <div className="deck">
+      <Player sound={step.sound} label={t('Play my recording')} onPlayed={() => setHeard(true)} />
+      <Big look={heard ? 'main' : 'plain'} onClick={() => step.sound.arrayBuffer().then(send)}>{t('Send')}</Big>
+    </div>
     <p>{t('Something wrong with it?')}</p>
-    <div className="grid grid-cols-3 gap-2 text-base">
-      {([['noise', t('Noise')], ['interrupted', t('Interrupted')], ['mistake', t('Mistake')]]).map(([r, label]) => <button key={r} type="button" onClick={() => again(r, step.url)}
-        className="min-h-14 rounded-xl border-2 border-neutral-500 ">{label}</button>)}
+    <div className="grid grid-cols-3 gap-2">
+      {([['noise', t('Noise')], ['interrupted', t('Interrupted')], ['mistake', t('Mistake')]]).map(([r, label]) =>
+        <button key={r} type="button" onClick={() => again(r)} className="min-h-14 rounded-xl border-2 border-line px-1 text-base font-medium active:bg-panel">{label}</button>)}
     </div>
   </>
   const live = step.is === 'recording'
-  return <>
+  return <div ref={box} className="flex flex-col gap-4">
     <Title>{t('Describe the glowing picture in {0}', language)}</Title>
     <Pictures svgs={task.pictures} target={task.target} />
-    <Problem>{problem}</Problem>
-    <Big look={live ? 'main' : 'record'} className="min-h-24 touch-none select-none" aria-pressed={live}
-      onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); down() }} onPointerUp={up} onPointerCancel={up}
-      onContextMenu={e => e.preventDefault()}
-      onKeyDown={e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); live ? stop() : begin() } }}>
-      {!live ? t('Hold and speak') : '● ' + (secs < task.min_s + SPARE_S ? t('{0} seconds. Keep going', Math.floor(secs)) : t('{0} seconds. Let go to finish', Math.floor(secs)))}
-    </Big>
-    <p className="text-base text-neutral-700">{t('Speak for {0} to {1} seconds. Say enough that a stranger could find it. You can also tap once to start and once to stop.', task.min_s, task.max_s)}</p>
-    {!live && <div className="flex justify-between text-base"><span className="py-3">{t('{0} sent', done)}</span>
-      <Small onClick={() => post('skip', { task_id: task.task_id }).then(next, e => setProblem(e.message))}>{t('I don\'t have a word for this')}</Small></div>}
-  </>
+    <div className="deck">
+      <Problem>{problem}</Problem>
+      <Dial min={task.min_s} max={task.max_s} levels={levels.current} voice={live ? voice : () => null} live={live} />
+      <Big look="main" className={`min-h-20 touch-none select-none ${live ? 'key-down key-live' : ''}`} aria-pressed={live}
+        onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); down() }} onPointerUp={up} onPointerCancel={up}
+        onContextMenu={e => e.preventDefault()}
+        onKeyDown={e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); live ? stop() : begin() } }}>
+        <Icon is={live ? 'stop' : 'record'} />
+        {!live ? t('Hold and speak') : secs < task.min_s + SPARE_S ? t('{0} seconds. Keep going', Math.floor(secs)) : t('{0} seconds. Let go to finish', Math.floor(secs))}
+      </Big>
+    </div>
+    <p className="text-base text-soft">{t('Speak for {0} to {1} seconds. Say enough that a stranger could find it. You can also tap once to start and once to stop.', task.min_s, task.max_s)}</p>
+    {!live && <div className="flex items-center justify-between gap-4 text-base"><span className="whitespace-nowrap font-medium">{t('{0} sent', done)}</span>
+      <Small className="text-right" onClick={() => post('skip', { task_id: task.task_id }).then(next, e => setProblem(e.message))}>{t('I don\'t have a word for this')}</Small></div>}
+  </div>
+}
+
+/** The voice fills the dial from left to right. Once it reaches the gold line it's long enough to send. */
+function Dial({ min, max, levels, voice, live }: { min: number; max: number; levels: number[]; voice: () => number | null; live: boolean }) {
+  return <div className="display" aria-hidden="true">
+    <Wave levels={levels} at={voice} moving={live} />
+    <div className="relative mt-2 h-1 rounded-full bg-[#5d665a]"><div className="absolute inset-y-0 right-0 rounded-full bg-voice" style={{ left: `${min / max * 100}%` }} /></div>
+    <div className="relative mt-1.5 h-4 font-dial text-xs"><span>0</span>
+      <span className="absolute -translate-x-1/2" style={{ left: `${min / max * 100}%` }}>{min}</span><span className="absolute right-0">{max}</span></div>
+  </div>
 }

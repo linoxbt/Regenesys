@@ -63,7 +63,6 @@ The most important part. It has to mean the same as the English.
 | Go back to the pictures | Koma wurin hotunan | |
 | Which picture do they mean? | Wane hoto suke nufi? | |
 | Play | Kunna | |
-| Loading the recording… | Ana buɗe sautin… | |
 | Please play the recording first. | Da fatan za ku fara kunna sautin. | |
 | I can't tell | Ban gane ba | |
 | "I can't tell" is a good answer when you're not sure. {0} finished. | "Ban gane ba" amsa ce mai kyau idan ba ku tabbata ba. An gama {0}. | |

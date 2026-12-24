@@ -2,6 +2,28 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: the look and the logo
+
+The owner asked for a real design now, taken from a Framer template, and picked the logo. That lifts the hold on the app's look only. The 20-clip rule, the subnet and the public site haven't moved.
+
+**Built**
+
+- The direction comes from Tonal, a free Framer template that looks like a tabletop recorder. We took the idea: a dark display, keys that go down, a dial. No code, pictures or files were copied
+- The display draws the person's own voice as they speak, along a dial from 0 to 20 seconds. The gold part starts at 5 seconds, when the clip is long enough
+- Gold only means the voice: the picture to describe, the sound, and the next key to press
+- The picture to describe is big and always first, so its place on the speaker's screen says nothing about its place on a listener's
+- All six pictures fit above the keys on a 360 x 740 screen
+- The logo is an R made from one loop with a gold dot. The dot is the voice, the loop is the listener. Files are in `web/src/brand/`
+
+**Checked:** all 279 tests, and both phone-sized browser runs. There is one test fewer because one sentence left the app. Everything on screen in the test pictures is a beep from a fake microphone, not a person.
+
+**Decided**
+
+- Onest for text, because it has the Hausa letters, and Unbounded for the name and the dial numbers. Both are under the Open Font License and served by us, 38 kB in all
+- The name next to the logo is still text from `config.py`, so it can change in one place. `logo.svg` and `logo-on-dark.svg` would need redrawing
+
+**Not done:** no real phone, no real people, not online. The logo hasn't been checked against registered trademarks.
+
 ## 24 December 2026: Hausa
 
 **Built**

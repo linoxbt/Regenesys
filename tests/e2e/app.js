@@ -19,7 +19,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       page.on('console', m => { if (/Content Security Policy/.test(m.text())) { console.log(m.text()); process.exitCode = 1; } });
       await page.goto(`${BASE}/#${token}`); return page;
     };
-    const shot = (page, name) => shots && page.screenshot({path: path.join(shots, name + '.png'), fullPage: true});
+    const shot = async (page, name) => { if (shots) { await page.waitForTimeout(450); await page.screenshot({path: path.join(shots, name + '.png'), fullPage: true}); } };
     const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     const agree = async page => { await page.check('text=I am 18 or older.'); await page.check('text=I agree to take part.'); await page.click('button:text-is("Start")'); };
     const hold = async (page, ms, label = 'Hold and speak') => {
@@ -70,7 +70,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
           await page.click('main img >> nth=0'); assert(/play the recording/.test(await page.textContent('[role=alert]')), 'must listen before choosing');
           assert(await page.locator('img[alt*="describe"]').count() === 0 && await fits(page), 'listener sees no hint, and the page fits'); await shot(page, '7-listen');
         }
-        await page.click('button:has-text("▶ Play")'); await page.waitForSelector('text=/Stop|Play again/');
+        await page.click('button:has-text("Play")'); await page.waitForSelector('text=/Stop|Play again/');
         await (i === 1 ? page.click('text=I can\'t tell >> nth=0') : page.click(`main img >> nth=${i}`));
         await page.waitForSelector('text=Was that Eggon?'); if (i === 0) await shot(page, '8-language');
         await page.click(i === 2 ? 'text=Mixed with another language' : 'button:text-is("Yes")');
@@ -106,7 +106,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await first; await tap('Send'); await page.waitForSelector(`text=${said['{0} sent'].replace('{0}', 1)}`);
       await page.reload(); await page.waitForSelector(`text=${said['What would you like to do?']}`); assert(true, 'Hausa is remembered');
       await page.click(`button:has-text("${said['Listen']}")`); await page.waitForSelector(`text=${said['Which picture do they mean?']}`); await clean('listening page');
-      await page.click(`button:has-text("▶ ${said['Play']}")`); await page.waitForSelector(`text=/${said['Stop']}|${said['Play again']}/`); await tap('I can\'t tell');
+      await page.click(`button:has-text("${said['Play']}")`); await page.waitForSelector(`text=/${said['Stop']}|${said['Play again']}/`); await tap('I can\'t tell');
       await page.waitForSelector(`text=${said['Mixed with another language']}`); await clean('language question'); await shot(page, '11-hausa-listen');
     };
     const stranger = async () => {
