@@ -37,7 +37,7 @@
 <main id="app" aria-live="polite">Loading…</main>
 <footer id="foot"></footer>
 <script>
-const token = location.pathname.split('/').pop(), api = p => `/api/${token}/${p}`;
+const api = p => `${location.pathname.replace('/p/', '/api/')}/${p}`;
 const app = document.getElementById('app'), foot = document.getElementById('foot');
 let mic = null;
 

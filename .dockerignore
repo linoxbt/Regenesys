@@ -2,4 +2,6 @@
 !pyproject.toml
 !packages
 !benchmark
+!station
+!validator
 **/__pycache__

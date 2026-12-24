@@ -280,12 +280,18 @@ def consent(token: str, body: Consent):
 
 @app.post("/api/{token}/clip/{round_id}")
 async def upload(token: str, round_id: str, request: Request):
+    await _in_thread(_known, token)     # no valid link, no upload
     raw = bytearray()
     async for chunk in request.stream():
         raw += chunk
         if len(raw) > audio.MAX_UPLOAD:
             raise HTTPException(413, "That recording is too big. Please keep it short.")
     return await _in_thread(_store_clip, token, round_id, bytes(raw))
+
+
+def _known(token: str) -> None:
+    with db() as con:
+        person_for(con, token)
 
 
 async def _in_thread(fn, *args):
@@ -438,7 +444,7 @@ def operator(token: str, request: Request):
         did = {p["id"]: con.execute("SELECT (SELECT count(*) FROM clips c JOIN rounds r ON r.id=c.round_id WHERE "
                                     "speaker=:p) + (SELECT count(*) FROM listens WHERE person=:p AND answered_at "
                                     "IS NOT NULL)", {"p": p["id"]}).fetchone()[0] for p in people}
-    base = str(request.base_url).rstrip("/")
+    base = os.environ.get("GATE1_BASE") or str(request.base_url).rstrip("/")
     if request.headers.get("x-forwarded-proto") == "https":
         base = base.replace("http://", "https://", 1)
     bars = "".join(f"<p><b>{k}</b>: {v['clips']} of {v['clips_wanted']} clips, {v['listens']} of "
