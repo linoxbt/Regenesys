@@ -166,7 +166,7 @@
   .picked + .board { margin-top: 1rem; }
   .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: 1rem; font-size: 1rem; color: #b3bcad; }
   .legend span { display: inline-flex; align-items: center; gap: .5rem; }
-  .picked { margin-top: 1rem; min-height: 7.4rem; }
+  .picked { margin-top: .4rem; padding-block: .6rem; min-height: 8rem; position: sticky; top: 0; z-index: 1; background: #1b201a; }
   .site .picked h2 { font-size: 1.4rem; }
   .site .picked h2 + p { margin-top: .4rem; }
   .site .picked .source { margin-top: .3rem; }

@@ -62,26 +62,32 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.goto(BASE + '/run'); await page.focus('.board [role=radio] >> nth=0'); const before = await page.textContent('.picked');
       await page.keyboard.press('ArrowRight'); const after = await page.textContent('.picked');
       assert(before !== after && /Clip 2/.test(after) && await page.locator('.board [aria-checked=true]').count() === 1, 'clips in a run can be read with the arrow keys');
-      await page.locator('.board').evaluate(e => e.scrollIntoView({block: 'end'})); await page.click('.board [role=radio] >> nth=-1');
-      const top = (await page.locator('.picked h2').boundingBox()).y; assert(top >= 0 && top < 800, 'tapping the last clip on a phone shows what happened to it without scrolling');
+      for (const size of [{width: 320, height: 568}, {width: 390, height: 800}]) {      // the board is taller than a small phone
+        await page.setViewportSize(size); await page.click('.board [role=radio] >> nth=0'); await page.click('.board [role=radio] >> nth=-1');
+        await page.waitForTimeout(600);       // the page scrolls smoothly
+        const [said, tapped] = [await page.locator('.picked').boundingBox(), await page.locator('.board [role=radio] >> nth=-1').boundingBox()];
+        assert(said.y >= 0 && said.y + said.height <= tapped.y && tapped.y + tapped.height <= size.height + 1, `tapping the last clip shows what happened to it on a ${size.width} x ${size.height} phone`);
+      }
     };
     const play = async () => {
       const page = await visit({viewport: {width: 360, height: 740}});
-      await slow(page, 4); await page.goto(BASE + '/play'); await page.click('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
+      // Playwright scrolls the page about if it taps a key that's still sliding in. A person's finger doesn't, so wait for the step to arrive
+      const tap = async what => { await page.waitForSelector(what); await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)); await page.click(what); };
+      await slow(page, 4); await page.goto(BASE + '/play'); await tap('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
       const target = (await page.getAttribute('.recorder .glow', 'src'));
-      await page.click('.rec'); await page.waitForSelector('text=Let go to finish'); await page.evaluate(() => document.querySelector('.top .burger').click()); await page.waitForTimeout(600); await page.keyboard.press('Escape');
-      await page.waitForSelector('text=Pass the phone'); assert(true, 'opening the menu stops a recording'); await page.click('text=I\'m ready'); await page.reload(); await page.click('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
+      await tap('.rec'); await page.waitForSelector('text=Let go to finish'); await page.evaluate(() => document.querySelector('.top .burger').click()); await page.waitForTimeout(600); await page.keyboard.press('Escape');
+      await page.waitForSelector('text=Pass the phone'); assert(true, 'opening the menu stops a recording'); await tap('text=I\'m ready'); await page.reload(); await tap('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
       const b = page.locator('.rec'); await b.scrollIntoViewIfNeeded(); const at = async () => { const {x, y, width, height} = await b.boundingBox(); await page.mouse.move(x + width / 2, y + height / 2); };
       await page.waitForTimeout(500); const y1 = (await b.boundingBox()).y; await at(); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); await page.waitForSelector('text=Too short'); const moved = Math.abs((await b.boundingBox()).y - y1); assert(moved < 5, 'the button stays under the finger when a press is too short');
       await at(); await page.mouse.down(); await page.waitForTimeout(2600); await shot(page, 'play-recording', false); await page.mouse.up();
-      await page.click('text=I\'m ready'); await page.click('.choose button >> nth=0');
+      await tap('text=I\'m ready'); await tap('.choose button >> nth=0');
       const seen = await page.evaluate(() => { const top = document.querySelector('.choose').getBoundingClientRect().top, end = document.querySelector('.hear').getBoundingClientRect().bottom; return top >= 0 && end <= innerHeight; }); assert(seen, 'all six pictures and the play key fit on a small phone together');
       assert(/Play the recording/.test(await page.textContent('.oops')), 'the listener has to play it first');
       assert(!/describe/i.test(await page.locator('.recorder').innerHTML()), 'nothing tells the listener which picture it was');
-      await page.click('.hear'); await page.waitForSelector('text=/Stop|Play again/'); await shot(page, 'play-listen', false);
-      await page.click(`.choose button:has(img[src="${target}"])`); await page.waitForSelector('text=That\'s the one'); await page.waitForTimeout(400); assert((await page.locator('.recorder h2').boundingBox()).y >= 0, 'the answer shows from its top'); await shot(page, 'play-result', false);
+      await tap('.hear'); await page.waitForSelector('text=/Stop|Play again/'); await shot(page, 'play-listen', false);
+      await tap(`.choose button:has(img[src="${target}"])`); await page.waitForSelector('text=That\'s the one'); await page.waitForTimeout(400); assert((await page.locator('.recorder h2').boundingBox()).y >= 0, 'the answer shows from its top'); await shot(page, 'play-result', false);
       assert(/1 of 1/.test(await page.textContent('.recorder')), 'a whole practice round works, and is counted');
-      await page.click('text=Next round'); await page.click('text=No microphone'); await page.click('text=I\'m ready'); await page.click('text=I can\'t tell'); await page.waitForSelector('text=1 of 2');
+      await tap('text=Next round'); await tap('text=No microphone'); await tap('text=I\'m ready'); await tap('text=I can\'t tell'); await page.waitForSelector('text=1 of 2');
       assert(page.away.length === 0, 'the voice never left the page: ' + page.away);
     };
     const doors = async links => {
