@@ -1,8 +1,10 @@
 // Fills the public pages at build time: the shared top, menu and footer, and every number that has a source in the repo.
 // Pages hold <!--name--> marks. A mark nothing fills stops the build.
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Plugin } from 'vite'
+import { type Code, LANGUAGES, tongue, translate, TRANSLATED } from './translate.ts'
 import { describing, FIRST, MARK, stage } from './src/site/stage.ts'
 
 const read = (f: string) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')
@@ -22,6 +24,7 @@ const top = (at: string) => `<a class="skip" href="#main">Skip to the page</a>
 <header class="top wrap">
   <a class="brand" href="/" aria-label="${NAME}, home">${MARK}<span>${NAME}</span></a>
   <nav aria-label="Main">${links(PAGES.slice(1), at)}</nav>
+  ${tongue(at)}
   <button type="button" class="burger" aria-label="Open the menu" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false"><span class="lines" aria-hidden="true"></span></button>
 </header>
 <dialog id="menu" aria-label="Menu">
@@ -154,6 +157,11 @@ export const site = (): Plugin => ({
   name: 'public-pages',
   // The page for the 20-clip test is served from here too. Its server keeps the voices and the links.
   generateBundle() { this.emitFile({ type: 'asset', fileName: 'test.html', source: read('benchmark/gate1.html') }) },
+  // The finished English pages, once more in each language
+  writeBundle({ dir }) {
+    for (const code of Object.keys(LANGUAGES) as Code[]) for (const [page, at] of TRANSLATED)
+      writeFileSync(join(dir!, LANGUAGES[code].tag + (page === 'index' ? '' : '-' + page) + '.html'), translate(readFileSync(join(dir!, page + '.html'), 'utf8'), code, at, NAME))
+  },
   transformIndexHtml: {
     order: 'pre',
     handler(html, ctx) {

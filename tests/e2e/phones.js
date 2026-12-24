@@ -2,7 +2,7 @@
 // It reads orders as lines of JSON and says what happened the same way. Everything goes through the app's own buttons:
 // the only stand-ins are the microphone, which plays a synthetic sound, and the ears, which decode what the phone received.
 const {chromium, devices} = require('playwright'), path = require('path');
-const said = require('../../web/src/hausa.json');
+const said = require('../../web/src/words/hau.json');
 const tell = x => process.stdout.write(JSON.stringify(x) + '\n');
 const LANGUAGES = {ego: 'Eggon', hau: 'Hausa'};
 
@@ -38,7 +38,7 @@ class Phone {
     this.ctx = await this.browser.newContext({...phone, viewport: {width: 360, height: 740}, deviceScaleFactor: 2});
     await this.ctx.addInitScript(microphone);
     await this.open();
-    if (this.me.screens === 'hau') await this.page.click('button:text-is("Hausa")');
+    if (this.me.screens === 'hau') await this.page.selectOption('header select', 'hau');
     await this.title('Before you start');
     const words = await this.page.textContent('main');
     if (!words.includes(this.t('Pay on this test network is in test tokens. They have no cash value.')) || !words.includes(this.t('Your results and pay go on a public record under a code, not your name. Anyone can see they belong to one person. That record, with fingerprints of recordings, stays even if you delete everything.')))

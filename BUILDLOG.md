@@ -2,6 +2,24 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, seven languages
+
+**Built**
+
+- The owner asked for Mandarin, French, Spanish, Korean, Yoruba and Igbo. With Hausa, that makes seven languages beside English
+- **The app:** every screen in all seven, picked from a list in the header. A language's words load only when it's chosen. If they can't load, the screens stay in English, and that's what the consent record says
+- **The website:** the home page, how it works and the practice round, at addresses such as `/yo` and `/fr/how`. The build stops if a sentence has no translation. The evidence pages stay in English
+- **Speaking:** people can be invited in all of them. A language nobody has measured pays nothing, which now has its own test
+
+**Decided**
+
+- An AI drafted every translation, so the app offers none of them to real people until a native speaker has checked its sheet in `docs`. The website's drafts are public, say so in the footer, and ask search engines to skip them
+- Chinese and Korean use the phone's own fonts, because ours would be megabytes. Yoruba and Igbo needed dotted letters and tone marks our fonts lacked, so those are cut from the same open fonts, about 16 KB in all
+
+**Went wrong**
+
+- The new language button made the site 6 pixels too wide on a 320-pixel phone, and pushed the app's menu button to a second line. The browser test caught the first. I only saw the second in a screenshot, so it's now tested too
+
 ## 24 December, core phase 5: the subnet's evidence on the site
 
 **Built**

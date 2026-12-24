@@ -12,6 +12,10 @@ menu.querySelector<HTMLButtonElement>('.close')!.onclick = close
 menu.onclick = e => { if (e.target === menu) close() }            // a tap beside the menu
 menu.onclose = () => opener.setAttribute('aria-expanded', 'false')
 
+const tongue = document.querySelector<HTMLDetailsElement>('.tongue')!
+addEventListener('click', e => { if (!tongue.contains(e.target as Node)) tongue.open = false })
+tongue.onkeydown = e => { if (e.key === 'Escape' && tongue.open) { tongue.open = false; tongue.querySelector('summary')!.focus() } }
+
 const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')]
 function choose(n: number, focus = false) {
   tabs.forEach((t, i) => {

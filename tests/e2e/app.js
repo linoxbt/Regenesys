@@ -97,14 +97,14 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.goBack(); await page.waitForSelector('button:text-is("Turn on")'); await page.goBack(); await page.waitForSelector('text=What would you like to do?'); assert(true, 'the Back button works');
     };
     const hausa = async () => {
-      const said = require('../../web/src/hausa.json'), english = Object.keys(said).filter(k => k.length > 6).map(k => k.split(/\{\d\}/)[0]).filter(k => k.length > 6);
+      const said = require('../../web/src/words/hau.json'), english = Object.keys(said).filter(k => k.length > 6).map(k => k.split(/\{\d\}/)[0]).filter(k => k.length > 6);
       const page = await open(await person(), links.hausa);
       const clean = async where => {
         const text = await page.locator('main').innerText(), left = english.filter(k => text.includes(k));
         assert(left.length === 0 && await fits(page), `${where} is all Hausa and fits` + (left.length ? ': ' + left : ''));
       };
       const tap = s => page.click(`button:text-is("${said[s]}")`);
-      await page.click('button:text-is("Hausa")'); await page.waitForSelector(`text=${said['Before you start']}`);
+      await page.selectOption('header select', 'hau'); await page.waitForSelector(`text=${said['Before you start']}`);
       assert(/Not checked by a Hausa speaker/.test(await page.textContent('header')), 'draft Hausa says it\'s a draft');
       await tap('Start'); await page.waitForSelector('[role=alert]'); await clean('consent'); await shot(page, '9-hausa-consent');
       await page.check(`text=${said['I am 18 or older.']}`); await page.check(`text=${said['I agree to take part.']}`); await tap('Start');
@@ -121,11 +121,36 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.click(`button:has-text("${said['Play']}")`); await page.waitForSelector(`text=/${said['Stop']}|${said['Play again']}/`); await tap('I can\'t tell');
       await page.waitForSelector(`text=${said['Mixed with another language']}`); await clean('language question'); await shot(page, '11-hausa-listen');
     };
+    // Every language on every kind of screen, on the smallest phone we support. The person agrees in the last one.
+    const languages = async () => {
+      const all = require('../../web/src/languages.json'), ctx = await person(), page = await open(ctx, links.languages), pick = 'header select';
+      await page.setViewportSize({width: 320, height: 640});
+      await ctx.route(/\/kor-/, r => r.abort()); await page.selectOption(pick, 'kor'); await page.waitForTimeout(400);
+      assert(await page.locator('main h1:text-is("Before you start")').count() === 1 && await page.inputValue(pick) === 'en' && await page.getAttribute('html', 'lang') === 'en', 'a language that can\'t load leaves the screens in English, and says so');
+      await ctx.unroute(/\/kor-/); await page.reload(); await page.waitForSelector('text=Before you start');
+      const each = async (name, title) => {
+        for (const code of Object.keys(all)) {
+          const said = require(`../../web/src/words/${code}.json`), english = Object.keys(said).filter(k => k.length > 6).map(k => k.split(/\{\d\}/)[0]).filter(k => k.length > 6);
+          await page.selectOption(pick, code); await page.waitForSelector(`main h1:has-text("${said[title].split('{')[0].trim()}")`);
+          const text = await page.locator('main').innerText(), left = english.filter(k => text.includes(k));
+          const oneLine = await page.evaluate(() => { const [a, b] = ['header select', 'header button'].map(q => document.querySelector(q).getBoundingClientRect()); return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 4; });
+          if (!oneLine) throw new Error(`FAILED: the menu button fell to a second line in ${code}`);
+          if (left.length || !await fits(page) || await page.getAttribute('html', 'lang') !== all[code].tag) throw new Error(`FAILED: ${name} in ${code}: ${left.join(', ') || 'too wide or wrong lang'}`);
+          await shot(page, `lang-${name}-${code}`);
+        }
+        assert(true, `${name} works in all ${Object.keys(all).length} languages on a 320-pixel phone`);
+      };
+      await each('consent', 'Before you start');
+      const said = require('../../web/src/words/kor.json'); await page.check(`text=${said['I am 18 or older.']}`); await page.check(`text=${said['I agree to take part.']}`); await page.click(`button:text-is("${said.Start}")`);
+      await page.waitForSelector(`text=${said['What would you like to do?']}`); await each('choice', 'What would you like to do?');
+      await page.click(`button:has-text("${said['Describe a picture']}")`); await page.click(`button:text-is("${said['Turn on']}")`); await page.waitForSelector(`text=${said['Hold and speak']}`);
+      await each('speaking', 'Describe the glowing picture in {0}');
+    };
     const stranger = async () => {
       const page = await open(await person(), 'not-a-real-link');
       await page.waitForSelector('text=This link isn\'t valid'); assert(true, 'a made-up link opens nothing');
     };
-    await Promise.all([speaker(), listener(), both(), hausa(), stranger()]);
+    await Promise.all([speaker(), listener(), both(), hausa(), languages(), stranger()]);
     console.log('PASS');
   } catch (e) { console.error(e.message); process.exitCode = 1; }
   finally { if (browser) await browser.close(); server.kill(); }

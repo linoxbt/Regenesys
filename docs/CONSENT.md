@@ -48,7 +48,7 @@ The app shows its own consent screen, in `web/src/App.tsx`. The promises are the
 | A listener can leave without changing results | `test_a_listener_can_leave_without_changing_finished_results` |
 
 
-The app also has a Hausa version. It's a draft, so real people can't see it or agree to it until a Hausa speaker has checked `docs/HAUSA_CHECK.md` and `hau` is added to `CHECKED_SCREENS`. We record which language each person read (`test_unchecked_hausa_is_never_offered_or_agreed_to`).
+The app also has Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean versions. They're drafts, so real people can't see one or agree to it until a native speaker has checked its sheet, such as `docs/HAUSA_CHECK.md`, and its code is added to `CHECKED_SCREENS`. We record which language each person read (`test_an_unchecked_language_is_never_offered_or_agreed_to`).
 
 ## On the subnet, version 3.0
 

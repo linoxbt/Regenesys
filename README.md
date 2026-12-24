@@ -28,7 +28,7 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 | Part | State | See |
 |---|---|---|
 | Public site, with a practice round that needs no login | Live | [Site](https://regenesys-two.vercel.app) |
-| The app: consent, record, listen, delete, English and draft Hausa | Live, by invitation. **Only simulated people have used it** | `web/`, `station/` |
+| The app: consent, record, listen, delete, English and seven draft languages | Live, by invitation. **Only simulated people have used it** | `web/`, `station/` |
 | Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
 | Miner and validator as separate programs, signed requests, votes to pay, pay to weights, and the app on top | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |
 | A record of every vote that anyone can check | Works. [Simulated runs only](evidence/runs) | `make verify` |
@@ -169,7 +169,7 @@ scripts/localnet.sh stop
 
 ```bash
 python -m station invite "Me" --speak --listen --languages ego
-python -m station serve               # add --drafts for the Hausa screens
+python -m station serve               # add --drafts for the seven unchecked languages
 ```
 
 Listeners get nothing until known-answer clips exist. Someone who records beside you makes those, with a link from `--speak --gold`.

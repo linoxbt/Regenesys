@@ -200,3 +200,11 @@ def test_restarted_run_continues_and_a_broken_one_refuses(tmp_path):
     (folder / "00002-sent.json").write_text(json.dumps({"n": 2}))
     with pytest.raises(evidence.Broken):
         evidence.Run(folder)
+
+
+def test_a_language_nobody_has_measured_pays_nothing_beside_one_that_is():
+    f = facts(clip(0), clip(1, speaker="cheat", language="yor", start=5))
+    f["gold"]["yor"] = f["gold"]["ego"]
+    r = settle(f)
+    assert r["clips"] == {"c0": "passed", "c1": "passed"} and r["weights"]["sam"] > 0
+    assert not {"cheat", *EARS[5:10]} & set(r["weights"])

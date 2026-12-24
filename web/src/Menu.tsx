@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mark } from './ui'
-import { t } from './words'
+import { howPage, t } from './words'
 
 const LINES = 'before:absolute before:inset-x-0 before:h-[3px] before:rounded-full before:bg-current before:transition-transform after:absolute after:inset-x-0 after:h-[3px] after:rounded-full after:bg-current after:transition-transform'
 const BUTTON = 'grid size-12 shrink-0 place-items-center rounded-2xl bg-panel ring-1 ring-line active:bg-line'
@@ -29,7 +29,7 @@ export function Menu({ name, at, go, both, work }: { name: string; at: Place; go
       </div>
       <nav>
         {work && pages.map(([to, label]) => <button key={to} type="button" className={ROW} aria-current={at === to ? 'page' : undefined} onClick={() => { close(); go(to) }}>{label}</button>)}
-        {[['/how', t('How it works')], ['/privacy', t('Privacy')]].map(([to, label]) => <a key={to} className={ROW} href={to} target="_blank" rel="noopener" hrefLang="en">{label}</a>)}
+        {[[howPage(), t('How it works')], ['/privacy', t('Privacy')]].map(([to, label]) => <a key={to} className={ROW} href={to} target="_blank" rel="noopener">{label}</a>)}
         {work && <button type="button" className={ROW + ' text-stop'} aria-current={at === 'delete' ? 'page' : undefined} onClick={() => { close(); go('delete') }}>{t('Delete everything I gave')}</button>}
       </nav>
     </dialog>}

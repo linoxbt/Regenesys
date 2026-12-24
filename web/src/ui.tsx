@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode 
 import { flushSync } from 'react-dom'
 import { getSound } from './api'
 import { usePlayer, Wave } from './wave'
-import { t } from './words'
+import { nameOf, t } from './words'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 const LOOK = { main: 'key-main', plain: 'key-plain', danger: 'key-danger' }
@@ -91,7 +91,7 @@ export function Player({ sound, label, problem, onPlayed, beside }: { sound: Blo
 /** Instructions read aloud by a real speaker. Shows nothing until someone has recorded them. */
 export function Spoken({ name, languages, names, have }:
   { name: string; languages: string[]; names: Record<string, string>; have: string[] }) {
-  return <>{languages.filter(l => have.includes(`${name}_${l}`)).map(l => <SpokenOne key={l} path={`spoken/${name}/${l}`} label={t('Hear this in {0}', names[l])} />)}</>
+  return <>{languages.filter(l => have.includes(`${name}_${l}`)).map(l => <SpokenOne key={l} path={`spoken/${name}/${l}`} label={t('Hear this in {0}', nameOf(l, names[l]))} />)}</>
 }
 function SpokenOne({ path, label }: { path: string; label: string }) {
   const [sound, setSound] = useState<Blob | null>(null)

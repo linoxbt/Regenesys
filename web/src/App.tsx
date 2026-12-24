@@ -4,8 +4,8 @@ import { Listen } from './Listen'
 import { Menu } from './Menu'
 import { dropAll, keepOnly } from './outbox'
 import { micOff, Speak } from './Speak'
-import { Big, Mark, Problem, Quiet, Small, smoothly, Spoken, Title } from './ui'
-import { preferred, show, t, type Screen } from './words'
+import { Big, Mark, Problem, Quiet, smoothly, Spoken, Title } from './ui'
+import { englishName, howPage, load, nameOf, ownName, preferred, ready, remember, show, t, tag, type Screen } from './words'
 
 const CHECK_MS = 3000
 
@@ -26,10 +26,11 @@ export function App() {
   const [moving, setMoving] = useState(false), [turn, setTurn] = useState(0)
 
   const [screen, setScreen] = useState<Screen>(preferred)
-  const shown: Screen = s?.screens.includes(screen) ? screen : 'en'
+  const shown: Screen = s?.screens.includes(screen) && ready(screen) ? screen : 'en'
   show(shown)
 
-  const refresh = () => getState().then(x => {
+  const refresh = () => getState().then(async x => {
+    if (x.screens.includes(screen)) await load(screen)
     setS(x); setProblem(''); setMoving(false); document.title = x.name
     return keepOnly(x.speak?.task?.task_id)
   }, e => setProblem(e.message)).finally(() => setTurn(n => n + 1))
@@ -47,7 +48,7 @@ export function App() {
   useEffect(() => { if (kind !== 'speak' || leaving) micOff() }, [kind, leaving])
 
   function page() {
-    if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/how">{t('How it works')}</a></p></>
+    if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={howPage()}>{t('How it works')}</a></p></>
     if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p></>
     if (leaving) return <Leave recorded={!!s.on_subnet} back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
@@ -65,7 +66,7 @@ export function App() {
       <p role="status">{t('Keep this page open. The next one will appear by itself.')}</p>
       <Problem>{problem}</Problem>
     </Quiet>
-    const props = { language: s.language_names[task.language], done: s[kind]!.done, next }
+    const props = { language: nameOf(task.language, s.language_names[task.language]), done: s[kind]!.done, next }
     return <>
       {s[kind]!.done === 0 && <Spoken name={kind} languages={s.languages} names={s.language_names} have={s.spoken} />}
       {kind === 'speak' ? <Speak key={task.task_id} task={s.speak!.task!} {...props} /> : <Listen key={task.task_id} task={task} {...props} />}
@@ -73,12 +74,13 @@ export function App() {
   }
 
   return <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3">
-    <header className="flex min-h-11 flex-wrap items-center gap-x-4">
-      <span className="mr-auto flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" />{s?.name ?? 'Regenesys'}</span>
-      {s && s.screens.length > 1 && <Small lang={shown === 'hau' ? 'en' : 'ha'} onClick={() => { const to = shown === 'hau' ? 'en' : 'hau'; show(to, true); setScreen(to) }}>
-        {shown === 'hau' ? 'English' : 'Hausa'}</Small>}
+    <header className="flex min-h-11 flex-wrap items-center gap-x-2">
+      <span className="mr-auto flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" /><span className={s && s.screens.length > 1 ? 'max-[359px]:sr-only' : ''}>{s?.name ?? 'Regenesys'}</span></span>
+      {s && s.screens.length > 1 && <select aria-label={t('Language')} value={shown} className="min-h-12 max-w-26 rounded-2xl bg-panel px-2 text-base ring-1 ring-line"
+        onChange={async e => { const to = e.target.value as Screen; await load(to); if (ready(to)) { remember(to); setScreen(to) } }}>
+        {s.screens.map(x => <option key={x} value={x} lang={tag(x)}>{ownName(x)}</option>)}</select>}
       {s && <Menu name={s.name} at={at} go={go} both={s.step === 'work' && s.roles.length > 1} work={s.step === 'work'} />}
-      {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{'Draft Hausa. Not checked by a Hausa speaker yet.'}</span>}
+      {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{`Draft ${englishName(shown)}. Not checked by a ${englishName(shown)} speaker yet.`}</span>}
     </header>
     <main className="flex flex-col gap-4 pb-6">{page()}
       {s?.step === 'work' && s.earned != null && !leaving && !!(s.speak?.done || s.listen?.done) && <p className="text-base text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}

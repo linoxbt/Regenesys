@@ -1,6 +1,6 @@
 // A practice round for two people on one phone. The recording is a Blob in this page's memory: nothing here talks to a server.
 import { BARS, level, paint, unwatch, watch } from '../sound'
-import { describing, DOT, FIRST, MARK, PLAY, SCREEN, stage, STOP } from './stage'
+import { describing, DOT, FIRST, MARK, PLAY, SCREEN, stage, STOP, t } from './stage'
 import type { Tape } from './tape'
 
 const ROUNDS = 8, MIN_S = 2, MAX_S = 20, TAP_MS = 400
@@ -54,7 +54,7 @@ export function game(root: HTMLElement, tape?: Tape) {
         secs = (Date.now() - from) / 1000
         if (!key.isConnected) return
         root.style.removeProperty('--level'); key.classList.remove('key-down', 'key-live'); key.setAttribute('aria-pressed', 'false')
-        if (secs < MIN_S) { key.innerHTML = DOT + '<span>Hold and speak</span>'; say('Too short. Hold it while you speak.'); return }
+        if (secs < MIN_S) { key.innerHTML = DOT + `<span>${t('Hold and speak')}</span>`; say(t('Too short. Hold it while you speak.')); return }
         sound = new Blob(parts, { type: r.mimeType }); micOff(); pass()
       }
       r.start()
@@ -65,7 +65,7 @@ export function game(root: HTMLElement, tape?: Tape) {
         const s = (Date.now() - from) / 1000, far = Math.min(1, s / MAX_S), loud = level(), i = Math.min(BARS - 1, Math.floor(far * BARS))
         levels[i] = Math.max(levels[i] ?? .04, loud); paint(canvas, levels, far); tape?.voice(far, Math.max(.04, loud))
         root.style.setProperty('--level', loud.toFixed(2))
-        key.querySelector('span')!.textContent = `${Math.floor(s)} s. ${s < MIN_S ? 'Keep going' : 'Let go to finish'}`
+        key.querySelector('span')!.textContent = s < MIN_S ? t('{0} s. Keep going', Math.floor(s)) : t('{0} s. Let go to finish', Math.floor(s))
         s >= MAX_S ? stop() : requestAnimationFrame(frame)
       }
       frame()
@@ -78,27 +78,27 @@ export function game(root: HTMLElement, tape?: Tape) {
   }
 
   async function turnOn() {
-    if (!navigator.mediaDevices || !window.MediaRecorder) return say('This browser can\'t record. Try Chrome or Safari.')
+    if (!navigator.mediaDevices || !window.MediaRecorder) return say(t('This browser can\'t record. Try Chrome or Safari.'))
     try { mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }); watch(mic); describe(false, true) }
-    catch { say('The microphone is blocked. Allow it in your browser.') }
+    catch { say(t('The microphone is blocked. Allow it in your browser.')) }
   }
 
   function pass() {
-    show(`<h2>Pass the phone</h2><p class="soft">To someone who speaks your language.</p><div class="hand">${MARK}</div>
-      <div class="keys"><button type="button" class="key key-main">I'm ready</button></div>`)
+    show(`<h2>${t('Pass the phone')}</h2><p class="soft">${t('To someone who speaks your language.')}</p><div class="hand">${MARK}</div>
+      <div class="keys"><button type="button" class="key key-main">${t('I\'m ready')}</button></div>`)
     $('.key').onclick = listen
   }
 
   function listen() {
     order = mixed()
-    show(`<h2>Which picture?</h2>
-      <div class="choose">${order.map((i, n) => `<button type="button" data-i="${i}"><img src="${src(i)}" width="300" height="300" alt="Picture ${n + 1}"></button>`).join('')}</div>
+    show(`<h2>${t('Which picture?')}</h2>
+      <div class="choose">${order.map((i, n) => `<button type="button" data-i="${i}"><img src="${src(i)}" width="300" height="300" alt="${t('Picture {0}', n + 1)}"></button>`).join('')}</div>
       <div class="keys">${sound ? `${SCREEN}
-        <div class="two-keys"><button type="button" class="key key-main hear">${PLAY}<span>Play</span></button><button type="button" class="key key-plain unsure">I can't tell</button></div>`
-        : '<button type="button" class="key key-plain unsure">I can\'t tell</button>'}</div>`)
+        <div class="two-keys"><button type="button" class="key key-main hear">${PLAY}<span>${t('Play')}</span></button><button type="button" class="key key-plain unsure">${t('I can\'t tell')}</button></div>`
+        : `<button type="button" class="key key-plain unsure">${t('I can\'t tell')}</button>`}</div>`)
     let heard = !sound, audio: HTMLAudioElement | null = null, url = ''
     const pick = (i: number | null) => {
-      if (!heard) return say('Play the recording first.')
+      if (!heard) return say(t('Play the recording first.'))
       audio?.pause(); if (url) URL.revokeObjectURL(url)
       result(i)
     }
@@ -109,9 +109,9 @@ export function game(root: HTMLElement, tape?: Tape) {
     paint(canvas, levels, null); tape?.play(null)
     const far = () => Math.min(1, a.currentTime / MAX_S)
     const frame = () => { if (a.paused || !canvas.isConnected) return; paint(canvas, levels, far()); tape?.play(far()); requestAnimationFrame(frame) }
-    a.onplay = () => { heard = true; say(''); key.innerHTML = STOP + '<span>Stop</span>'; key.classList.replace('key-main', 'key-plain'); frame() }
-    a.onpause = a.onended = () => { if (canvas.isConnected) { key.innerHTML = PLAY + '<span>Play again</span>'; paint(canvas, levels, null) } tape?.play(null) }
-    key.onclick = () => { if (a.paused) a.play().catch(() => say('This browser couldn\'t play the sound.')); else { a.pause(); a.currentTime = 0 } }
+    a.onplay = () => { heard = true; say(''); key.innerHTML = STOP + `<span>${t('Stop')}</span>`; key.classList.replace('key-main', 'key-plain'); frame() }
+    a.onpause = a.onended = () => { if (canvas.isConnected) { key.innerHTML = PLAY + `<span>${t('Play again')}</span>`; paint(canvas, levels, null) } tape?.play(null) }
+    key.onclick = () => { if (a.paused) a.play().catch(() => say(t('This browser couldn\'t play the sound.'))); else { a.pause(); a.currentTime = 0 } }
   }
 
   function result(i: number | null) {
@@ -119,9 +119,9 @@ export function game(root: HTMLElement, tape?: Tape) {
     const ok = i === target
     if (ok) right++
     const pic = (n: number, label: string) => `<figure><img class="w-full rounded-2xl" src="${src(n)}" width="300" height="300" alt=""><figcaption>${label}</figcaption></figure>`
-    show(`<h2>${ok ? 'That\'s the one' : i === null ? 'It was this one' : 'Not quite'}</h2>
-      <div class="both">${ok || i === null ? pic(target, 'Described') : pic(target, 'Described') + pic(i, 'Picked')}</div>
-      <div class="keys"><p class="score">${right} of ${played}</p><button type="button" class="key key-main">Next round</button></div>`)
+    show(`<h2>${ok ? t('That\'s the one') : i === null ? t('It was this one') : t('Not quite')}</h2>
+      <div class="both">${ok || i === null ? pic(target, t('Described')) : pic(target, t('Described')) + pic(i, t('Picked'))}</div>
+      <div class="keys"><p class="score">${t('{0} of {1}', right, played)}</p><button type="button" class="key key-main">${t('Next round')}</button></div>`)
     round = (round + 1 + any(ROUNDS - 1)) % ROUNDS; target = any(6)
     $('.key').onclick = () => describe()
   }

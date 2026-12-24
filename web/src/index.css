@@ -2,7 +2,12 @@
 
 @font-face { font-family: Onest; src: url('./fonts/onest-latin.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
 @font-face { font-family: Onest; src: url('./fonts/onest-african.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02FF; }
-@font-face { font-family: Unbounded; src: url('./fonts/unbounded.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Onest; src: url('./fonts/onest-dotted.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0300-0304, U+1EB8, U+1EB9, U+1ECA-1ECD, U+1EE4, U+1EE5; }
+@font-face { font-family: Onest; src: url('./fonts/onest-dotted-more.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+01F8, U+01F9, U+1E44, U+1E45, U+1E62, U+1E63; }
+@font-face { font-family: Unbounded; src: url('./fonts/unbounded.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0020-007E; }
+@font-face { font-family: Unbounded; src: url('./fonts/unbounded-accents.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+00A0-00FF, U+0152, U+0153, U+2013-201D, U+2026; }
+@font-face { font-family: Unbounded; src: url('./fonts/unbounded-dotted.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0300-0304, U+1EB8, U+1EB9, U+1ECA-1ECD, U+1EE4, U+1EE5; }
+@font-face { font-family: Unbounded; src: url('./fonts/unbounded-more.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0143, U+0144, U+0181-01B4, U+01F8, U+01F9, U+0253, U+0257, U+1E44, U+1E45, U+1E62, U+1E63; }
 
 /* The app is a voice recorder: a pale body, a dark display that draws the real voice, and keys that go down when pressed.
    Gold always means the voice: the picture to describe, the sound, and the next key to press. */

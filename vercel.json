@@ -59,6 +59,14 @@
       "dest": "/$1.html"
     },
     {
+      "src": "/(ha|yo|ig|fr|es|zh|ko)/?",
+      "dest": "/$1.html"
+    },
+    {
+      "src": "/(ha|yo|ig|fr|es|zh|ko)/(how|play)",
+      "dest": "/$1-$2.html"
+    },
+    {
       "handle": "filesystem"
     },
     {

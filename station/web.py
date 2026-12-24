@@ -31,7 +31,7 @@ class Agree(Body):
     testing: bool
     public_demo: bool = False
     research: bool = False
-    screen: Literal["en", "hau"] = "en"     # the language they read all this in
+    screen: Literal[SCREENS] = "en"     # the language they read all this in
 
 
 class Redo(Body):
@@ -54,7 +54,7 @@ class Invite(Body):
     label: Annotated[str, Field(min_length=1, max_length=80)]
     speak: bool = False
     listen: bool = False
-    languages: Annotated[list[Literal["ego", "hau"]], Field(min_length=1, max_length=2)]
+    languages: Annotated[list[Literal[tuple(LANGUAGES)]], Field(min_length=1, max_length=len(LANGUAGES))]
     gold: bool = False
 
 
@@ -213,7 +213,7 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
 
         @app.get("/{path:path}", response_class=HTMLResponse)
         def page(path: str):
-            name = "index" if path == "" else "app" if path.startswith("app/") else path
+            name = "index" if path == "" else "app" if path.startswith("app/") else path.replace("/", "-")
             if name in pages:
                 return HTMLResponse(pages[name].read_text())
             return HTMLResponse((built / "404.html").read_text(), 404)

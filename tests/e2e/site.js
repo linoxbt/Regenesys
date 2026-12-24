@@ -4,6 +4,7 @@ const {chromium} = require('playwright'), {spawn} = require('child_process'), pa
 const PORT = 8125, LIVE = process.env.BASE, BASE = LIVE || `http://localhost:${PORT}`, shots = process.argv[2];
 const axe = fs.readFileSync(require.resolve('../../web/node_modules/axe-core/axe.min.js'), 'utf8');
 const PAGES = ['/', '/how', '/play', '/cheat', '/run', '/results', '/limits', '/privacy'];
+const LANGUAGES = require('../../web/src/languages.json'), TAGS = Object.values(LANGUAGES).map(l => l.tag);
 const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); console.log('ok  ', why); };
 (async () => {
   const py = process.env.PYTHON || path.join(__dirname, '../../.venv/bin/python');
@@ -25,7 +26,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     const slow = async (page, by) => (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate: by});
     const shot = async (page, name, fullPage = true) => { if (shots) await page.screenshot({path: path.join(shots, name + '.png'), fullPage}); };
 
-    const layout = async (width, height) => {
+    const layout = async (width, height, PAGES, what) => {
       const page = await visit({viewport: {width, height}}), titles = new Set(), links = new Set();
       for (const p of PAGES) {
         const r = await page.goto(BASE + p); if (r.status() !== 200) throw new Error(`${p} answered ${r.status()}`);
@@ -38,10 +39,10 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
           await page.waitForTimeout(500);      // let the opening animation end, or half-faded text reads as low contrast
           const bad = (await page.evaluate(axe + ';axe.run({runOnly:["wcag2a","wcag2aa","wcag21aa","best-practice"]})')).violations;
           if (bad.length) throw new Error(`${p} at ${width}: ` + bad.map(v => `${v.id} ${v.nodes.map(n => n.target).join(' ')}`).join(' | '));
-          await shot(page, `${p.slice(1) || 'home'}-${width}`);
+          await shot(page, `${p.slice(1).replace('/', '-') || 'home'}-${width}`);
         }
       }
-      assert(titles.size === PAGES.length, `all ${PAGES.length} pages fit ${width} x ${height}, with their own titles` + ([360, 1360].includes(width) ? ' and no accessibility faults' : ''));
+      assert(titles.size === PAGES.length, `all ${PAGES.length} ${what} fit ${width} x ${height}, with their own titles` + ([360, 1360].includes(width) ? ' and no accessibility faults' : ''));
       return links;
     };
     const menu = async () => {
@@ -90,6 +91,27 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await tap('text=Next round'); await tap('text=No microphone'); await tap('text=I\'m ready'); await tap('text=I can\'t tell'); await page.waitForSelector('text=1 of 2');
       assert(page.away.length === 0, 'the voice never left the page: ' + page.away);
     };
+    const EVERY = TAGS.flatMap(t => [`/${t}`, `/${t}/how`, `/${t}/play`]);
+    const tongue = async () => {
+      const page = await visit({viewport: {width: 360, height: 740}}), go = async tag => { await page.click('.tongue summary'); await page.click(`.tongue a[lang=${tag}]`); };
+      await page.goto(BASE + '/how'); await go('fr'); await page.waitForURL(BASE + '/fr/how'); assert(await page.getAttribute('html', 'lang') === 'fr' && /Comment/.test(await page.textContent('h1')), 'changing the language keeps the page');
+      await page.click('.top .burger'); await page.click('#menu a[href="/fr/play"]'); await page.waitForURL(BASE + '/fr/play'); assert(true, 'the menu stays in that language');
+      await go('en'); await page.waitForURL(BASE + '/play'); await page.goto(BASE + '/cheat'); await go('yo'); await page.waitForURL(BASE + '/yo'); assert(true, 'a page that is only in English leads to that language\'s home page');
+      await page.click('.tongue summary'); await shot(page, 'tongue-360', false); await page.keyboard.press('Escape'); assert(await page.locator('.tongue[open]').count() === 0, 'Escape closes the languages');
+    };
+    /** A practice round in each language, without a microphone, looking for English that was left behind. */
+    const abroad = async () => {
+      const page = await visit({viewport: {width: 320, height: 568}});
+      for (const [code, {tag}] of Object.entries(LANGUAGES)) {
+        const site = require(`../../web/src/site/words/${code}.json`), said = {...site, ...require(`../../web/src/words/${code}.json`)}, english = Object.keys(said).filter(k => k.length > 6 && !k.includes('{'));
+        const clean = async () => { const text = await page.locator('.recorder').innerHTML(), left = english.filter(k => text.includes(k)); if (left.length || await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(`FAILED: practice in ${tag}: ${left}`); };
+        const tap = async s => { await page.click(`.recorder button:has-text("${s}")`); await clean(); };
+        await page.goto(`${BASE}/${tag}/play`); await clean(); await tap(said['No microphone?']); await tap(said['I\'m ready']); await tap(said['I can\'t tell']);
+        if (!(await page.textContent('.recorder')).includes(said['{0} of {1}'].replace('{0}', 0).replace('{1}', 1))) throw new Error('FAILED: no score in ' + tag);
+        await tap(said['Next round']);
+      }
+      assert(true, `a practice round is all in one language in each of the ${TAGS.length}`);
+    };
     const doors = async links => {
       const page = await visit();
       await page.goto(BASE + '/#' + 'x'.repeat(24)); await page.waitForURL(/\/app#x+$/); assert(true, 'an old personal link still reaches the app');
@@ -100,7 +122,9 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       for (const l of mine) if ((await fetch(l)).status !== 200) throw new Error('dead link ' + l);
       assert(out.length >= 4, `${mine.length} links inside the site work. Outside links: ${out.join(' ')}`);
     };
-    const [links] = await Promise.all([layout(360, 740), layout(320, 568), layout(768, 1024), layout(1360, 850), menu(), play()]);
+    const own = (w, h) => layout(w, h, PAGES, 'pages');
+    const [links] = await Promise.all([own(360, 740), own(320, 568), own(768, 1024), own(1360, 850), menu(), play()]);
+    await Promise.all([layout(320, 568, EVERY, 'translated pages'), layout(360, 740, EVERY, 'translated pages'), layout(1360, 850, EVERY, 'translated pages'), tongue(), abroad()]);
     await doors(links);
     console.log('PASS');
   } catch (e) { console.error(e.message); process.exitCode = 1; }

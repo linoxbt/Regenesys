@@ -1,0 +1,9 @@
+{
+ "hau": {"tag": "ha", "own": "Hausa", "english": "Hausa", "names": {"ego": "Eggon", "hau": "Hausa", "yor": "Yarbanci", "ibo": "Igbo", "fra": "Faransanci", "spa": "Sifaniyanci", "cmn": "Mandarin", "kor": "Koriyanci"}},
+ "yor": {"tag": "yo", "own": "Yorùbá", "english": "Yoruba", "names": {"ego": "Eggon", "hau": "Háúsá", "yor": "Yorùbá", "ibo": "Ìgbò", "fra": "Faransé", "spa": "Sípáníìṣì", "cmn": "Mandarin", "kor": "Kòríà"}},
+ "ibo": {"tag": "ig", "own": "Igbo", "english": "Igbo", "names": {"ego": "Eggon", "hau": "Hausa", "yor": "Yoruba", "ibo": "Igbo", "fra": "French", "spa": "Spanish", "cmn": "Mandarin", "kor": "Korean"}},
+ "fra": {"tag": "fr", "own": "Français", "english": "French", "names": {"ego": "eggon", "hau": "haoussa", "yor": "yoruba", "ibo": "igbo", "fra": "français", "spa": "espagnol", "cmn": "mandarin", "kor": "coréen"}},
+ "spa": {"tag": "es", "own": "Español", "english": "Spanish", "names": {"ego": "eggon", "hau": "hausa", "yor": "yoruba", "ibo": "igbo", "fra": "francés", "spa": "español", "cmn": "mandarín", "kor": "coreano"}},
+ "cmn": {"tag": "zh", "own": "中文", "english": "Mandarin", "names": {"ego": "Eggon 语", "hau": "豪萨语", "yor": "约鲁巴语", "ibo": "伊博语", "fra": "法语", "spa": "西班牙语", "cmn": "普通话", "kor": "韩语"}},
+ "kor": {"tag": "ko", "own": "한국어", "english": "Korean", "names": {"ego": "Eggon어", "hau": "하우사어", "yor": "요루바어", "ibo": "이그보어", "fra": "프랑스어", "spa": "스페인어", "cmn": "표준 중국어", "kor": "한국어"}}
+}
