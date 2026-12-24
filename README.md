@@ -19,7 +19,7 @@ Built for the 2026 Bittensor Global Hackathon, Track 1. Testnet rewards have no 
 
 ## The result so far
 
-**There isn't one yet.** The first test compares Eggon speakers with the best AI on the same 20 recordings. Nobody has recorded for it yet, so there's no score to show, and no subnet is running.
+**There isn't one yet.** The first test compares Eggon speakers with the best AI on the same 20 recordings. Nobody has recorded for it yet, so there's no score to show. The subnet works on a private chain on one computer. It isn't on any public network.
 
 The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go here whichever way they fall, with the sample size beside them.
 
@@ -30,9 +30,11 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 | Public site, with a practice round that needs no login | Live | [Site](https://regenesys-two.vercel.app) |
 | The app: consent, record, listen, delete, English and draft Hausa | Live, by invitation. **Only simulated people have used it** | `web/`, `station/` |
 | Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
+| Miner and validator as separate programs, signed requests, votes to pay, pay to weights | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |
+| A record of every vote that anyone can check | Works. [Simulated runs only](evidence/runs) | `make verify` |
 | Scoring and picture rounds | Works | `packages/core/` |
 | The 20-clip test page, AI comparison and report | Ready. No recordings yet | `benchmark/` |
-| Miners, validators and weights on Bittensor's test network | **Not built.** Waits for the 20-clip test | [Plan](PLAN.md) |
+| Regenesys on Bittensor's test network | **Not started.** Waits for the 20-clip test | [Plan](PLAN.md) |
 
 ## 4 clicks for judges
 
@@ -48,9 +50,9 @@ No install, no key, no wallet.
 | Criterion | Weight | Where to look | What's missing |
 |---|---|---|---|
 | Incentive design | 30 | [How pay works](#how-pay-works), [`scoring.py`](packages/core/scoring.py), [15 attack rows](evidence/attacks/simulation.md) | Real people instead of assumed ones |
-| Technical execution | 25 | [Run it yourself](#run-it-yourself), [`tests/`](tests), [live check](scripts/live_check.py) | The chain part |
+| Technical execution | 25 | [Run it yourself](#run-it-yourself), [`tests/`](tests), [whole round on a local chain](scripts/local_round.py), `make verify` | A public network |
 | Market | 15 | [Published error rates by language](FACTS.md#eggon-and-ai) | A named buyer |
-| Bittensor fit | 10 | [Bittensor facts we checked](FACTS.md#bittensor) | A running subnet |
+| Bittensor fit | 10 | [`packages/chain/`](packages/chain), [facts we checked](FACTS.md#bittensor) | A subnet on testnet |
 | Scalability and economics | 10 | A language's rate falls as AI catches up, so pay moves to where it's needed | Measured costs per clip |
 | Go-to-market | 10 | [Plan](PLAN.md): start with Eggon and Hausa around Lafia | Real speakers, not signed up yet |
 
@@ -87,7 +89,7 @@ flowchart LR
 
 ## How pay works
 
-This is the plan for the test network, where rewards have no cash value. The scoring code exists and is tested. The Bittensor tools work on a private local chain, but scores don't feed into them yet.
+This is the plan for the test network, where rewards have no cash value. It already runs on a private local chain with simulated people, using made-up language rates.
 
 1. **Each language has a rate from 0 to 1.** It's how far native speakers beat the best AI on separate clean clips, counting luck against us. If AI does as well as people, the rate is zero.
 2. **Speakers share 60%,** by clips that passed.
@@ -119,7 +121,7 @@ This is the plan for the test network, where rewards have no cash value. The sco
 - **A good synthetic voice could pass as a person.**
 - **We can't prove a mother tongue,** only that strangers understood.
 - **Short copied clips can slip past the copy check.** New pictures every round are the main defence.
-- **Not shown yet:** real speakers, a real phone, a subnet, a video.
+- **Not shown yet:** real speakers, a real phone, a public subnet, a video.
 
 [The full list](docs/LIMITS.md)
 
@@ -137,12 +139,18 @@ pytest                                # rules, scoring, privacy, whole rounds
 python attacks/simulate.py            # rebuilds the attack table, same seed
 ```
 
-**Check the Bittensor tools on a private local chain** (needs Docker). It's free and uses throwaway keys:
+**Check our claims.** Python 3.12 and nothing else. It redoes every sum in the published runs:
+
+```bash
+make verify
+```
+
+**Run a whole round on a private Bittensor chain** (needs Docker). It's free and uses throwaway keys. Scripted phones speak in tones and other scripted phones decode them, so it tests the machinery, not people:
 
 ```bash
 pip install -e ".[chain]"
 scripts/localnet.sh start
-python scripts/chain_check.py         # add --open if api.drand.sh is blocked where you are
+python scripts/local_round.py         # add --open if api.drand.sh is blocked where you are
 scripts/localnet.sh stop
 ```
 
@@ -178,9 +186,10 @@ BASE=https://regenesys-two.vercel.app node tests/e2e/site.js
 
 ```
 web/          the site and the app's screens
-station/      the app's server
-validator/    rounds, panels and decisions
-packages/core scoring, pictures, audio checks
+station/      the app's server, and the miner validators talk to
+validator/    rounds, panels, pay and weights
+packages/core scoring, pay, pictures, audio checks
+packages/chain signed requests, who's on the subnet, weights
 benchmark/    the 20-clip test, AI runs, report
 attacks/      the simulation
 evidence/     the pass rule and every result

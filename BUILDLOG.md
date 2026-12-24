@@ -2,6 +2,33 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, core phase 2: miner, validator and pay
+
+**Built**
+
+- The validator is its own program (`python -m validator run`). It reaches people only through requests signed for their hotkey, and the station checks the signature, the receiver, the time, replays and the validator permit
+- Votes become points, points become pay, and pay becomes weights on the chain. Each clip is paid once. A failed second panel leaves a debt that carries over
+- A record of each run: votes, scores, weights and what the chain showed. Each file holds the hash of the one before
+- `make verify` redoes the sums with plain Python. No keys, nothing to install
+- `scripts/local_round.py`: a whole round on a private chain. Scripted phones speak in tones, other scripted phones decode them, and nobody is told the answer. One mumbles, one copies, one guesses, and the validator is killed halfway
+
+**Went wrong**
+
+- **Clips picked for a second panel could never be paid when there were fewer than ten good listeners.** The first full run showed it. Now a second panel is drawn only when it can be filled, and dropped after a day if nobody comes
+- A clip sent back after a judge lost trust could get stuck unpaid
+- A hostile station could have dripped bytes at the validator forever, or sent a small packed file that grows huge. Replies are now capped in time and size and never unpacked
+- The SDK read the hotkey from disk for every signature. It's now loaded once
+
+**Decided**
+
+- Listen tasks carry the sound inside them. A link would have told a listener's station whose recording it was
+- One person, one hotkey. Votes count by coldkey, taken from the chain, never from the station
+- Language rates come only from the benchmark file. Without one, everything is burned. Made-up rates are refused off the local chain
+- The code can only reach the local chain. Testnet has to be added on purpose, after the owner's yes
+- The hosted app is unchanged: one program, no chain
+
+**Not done:** no testnet, no real people. Recordings aren't encrypted between station and validator yet, so they stay on one machine.
+
 ## 24 December, core phase 0: the chain
 
 The owner said yes to building the subnet on a local chain before the 20-clip test. Testnet, spending and the pass rule still wait.
