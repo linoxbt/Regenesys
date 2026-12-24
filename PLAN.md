@@ -25,7 +25,7 @@ About 6 hours a day, which is a guess until the owner confirms it. That makes ro
 | **1. Risky part** | The 20-clip test. Needs real speakers, so it runs alongside | **Gate 1:** the owner decides |
 | **2. Core** | Miner and validator as separate programs with signed messages. Votes to points, points to weights. Evidence files | **Gate 2:** a full round on the local chain with scripted people. `scripts/local_round.py` |
 | **3. Full loop** | The phone app on top of the miner, two languages, whole rounds on the local chain | `scripts/local_round.py --phones` passes here and on GitHub. **Testnet waits for Gate 1 and the owner's yes.** Gate 3 also needs real people on their own phones |
-| **4. Numbers** | Many rounds, every attack in section 8.4, a dead station, restarts, duplicate uploads | Every result published, bad ones included |
+| **4. Numbers** | Many rounds, every attack in section 8.4, a dead station, restarts, duplicate uploads | Every result published, bad ones included: `evidence/attacks/`. `scripts/local_round.py --hard` passes here and on GitHub |
 | **5. Feel real** | The site shows the subnet's own evidence, labelled as simulated until people take part | A first-time visitor finds nothing confusing |
 
 Targets by 10 January: 100 Eggon clips, 8 speakers, 10 listeners, 40 Hausa clips. If we get fewer, we publish the real number.

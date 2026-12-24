@@ -49,7 +49,7 @@ No install, no key, no wallet.
 
 | Criterion | Weight | Where to look | What's missing |
 |---|---|---|---|
-| Incentive design | 30 | [How pay works](#how-pay-works), [`scoring.py`](packages/core/scoring.py), [15 attack rows](evidence/attacks/simulation.md) | Real people instead of assumed ones |
+| Incentive design | 30 | [How pay works](#how-pay-works), [`scoring.py`](packages/core/scoring.py), [18 attacks on the real code](evidence/attacks/system.md) | Real people instead of assumed ones |
 | Technical execution | 25 | [Run it yourself](#run-it-yourself), [`tests/`](tests), [whole round on a local chain](scripts/local_round.py), `make verify` | A public network |
 | Market | 15 | [Published error rates by language](FACTS.md#eggon-and-ai) | A named buyer |
 | Bittensor fit | 10 | [`packages/chain/`](packages/chain), [facts we checked](FACTS.md#bittensor) | A subnet on testnet |
@@ -100,25 +100,32 @@ This is the plan for the test network, where rewards have no cash value. It alre
 
 ## Attacks
 
-**Simulation, no people took part.** 30,000 made-up clips per row. It assumes an honest listener is right 90% of the time, which is a guess until the 20-clip test.
+**Simulation, no people took part.** Scripted cheats against the real server, validator and pay code, 300 clips each. It assumes an honest listener is right 90% of the time, which is a guess until the 20-clip test. Bold means it's over our limit, or we have no defence.
 
 | Attack | Pays, next to honest work |
 |---|---|
-| Secret code, 30% of listeners are friends and the rest guess | 8.3% |
-| Secret code, 50% of listeners are friends | **15.0%** |
+| Secret code, 30% of listeners are friends | 0.8% |
+| The same, and everyone else always guesses | 5.3% |
+| Secret code, 50% of listeners are friends | **9.7%** |
+| Secret code that strangers all take for the same picture | **22.0%** |
 | Speaking Hausa for the Eggon rate | 0.0% |
-| Sending an old clip again, caught by the copy check | 0.0% |
-| Saying "picture two" | 0.3% |
-| Mumbling to confuse AI | 6.0% |
+| Sending an old clip again, louder, trimmed and re-encoded | 0.0% |
+| Saying "picture two" | 0.0% |
+| Mumbling to confuse AI | 3.6% |
 | Listener clicking at random | 0.0% |
+| Listener who recognises the known-answer voice and clicks through the rest | **126.1%** |
+| A machine voice that says the right thing | **103.4%** |
 
-[Every row, and the assumptions](evidence/attacks/simulation.md)
+**A corrupt validator:** `make verify` caught 8 of the 10 lies we told on a copy of a published run. It can't catch invented votes or a record cut short.
+
+[Every attack](evidence/attacks/system.md), [the corrupt validator](evidence/attacks/validator.md) and [the pay formula alone, 30,000 clips a row](evidence/attacks/simulation.md)
 
 ## What isn't solved
 
-- **Friends can cheat together.** Half the listeners being friends is enough for 15% of honest pay.
+- **Friends can cheat together.** Half the listeners being friends is enough for 10% to 15% of honest pay.
 - **One person can hold many accounts.** Invitations slow that down and don't stop it.
 - **A good synthetic voice could pass as a person.**
+- **A listener who recognises the known-answer voice** can click through everything else and still be paid.
 - **We can't prove a mother tongue,** only that strangers understood.
 - **Short copied clips can slip past the copy check.** New pictures every round are the main defence.
 - **Not shown yet:** real speakers, a real phone, a public subnet, a video.
@@ -136,7 +143,9 @@ npm ci --prefix web && npm run build --prefix web
 git config core.hooksPath .githooks   # stops keys and voices from being committed
 
 pytest                                # rules, scoring, privacy, whole rounds
-python attacks/simulate.py            # rebuilds the attack table, same seed
+python attacks/system.py              # every attack against the real code, about 10 minutes
+python attacks/simulate.py            # the pay formula alone, same seed
+python attacks/validator.py           # ten lies a corrupt validator could tell
 ```
 
 **Check our claims.** Python 3.12 and nothing else. It redoes every sum in the published runs:

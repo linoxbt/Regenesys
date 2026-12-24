@@ -2,6 +2,30 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, core phase 4: every attack
+
+**Built**
+
+- `attacks/system.py`: 18 attacks against the real station, validator and pay code, on a simulated clock, 300 clips each. The people are scripts. Results are in `evidence/attacks/system.md`, with everything over its limit marked
+- `attacks/validator.py`: ten lies a corrupt validator could tell, written on a copy of a published run. `make verify` catches eight
+- `scripts/local_round.py --hard`: every cheat at once on the private chain, 29 hotkeys, all ours. Three stations are up, two are killed without warning, one never comes back, and the validator is killed too. One speaker sends every clip three times. At the end the validator pays a friend behind the record's back, and reading the chain catches it
+
+**Went wrong**
+
+- **Quick friends got more than their share of the panel.** Work went to whoever was free first, so friends who never left got 45% of the seats with 30% of the listeners, and 23 of 200 coded clips passed. Listeners are now drawn by lot from everyone present. The same attack then got 33% of the seats and 5 of 300 clips. Pay fell from 6.3% to 1.9% of honest pay. Both were under the 10% limit
+- 1 of 12 attacks with a limit went over it: secret code that strangers all take for the same picture, 30% friends (22.0%, limit 10%)
+- The first full attack run said one copied clip got paid. That was the cheat's own honest original, counted by mistake. Copies are now of somebody else's clip
+- The first hard round failed: 1 of 6 secret-code clips passed both panels. The scripted strangers could read the code, all in the same way, and it happened to fit. The code is now one that strangers can't read, and the case where they all misread it became its own attack
+- The validator worked out everyone's trust again for every seat it handed out, which got slow as rounds piled up. It now does it once per look
+
+**Decided**
+
+- No limit was changed after seeing a result. Attacks the spec sets no limit for say "reported only"
+- A phone holds two clips at a time. The rest wait at the validator, and the 15 minutes to answer start when the phone gets the clip
+- Listeners have 30 seconds instead of 15 minutes in the hard round, so a dead station's seats come free in time. That option only works on a local chain
+
+**Not done:** no real person has tried to cheat it. No detector for machine voices.
+
 ## 24 December, core phase 3: the phone app on the subnet
 
 **Built**

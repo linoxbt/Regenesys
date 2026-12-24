@@ -1,11 +1,13 @@
 # What we haven't solved
 
 - **We can't prove someone's mother tongue.** Listeners say the clip was in Eggon, and gold rounds check that they understand it. Neither proves they grew up with it.
-- **Friends can cheat together.** In our simulation, a speaker with a secret code whose friends are half of the listeners earns 15% of honest pay. At 30% friends it's 3 to 8%.
+- **Friends can cheat together.** In our simulations, a speaker with a secret code whose friends are half of the listeners earns 10% to 15% of honest pay. At 30% friends it's 1% to 8%.
+- **A code word that strangers all understand the same way sometimes passes.** If a cheat says plain words that fit one of the six pictures, about one time in six it's the right one and everyone agrees. In our simulation 61 of 300 clips passed, for 22.0% of honest pay, over our 10% limit. It needs no friends, but it takes as much talking as an honest clip.
 - **The simulation rests on guesses,** mainly that an honest listener is right 90% of the time. The 20-clip test will give us a real number.
 - **Six pictures vary in two ways, not five.** Someone who catches a single word can guess right up to half the time. The panel of listeners is what guards against that.
-- **AI could be used to speak or listen.** A good enough text-to-speech voice or speech model could pass as a person. As AI improves on a language, its pay falls.
+- **AI could be used to speak or listen.** A good enough text-to-speech voice or speech model could pass as a person. In our simulation a machine voice that says the right thing earned as much as a person (103.4%), and we have no detector. As AI improves on a language, its pay falls.
 - **A replayed recording can slip past the copy check.** At 7 seconds it caught every copy we made, including trimmed and noisy ones. At 5 seconds some noisy copies get through, and a heavily trimmed one isn't compared at all. New pictures every round are the main defence.
+- **A listener can learn the known-answer voice.** Those clips come from a few people who record beside the owner. Someone who recognises them can answer those with care and click through the rest, and in our simulation still earned as much as an honest listener (126.1%). More voices make it harder. Nothing stops it yet.
 - **The first known-answer clips need trust.** They come from someone who records beside the owner. If that person is careless, honest listeners look wrong.
 - **The Hausa screens are an unchecked draft.** They stay off until a Hausa speaker approves them. There are no Eggon screens. Eggon speakers get English, Hausa once it's checked, or instructions read aloud.
 - **One person can hold many accounts.** Invite links slow this down. They don't stop it.
