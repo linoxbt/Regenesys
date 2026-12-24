@@ -132,14 +132,16 @@ def test_no_result_until_every_baseline_has_run(folder):
 
 def test_deaf_control_is_never_the_best_ai(folder):
     rounds, clips = run_ai.load(folder)
-    images = {hash(png(Scene(**s))): (r["round_id"], i) for r in rounds.values() for i, s in enumerate(r["scenes"])}
+    # A picture can turn up in two rounds, so a round is known by all six.
+    pictures = [[png(Scene(**s)) for s in r["scenes"]] for r in rounds.values()]
+    targets = {frozenset(six): six[r["target"]] for six, r in zip(pictures, rounds.values())}
 
     def cheat(model, parts):    # gets every silent round right, everything else wrong
         silent = any(k == "audio" and not v.startswith(b"flac-") for k, v in parts)
-        shown = [images[hash(v)] for k, v in parts if k == "image"]
+        shown = [v for k, v in parts if k == "image"]
         if not shown:
             return {**reply(), "text": ""}
-        at = [i for _, i in shown].index(rounds[shown[0][0]]["target"])
+        at = shown.index(targets[frozenset(shown)])
         return reply(at + 1 if silent else (at + 1) % 6 + 1)
     go(folder, cheat)
     s = summarise(folder)["languages"]["Eggon"]
