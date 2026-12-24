@@ -15,7 +15,18 @@ About 6 hours a day, which is a guess until the owner confirms it. That makes ro
 | 17 Jan | **Submit** | 3 | Sent |
 | 18-19 Jan | Spare | | Closes 19 Jan 08:59 |
 
-**Changed 24 December:** the owner asked for the app to start before Gate 1, with the 20-clip rule unchanged. The app and its server came forward. The owner then asked for the app's look and logo, which are done. Later that day the owner took the public site off hold too, so it came forward and is live. Only the subnet still waits for Gate 1.
+**Changed 24 December:** the owner asked for the app to start before Gate 1, with the 20-clip rule unchanged. The app and its server came forward. The owner then asked for the app's look and logo, which are done. Later that day the owner took the public site off hold too, so it came forward and is live. On the same day the owner said yes to building the subnet on a local chain before Gate 1. Testnet, spending and the 20-clip pass rule still wait.
+
+## The core, on a local chain
+
+| Phase | What gets built | Done when |
+|---|---|---|
+| **0. Set up** | Chain, SDK, checks, facts | `scripts/chain_check.py` passes here and on GitHub |
+| **1. Risky part** | The 20-clip test. Needs real speakers, so it runs alongside | **Gate 1:** the owner decides |
+| **2. Core** | Miner and validator as separate programs with signed messages. Votes to points, points to weights. Evidence files | **Gate 2:** a full round on the local chain with scripted people |
+| **3. Full loop** | The phone app on top of the miner, two languages, whole rounds on the local chain | Local part only. **Testnet waits for Gate 1 and the owner's yes** |
+| **4. Numbers** | Many rounds, every attack in section 8.4, a dead station, restarts, duplicate uploads | Every result published, bad ones included |
+| **5. Feel real** | The site shows the subnet's own evidence, labelled as simulated until people take part | A first-time visitor finds nothing confusing |
 
 Targets by 10 January: 100 Eggon clips, 8 speakers, 10 listeners, 40 Hausa clips. If we get fewer, we publish the real number.
 

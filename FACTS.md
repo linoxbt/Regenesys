@@ -74,7 +74,11 @@ Gwandara (`gwn`) and Tiv (`tiv`) aren't in the table. Other models may still kno
 | Separate mechanisms | 2 at most per subnet | Live read |
 | Default emission split | Owner 18, validators 41, miners 41 | Live read |
 | Burn | Miner emission sent to the owner's hotkey is burned or recycled. Burn is the default. The subnet's own share doesn't fall | [Confirmed](https://www.bittensor.com/docs/concepts/emission-weights) |
-| `127.0.0.1` refused as an endpoint | From the starter kit | **Not rechecked.** We'll see it at the testnet dry run |
+| `127.0.0.1` refused as an endpoint | Yes: "An invalid IP address is passed to the serve function". `10.0.0.5` was accepted | Tried on the local chain |
+| Local chain | `subtensor-localnet:devnet`, spec 602, pinned by hash in `scripts/localnet.sh`. Blocks every 0.25 s, ready in about 25 s | Ran it |
+| Hidden weights | The chain fetches `api.drand.sh` to reveal them. Without it, the commit is accepted and **the weights never appear, with no error** | Seen on the local chain |
+| Spending limit and new subnets | With `max_spend_tao` set, `RegisterSubnet` is refused, because its price isn't known beforehand. On testnet we read the price, get the owner's yes, then send that one step without the limit | Seen on the local chain |
+| Subnet settings | Can't be changed in the last blocks before an epoch. Wait and send again | Seen on the local chain |
 
 So never mine on the owner's hotkey, because its pay would be burned.
 

@@ -2,6 +2,24 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, core phase 0: the chain
+
+The owner said yes to building the subnet on a local chain before the 20-clip test. Testnet, spending and the pass rule still wait.
+
+**Built**
+
+- `scripts/localnet.sh` starts a private Bittensor chain, pinned to one exact version and closed to other machines
+- `scripts/chain_check.py` makes a subnet, registers a validator and two miners, sends weights, reads them back and checks who gets paid. Throwaway keys, no people
+- A GitHub job that runs it with hidden weights, the way testnet works
+
+**Went wrong**
+
+- Hidden weights never appeared on the build machine, and nothing said why. The chain needs `api.drand.sh`, and its container can't reach it from there. The check now says so. `--open` turns hidden weights off for that machine only
+- Our leak check missed password-protected wallet files. Fixed, with a test
+- The SDK's spending limit refuses to register a subnet. Written into `FACTS.md` for testnet
+
+**Not done:** Regenesys itself isn't on the chain. No round, vote or score reaches it yet. That's phase 2.
+
 ## 24 December, fewer words
 
 The owner found the site and app too wordy: "a professional app, not some documentations frontend".

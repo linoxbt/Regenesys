@@ -87,7 +87,7 @@ flowchart LR
 
 ## How pay works
 
-This is the plan for the test network, where rewards have no cash value. The scoring code exists and is tested. The chain part doesn't exist yet.
+This is the plan for the test network, where rewards have no cash value. The scoring code exists and is tested. The Bittensor tools work on a private local chain, but scores don't feed into them yet.
 
 1. **Each language has a rate from 0 to 1.** It's how far native speakers beat the best AI on separate clean clips, counting luck against us. If AI does as well as people, the rate is zero.
 2. **Speakers share 60%,** by clips that passed.
@@ -135,6 +135,15 @@ git config core.hooksPath .githooks   # stops keys and voices from being committ
 
 pytest                                # rules, scoring, privacy, whole rounds
 python attacks/simulate.py            # rebuilds the attack table, same seed
+```
+
+**Check the Bittensor tools on a private local chain** (needs Docker). It's free and uses throwaway keys:
+
+```bash
+pip install -e ".[chain]"
+scripts/localnet.sh start
+python scripts/chain_check.py         # add --open if api.drand.sh is blocked where you are
+scripts/localnet.sh stop
 ```
 
 **Try the app on your computer:**

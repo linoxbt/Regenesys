@@ -33,6 +33,17 @@ jobs:
       - run: PYTHON=python node tests/e2e/gate1.js
       - run: PYTHON=python node tests/e2e/app.js
       - run: PYTHON=python node tests/e2e/site.js
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: python scripts/chain_check.py     # hidden weights, as on testnet
+      - run: scripts/localnet.sh stop
+        if: always()
   private:
     runs-on: ubuntu-latest
     timeout-minutes: 5

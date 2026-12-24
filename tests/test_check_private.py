@@ -23,6 +23,10 @@ def test_secret_is_blocked_and_never_echoed(kind):
 def test_renamed_voice_file_is_blocked(data): assert problems("notes.txt", data)
 
 
+@pytest.mark.parametrize("data", [b"$NACL|\xf9\xe1p\x08", b"$ANSIBLE_VAULT;1.1", b"gAAAAABf"])
+def test_password_protected_wallet_is_blocked(data): assert problems("coldkey", data) == ["coldkey: wallet file"]
+
+
 @pytest.mark.parametrize("text", ["sha256 " + "0803" * 16, "block 8727105", '"duration_ms": 7042', "0.0803123456",
                                   "a sentence with quite a few ordinary words in it that is not a seed at all"])
 def test_ordinary_text_is_allowed(text): assert problems("a.md", text.encode()) == []

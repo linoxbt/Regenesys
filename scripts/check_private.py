@@ -9,6 +9,7 @@ import sys
 
 VOICE_NAMES = re.compile(r"\.(wav|flac|mp3|m4a|webm|ogg|opus|aac|amr|3gp|sqlite3?|db)$", re.I)
 VOICE_BYTES = (b"fLaC", b"OggS", b"\x1a\x45\xdf\xa3", b"ID3", b"SQLite format 3")
+LOCKED_WALLETS = (b"$NACL", b"$ANSIBLE_VAULT", b"gAAAAA")     # password-protected Bittensor keys
 RULES = {
     "private key": rb"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "wallet file": rb'"(secretPhrase|secretSeed|privateKey)"\s*:\s*"[^"]{12,}"',
@@ -31,6 +32,8 @@ def problems(name: str, data: bytes) -> list[str]:
     if VOICE_NAMES.search(name) or data.startswith(VOICE_BYTES) or (data[:4] == b"RIFF" and data[8:12] == b"WAVE") \
             or data[4:8] == b"ftyp":
         found.append(f"{name}: voice, video or database file")
+    if data.startswith(LOCKED_WALLETS):
+        found.append(f"{name}: wallet file")
     for rule, pattern in COMPILED.items():
         for m in pattern.finditer(data):
             found.append(f"{name}:{data.count(b'\n', 0, m.start()) + 1}: {rule}")
