@@ -14,7 +14,7 @@ from validator.scheduler import Scheduler
 ROOT = Path(__file__).resolve().parents[1]
 WEB, KEY = ROOT / "web", "k" * 40
 PAGES = {f.stem: f.read_text() for f in WEB.glob("*.html")}
-VERCEL, SITE = (ROOT / "vercel.ts").read_text(), (WEB / "site.ts").read_text()
+ROUTES, SITE = json.loads((ROOT / "vercel.json").read_text())["routes"], (WEB / "site.ts").read_text()
 
 
 @pytest.fixture
@@ -60,14 +60,30 @@ def test_the_pass_rule_on_the_site_is_the_fixed_one():
     assert "8 of 20 or fewer" in rule and "12 of 20 or more" in rule and "24 of 60" in rule
 
 
+def sent(path):
+    """The headers and the destination Vercel gives a path."""
+    headers = {}
+    for r in ROUTES:
+        if "src" in r and (m := re.fullmatch(r["src"], path)):
+            headers |= r.get("headers", {})
+            if not r.get("continue"):
+                return headers, re.sub(r"\$(\d)", lambda g: m[int(g[1])], r["dest"])
+
+
 def test_both_hosts_send_the_same_page_rules():
     from benchmark import gate1
-    found = re.findall(r"""'Content-Security-Policy', value: "([^"]+)\"""", VERCEL)
-    assert found[0] == PAGE_HEADERS["Content-Security-Policy"]
-    ours = TestClient(gate1.app).get("/healthz").headers["Content-Security-Policy"]
-    assert found[1] == ours
-    for k, v in PAGE_HEADERS.items():
-        assert k in VERCEL and (k == "Content-Security-Policy" or f"value: '{v}'" in VERCEL)
+    for path in ("/", "/how", "/app/speak", "/nothing"):
+        assert PAGE_HEADERS.items() <= sent(path)[0].items()
+    theirs, ours = sent("/test/p/abc")[0], TestClient(gate1.app).get("/healthz").headers
+    assert all(ours[k] == v for k, v in theirs.items()) and len(theirs) == 5
+
+
+def test_every_address_goes_where_it_should():
+    for name in set(PAGES) - {"index", "404", "app"}:
+        assert sent("/" + name)[1] == f"/{name}.html"
+    assert sent("/app")[1] == sent("/app/listen")[1] == "/app.html" and sent("/test/p/abc")[1] == "/test.html"
+    assert sent("/api/clip/1")[1] == "${API_URL}/api/clip/1" and sent("/test/api/k/clip/1")[1] == "${API_URL}/test/api/k/clip/1"
+    assert sent("/test/op/k/session.zip")[1] == "${API_URL}/test/op/k/session.zip"
 
 
 def test_the_server_has_no_pages_and_old_links_still_work(server):
