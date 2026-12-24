@@ -1,0 +1,64 @@
+{
+ "at": "2026-12-24T16:42:59Z",
+ "epoch": 1,
+ "facts": {
+  "benchmark": {
+   "ego": {
+    "ai_n": 200,
+    "ai_right": 60,
+    "native_n": 200,
+    "native_right": 190
+   },
+   "hau": {
+    "ai_n": 200,
+    "ai_right": 130,
+    "native_n": 200,
+    "native_right": 190
+   }
+  },
+  "burn": "5HDnJdYcYBWSVAZXdHJjKQ6WXYAPRwXCUsxn4NZWVgvZ51qX",
+  "capacity": 10.0,
+  "clips": [],
+  "debts": {},
+  "gold": {},
+  "owners": {},
+  "registered": [
+   "5D76vYmvcc17Ra74mSo3YQAMx81XUaD1iotDjHbz5HWjiLiZ",
+   "5DqVus7b56j3hCRmnY4FVkGwXNsaYA9Vdc6V8j2Ubz8zNBg1",
+   "5EAYGJgMuKYs1TwfBFtKbQv4GgfqXLHDK52J269ZyiZ22i27",
+   "5EKxFokNREyCXJHfV5hGhvjDvCXSaEY2xmXSbHxssui3sWpv",
+   "5EPHjCyNTi5Q8FxLQLL9DQtfAcd46edJEPQHEtLZnYgk8kXR",
+   "5EefJiS4PXWbRZkeQoaKmH7hZAh5q1bgkbbceN6BPjfWfWN2",
+   "5F1k55oiaRTzEKm3VN6f51WrFHQE5ceiVeaQ9fZTG3raig6H",
+   "5F527kWkFYTn7QfR4pKmDx6DGyfTxB2Qczkhoo8Ckdmw4xEf",
+   "5F9Pqxc5TGPThfTcBCj94oTkfz4ZC4nRgAB95kSFWEDjivDc",
+   "5FTiVkKd7efvGMWNhtd17B9nwd368WxCfuoVznfksyZeiCEn",
+   "5FuyWVUrAmHHaNXnvVUGwcqvX5tQutfFwV8zZkXEgTqCAwTS",
+   "5GRMKT6z8qqA8gtXqEpedhrv4AUr2pQppQYc83Y14i655QW2",
+   "5GxBu4femSPNPefnRqRGa48nJsS2stBTxHWFADMQYxHFpYqm",
+   "5HBjcpApKTcZ7Uh8wz8nFyoKr3Xrbk7pkaWaaT7NePowE5Nt",
+   "5HDnJdYcYBWSVAZXdHJjKQ6WXYAPRwXCUsxn4NZWVgvZ51qX",
+   "5Hgt7m7gEfJJbmKVs6tSSB1yKvyJtweNTAEfj4KNbdMWQwfR",
+   "5HitvfU3yHy6s8kbq9PnrQcRoEs4VHU73TkPjr9DM6Eruj2J",
+   "5HiuJaX4mi9L6bN9QVrkrVUcz3cZJskurmCnrhcsfhxDsvHJ",
+   "5Hn9iSVRZAHbN1a8NYXAsUHsGAWV5tfXhih2zxm2GN2wnrfk"
+  ],
+  "retired": 0
+ },
+ "kind": "epoch",
+ "n": 1,
+ "previous": "9bdbee32897d60f3c1b542270a8a12c4bdb653cfe63f9121cd219e5bb4645fc4",
+ "result": {
+  "clips": {},
+  "debts": {},
+  "listeners": {},
+  "rates": {
+   "ego": 0.674904525,
+   "hau": 0.257954017
+  },
+  "speakers": {},
+  "weights": {
+   "5HDnJdYcYBWSVAZXdHJjKQ6WXYAPRwXCUsxn4NZWVgvZ51qX": 1
+  }
+ }
+}

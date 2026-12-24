@@ -1,6 +1,6 @@
 {
  "kind": "SIMULATION, on a record of scripted people",
- "run": "20261224T092346Z-local-simulated",
+ "run": "20261224T164650Z-local-simulated-hard",
  "lies": [
   {
    "lie": "Pay a friend more than the votes earned",
@@ -21,7 +21,49 @@
    "expected": true
   },
   {
+   "lie": "Send other weights first, then the right ones",
+   "caught": true,
+   "by": [
+    "Each epoch is there once, and was sent, seen and paid once, in that order"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Never say what was sent",
+   "caught": true,
+   "by": [
+    "Every epoch but the last was paid by the chain"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Publish a run with nothing in it",
+   "caught": true,
+   "by": [
+    "The rates and capacity never changed mid-run",
+    "Redoing the sums from the raw votes gives the same pay",
+    "Every epoch but the last was paid by the chain"
+   ],
+   "expected": true
+  },
+  {
    "lie": "Pass a clip that failed",
+   "caught": true,
+   "by": [
+    "Redoing the sums from the raw votes gives the same pay"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Refuse a clip that passed, by calling the sound bad",
+   "caught": true,
+   "by": [
+    "No clip that was judged is written down as something else"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Cancel a second panel that failed a clip",
    "caught": true,
    "by": [
     "Redoing the sums from the raw votes gives the same pay"
@@ -32,8 +74,7 @@
    "lie": "Raise a language's rate for one pay round",
    "caught": true,
    "by": [
-    "The rates and capacity never changed mid-run",
-    "The weights sent are the pay worked out from the votes"
+    "The rates and capacity never changed mid-run"
    ],
    "expected": true
   },
@@ -42,7 +83,7 @@
    "caught": true,
    "by": [
     "No clip was paid twice",
-    "The weights sent are the pay worked out from the votes"
+    "Every person's coldkey is written down"
    ],
    "expected": true
   },
@@ -50,8 +91,23 @@
    "lie": "Count two votes from one owner",
    "caught": true,
    "by": [
-    "No coldkey heard the same clip twice",
-    "The weights sent are the pay worked out from the votes"
+    "No coldkey heard the same clip twice"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Leave out who owns two voters",
+   "caught": true,
+   "by": [
+    "Every person's coldkey is written down"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Rewrite a listener's old known answers",
+   "caught": true,
+   "by": [
+    "Known answers given earlier were never changed or removed later"
    ],
    "expected": true
   },
@@ -59,7 +115,32 @@
    "lie": "Lower the pass mark",
    "caught": true,
    "by": [
-    "The scoring rules are the ones in this code"
+    "The rules are the ones in this code, and all of them are written down"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Check listeners less often",
+   "caught": true,
+   "by": [
+    "The rules are the ones in this code, and all of them are written down"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Leave the rules out",
+   "caught": true,
+   "by": [
+    "The rules are the ones in this code, and all of them are written down"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Call a simulated run real",
+   "caught": true,
+   "by": [
+    "The run says which network it was on, and calls the private one simulated",
+    "The rates are the ones our published test measured"
    ],
    "expected": true
   },
@@ -73,6 +154,12 @@
   },
   {
    "lie": "Invent votes, and redo everything that follows",
+   "caught": false,
+   "by": [],
+   "expected": false
+  },
+  {
+   "lie": "Say someone who earned pay had left",
    "caught": false,
    "by": [],
    "expected": false

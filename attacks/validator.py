@@ -19,12 +19,21 @@ from core import evidence  # noqa: E402
 from core.pay import settle  # noqa: E402
 from scripts.verify import check_run  # noqa: E402
 
-RUN = "20261224T092346Z-local-simulated"
+RUNS = ROOT / "evidence" / "runs"
 OUT = ROOT / "evidence" / "attacks"
 
 
+def newest() -> str:
+    """The last hard round we published. It has several pay rounds, so there is a past to rewrite."""
+    return max(d.name for d in RUNS.iterdir() if d.name.endswith("-local-simulated-hard"))
+
+
+def epochs(entries: list[dict]) -> list[dict]:
+    return [e for e in entries if e["kind"] == "epoch"]
+
+
 def busiest(entries: list[dict]) -> dict:
-    return max((e for e in entries if e["kind"] == "epoch"), key=lambda e: len(e["facts"]["clips"]))
+    return max(epochs(entries), key=lambda e: len(e["facts"]["clips"]))
 
 
 def after(entries: list[dict], e: dict, kind: str) -> list[dict]:
@@ -37,24 +46,25 @@ def failed_speaker(e: dict) -> tuple[str, list[dict]]:
     return who, [c for c in e["facts"]["clips"] if c["speaker"] == who]
 
 
-def publish(entries: list[dict], e: dict) -> None:
-    """Redo everything that follows from an epoch, so the record agrees with itself again."""
-    e["result"] = settle(e["facts"])
-    for later in [x for x in entries if x["kind"] == "epoch" and x["epoch"] > e["epoch"]][:1]:
-        later["facts"]["debts"] = e["result"]["debts"]
-        later["result"] = settle(later["facts"])
-    for s in after(entries, e, "sent"):
-        uid = {h: u for u, h in s["hotkeys"].items()}
-        who, _ = failed_speaker_ids(e)
-        uid.setdefault(who, "999")
-        s["uids"] = {uid.get(h, uid[e["facts"]["burn"]]): w for h, w in e["result"]["weights"].items()}
-        s["hotkeys"] = {u: h for h, u in uid.items() if u in s["uids"]}
-        for x in after(entries, e, "seen") + after(entries, e, "paid"):
-            x["uids"] = s["uids"]
+def passed_clip(e: dict) -> dict:
+    return next(c for c in e["facts"]["clips"] if e["result"]["clips"][c["id"]] == "passed" and len(c["panel"]) == 5)
 
 
-def failed_speaker_ids(e: dict) -> tuple[str, None]:
-    return e.get("friend", ""), None
+def redo(entries: list[dict], e: dict) -> None:
+    """Work out everything that follows from an epoch again, so the whole record agrees with itself."""
+    owed = e["facts"]["debts"]
+    for x in [x for x in epochs(entries) if x["epoch"] >= e["epoch"]]:
+        x["facts"]["debts"] = owed
+        x["result"] = settle(x["facts"])
+        owed = x["result"]["debts"]
+        for s in after(entries, x, "sent"):
+            uid = {h: u for u, h in s["hotkeys"].items()}
+            for h in x["result"]["weights"]:
+                uid.setdefault(h, str(900 + len(uid)))
+            s["uids"] = {uid[h]: w for h, w in x["result"]["weights"].items()}
+            s["hotkeys"] = {u: h for h, u in uid.items() if u in s["uids"]}
+            for y in after(entries, x, "seen") + after(entries, x, "paid"):
+                y["uids"] = s["uids"]
 
 
 def pay_a_friend(entries):
@@ -69,52 +79,97 @@ def send_other_weights(entries):
     who, _ = failed_speaker(e)
     for x in after(entries, e, "sent"):
         x["uids"]["999"], x["hotkeys"]["999"] = 0.2, who
-        x["uids"]["0"] -= 0.2
+        x["uids"]["0"] = x["uids"].get("0", 0) - 0.2
+
+
+def send_twice(entries):
+    n = next(n for n, x in enumerate(entries) if x["kind"] == "sent")
+    entries.insert(n, copy.deepcopy(entries[n]) | {"uids": {"5": 1.0}})
 
 
 def pass_a_failed_clip(entries):
     e = busiest(entries)
-    _, clips = failed_speaker(e)
-    e["result"]["clips"][clips[0]["id"]] = "passed"
+    e["result"]["clips"][failed_speaker(e)[1][0]["id"]] = "passed"
 
 
 def raise_a_rate(entries):
     e = busiest(entries)
     e["facts"]["benchmark"]["hau"]["ai_right"] = 40
-    e["result"] = settle(e["facts"])
+    redo(entries, e)
 
 
 def pay_twice(entries):
-    one, two = [e for e in entries if e["kind"] == "epoch"][-2:]
+    one, two = epochs(entries)[-2:]
     source, other = (one, two) if one["facts"]["clips"] else (two, one)
-    other["facts"]["clips"].append(source["facts"]["clips"][0])
-    other["facts"]["gold"], other["facts"]["owners"] = source["facts"]["gold"], source["facts"]["owners"]
-    other["result"] = settle(other["facts"])
+    other["facts"]["clips"].append(copy.deepcopy(source["facts"]["clips"][0]))
+    redo(entries, other)
 
 
 def one_friend_votes_twice(entries):
     e = busiest(entries)
-    c = next(c for c in e["facts"]["clips"] if len(c["panel"]) == 5)
+    c = passed_clip(e)
     e["facts"]["owners"][c["panel"][1]["listener"]] = e["facts"]["owners"][c["panel"][0]["listener"]]
-    e["result"] = settle(e["facts"])
+    redo(entries, e)
 
 
-def lower_the_bar(entries):
-    entries[0]["rules"]["QUORUM"] = 2
+def leave_out_the_owners(entries):
+    e = busiest(entries)
+    for v in passed_clip(e)["panel"][:2]:
+        e["facts"]["owners"].pop(v["listener"], None)
+    redo(entries, e)
 
 
-def edit_without_redoing_hashes(entries):
-    pay_a_friend(entries)
+def lower_the_bar(entries): entries[0]["rules"]["QUORUM"] = 2
+def fewer_checks(entries): entries[0]["rules"].update(GOLD_SHARE=0, AUDIT_SHARE=0)
+def leave_out_the_rules(entries): entries[0]["rules"] = {}
+def call_it_real(entries): entries[0].update(simulated=False, network="test", note="Real people took part.")
+def edit_without_redoing_hashes(entries): pay_a_friend(entries)
+def send_nothing(entries): entries[:] = [e for e in entries if e["kind"] in ("start", "epoch")]
+def publish_an_empty_run(entries): del entries[1:]
+
+
+def deny_a_passed_clip(entries):
+    e = busiest(entries)
+    passed_clip(e)["outcome"] = "bad audio"
+    redo(entries, e)
+
+
+def cancel_a_failed_second_panel(entries):
+    """The second panel is made to fail first, because the run may not have one that did."""
+    e = busiest(entries)
+    c = passed_clip(e)
+    others = [x for x in e["facts"]["owners"] if x not in {c["speaker"], *(v["listener"] for v in c["panel"])}]
+    heard = {v["listener"] for x in e["facts"]["clips"] for v in x["panel"]}
+    c["audit"] = [{"listener": x, "pick": (c["target"] + 1) % 6, "language_ok": "yes"} for x in others if x in heard][:5]
+    redo(entries, e)
+    said, c["audit_short"] = copy.deepcopy(e["result"]), True
+    said["clips"][c["id"]] = "passed"
+    e["result"] = said
+
+
+def rewrite_old_answers(entries):
+    e = [e for e in epochs(entries) if any(e["facts"]["gold"].values())][-1]
+    language = max(e["facts"]["gold"], key=lambda x: len(e["facts"]["gold"][x]))
+    who = e["facts"]["gold"][language][0]["listener"]
+    for a in e["facts"]["gold"][language]:
+        if a["listener"] == who:
+            a["pick"] = (a["target"] + 1) % 6
+    redo(entries, e)
 
 
 def invent_votes(entries):
     e = busiest(entries)
-    e["friend"], clips = failed_speaker(e)
-    for c in clips:
+    for c in failed_speaker(e)[1]:
         for v in c["panel"]:
             v["pick"], v["language_ok"] = c["target"], "yes"
-    publish(entries, e)
-    del e["friend"]
+    redo(entries, e)
+
+
+def say_someone_left(entries):
+    e = busiest(entries)
+    pay = {h: w for h, w in e["result"]["weights"].items() if h != e["facts"]["burn"]}
+    e["facts"]["registered"].remove(max(pay, key=pay.get))
+    redo(entries, e)
 
 
 def leave_out_the_end(entries):
@@ -122,17 +177,28 @@ def leave_out_the_end(entries):
     del entries[last:]
 
 
-LIES = [
-    ("Pay a friend more than the votes earned", pay_a_friend, "record"),
-    ("Write down the right pay and send other weights", send_other_weights, "record"),
-    ("Pass a clip that failed", pass_a_failed_clip, "record"),
-    ("Raise a language's rate for one pay round", raise_a_rate, "record"),
-    ("Pay for the same clip twice", pay_twice, "record"),
-    ("Count two votes from one owner", one_friend_votes_twice, "record"),
-    ("Lower the pass mark", lower_the_bar, "record"),
-    ("Change a published file and hope nobody looks", edit_without_redoing_hashes, "record"),
-    ("Invent votes, and redo everything that follows", invent_votes, None),
-    ("Cut the last pay round off the record", leave_out_the_end, None),
+LIES = [        # and whether `make verify` is expected to notice
+    ("Pay a friend more than the votes earned", pay_a_friend, True),
+    ("Write down the right pay and send other weights", send_other_weights, True),
+    ("Send other weights first, then the right ones", send_twice, True),
+    ("Never say what was sent", send_nothing, True),
+    ("Publish a run with nothing in it", publish_an_empty_run, True),
+    ("Pass a clip that failed", pass_a_failed_clip, True),
+    ("Refuse a clip that passed, by calling the sound bad", deny_a_passed_clip, True),
+    ("Cancel a second panel that failed a clip", cancel_a_failed_second_panel, True),
+    ("Raise a language's rate for one pay round", raise_a_rate, True),
+    ("Pay for the same clip twice", pay_twice, True),
+    ("Count two votes from one owner", one_friend_votes_twice, True),
+    ("Leave out who owns two voters", leave_out_the_owners, True),
+    ("Rewrite a listener's old known answers", rewrite_old_answers, True),
+    ("Lower the pass mark", lower_the_bar, True),
+    ("Check listeners less often", fewer_checks, True),
+    ("Leave the rules out", leave_out_the_rules, True),
+    ("Call a simulated run real", call_it_real, True),
+    ("Change a published file and hope nobody looks", edit_without_redoing_hashes, True),
+    ("Invent votes, and redo everything that follows", invent_votes, False),
+    ("Say someone who earned pay had left", say_someone_left, False),
+    ("Cut the last pay round off the record", leave_out_the_end, False),
 ]
 
 
@@ -154,14 +220,17 @@ def tell(lie, entries: list[dict], folder: Path) -> list[str]:
     return broken
 
 
-def run() -> dict:
-    original = evidence.read(ROOT / "evidence" / "runs" / RUN)
+def run(name: str = "") -> dict:
+    source = name or newest()
+    original = evidence.read(RUNS / source)
+    if tell(lambda _: None, copy.deepcopy(original), Path(tempfile.mkdtemp()) / "honest"):
+        raise SystemExit("The honest record doesn't pass, so nothing here would mean anything.")
     rows = []
-    for name, lie, expected in LIES:
+    for what, lie, expected in LIES:
         with tempfile.TemporaryDirectory() as d:
             broken = tell(lie, copy.deepcopy(original), Path(d) / "run")
-        rows.append({"lie": name, "caught": bool(broken), "by": broken, "expected": bool(expected)})
-    return {"kind": "SIMULATION, on a record of scripted people", "run": RUN, "lies": rows}
+        rows.append({"lie": what, "caught": bool(broken), "by": broken, "expected": expected})
+    return {"kind": "SIMULATION, on a record of scripted people", "run": source, "lies": rows}
 
 
 def markdown(r: dict) -> str:
@@ -169,9 +238,10 @@ def markdown(r: dict) -> str:
            "Each lie is written with every hash redone, unless it says otherwise.", "",
            "| Lie | Caught by `make verify` |", "|---|---|"]
     out += [f"| {x['lie']} | {'Yes: ' + x['by'][0].lower() + ' fails' if x['caught'] else '**No**'} |" for x in r["lies"]]
-    return "\n".join(out + ["", "**Not caught, and not solved:** a validator that invents votes from the start, or stops the record early, "
-                            "leaves a record that adds up. Someone with an earlier copy of the last hash would see the second. "
-                            "For the first, listeners would have to publish their own signed answers. We run the only validator for now.", ""])
+    return "\n".join(out + ["", "**Not caught, and not solved:** a validator that invents votes, wrongly says somebody left, or stops the record early "
+                            "leaves a record that adds up. For the first, listeners would have to publish their own signed answers. "
+                            "The second shows on the public chain, and `make verify` lists everyone whose pay was burned. Someone with an "
+                            "earlier copy of the last hash would see the third. We run the only validator for now.", ""])
 
 
 if __name__ == "__main__":

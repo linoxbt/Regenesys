@@ -1,0 +1,28 @@
+{
+ "at": "2026-12-24T16:50:54Z",
+ "block_hash": "0x09a1db2c9ae14f80f1fe6a10fddf939e305aaac1b80b070f0c2479af624671b8",
+ "epoch": 5,
+ "extrinsic": "3452-0002",
+ "hotkeys": {
+  "0": "5EABPAAgD4v2Ev55boKJcjgL6SaUWkAnZqm3a9U8X81coAYj",
+  "13": "5Dfo7Ur5qTCrZJQwjb9ssLtgYyUr5jrfqzLBsaQYqicq4wJa",
+  "15": "5EPgwvxt3uEbS8zP1JLRyabZ4LbDjv8Ph1o7CifDLCHaAhLZ",
+  "16": "5HitTS8ck6cc1GG3uusBJ8FXVYHw3c9pTC5juspUiHLbxzrb",
+  "30": "5GEPQnGkfuJveAcNVkBTUMd4xXd4egXmV4p1qTip4zKCjs9C",
+  "4": "5DJ8HvRPZoRjL39Pea6o11ih7qGQYsucvHzW3hyeAKZn6ApJ",
+  "7": "5ELpduireshgW2MK9PjRik7h39SbXRBoh7T8fCzDEh3GjiKp"
+ },
+ "kind": "sent",
+ "n": 18,
+ "previous": "7e4b4017075b44b3313728ba0b704b22375c8f0e6d05321d2593e94f8b24dc4a",
+ "reveal_round": null,
+ "uids": {
+  "0": 0.974462553,
+  "13": 0.002063632,
+  "15": 0.002063632,
+  "16": 0.002063632,
+  "30": 0.001805678,
+  "4": 0.015477241,
+  "7": 0.002063632
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "at": "2026-12-24T16:43:05Z",
+ "block": 1922,
+ "epoch": 1,
+ "kind": "paid",
+ "n": 4,
+ "previous": "cee1bcfe8cfd6dfb03f8904ca9a12d1f4eb5a87e63f439a58182e7c5a6fb0d1b",
+ "uids": {
+  "0": 1.0
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "at": "2026-12-24T16:47:49Z",
+ "benchmark": {
+  "ego": {
+   "ai_n": 200,
+   "ai_right": 60,
+   "native_n": 200,
+   "native_right": 190
+  },
+  "hau": {
+   "ai_n": 200,
+   "ai_right": 130,
+   "native_n": 200,
+   "native_right": 190
+  }
+ },
+ "capacity": 10.0,
+ "code": "77d88603ed2e61618eecd33926480d5cc37d049b",
+ "epoch_s": 30.0,
+ "kind": "start",
+ "n": 0,
+ "netuid": 5,
+ "network": "local",
+ "note": "SIMULATED: scripted people and made-up language rates. Not evidence that people understand anything.",
+ "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+ "rules": {
+  "AUDIT_SHARE": 0.15,
+  "CHOICES": 6,
+  "GOLD_SHARE": 0.2,
+  "GOLD_WINDOW": 20,
+  "MAX_S": 20,
+  "MAX_UNCHECKED": 25,
+  "MIN_GOLD": 10,
+  "MIN_GOLD_ACC": 0.7,
+  "MIN_GOLD_RIGHT": 0.6,
+  "MIN_LANG_VOTES": 4,
+  "MIN_PLANTED": 3,
+  "MIN_S": 5,
+  "PANEL": 5,
+  "PLANTED_WINDOW": 8,
+  "QUORUM": 4,
+  "RELISTEN_FAIL_PENALTY": 3.0,
+  "WRONG_GOLD_COST": 0.5,
+  "WRONG_LANGUAGE_SHARE": 0.25
+ },
+ "simulated": true,
+ "validator": "5EkUWXz94iqispGrd7P4wEZZK3JeaVQnVKcD4hc1d5uXek37"
+}

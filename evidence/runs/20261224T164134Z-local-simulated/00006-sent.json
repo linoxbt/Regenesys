@@ -1,0 +1,40 @@
+{
+ "at": "2026-12-24T16:43:42Z",
+ "block_hash": "0x52121ba61ac5708fb36f111179b751dc1489eaabe54aaf2717048558f27c9fda",
+ "epoch": 2,
+ "extrinsic": "2047-0002",
+ "hotkeys": {
+  "0": "5HDnJdYcYBWSVAZXdHJjKQ6WXYAPRwXCUsxn4NZWVgvZ51qX",
+  "10": "5EAYGJgMuKYs1TwfBFtKbQv4GgfqXLHDK52J269ZyiZ22i27",
+  "11": "5D76vYmvcc17Ra74mSo3YQAMx81XUaD1iotDjHbz5HWjiLiZ",
+  "12": "5HiuJaX4mi9L6bN9QVrkrVUcz3cZJskurmCnrhcsfhxDsvHJ",
+  "13": "5HBjcpApKTcZ7Uh8wz8nFyoKr3Xrbk7pkaWaaT7NePowE5Nt",
+  "14": "5GxBu4femSPNPefnRqRGa48nJsS2stBTxHWFADMQYxHFpYqm",
+  "15": "5F9Pqxc5TGPThfTcBCj94oTkfz4ZC4nRgAB95kSFWEDjivDc",
+  "16": "5DqVus7b56j3hCRmnY4FVkGwXNsaYA9Vdc6V8j2Ubz8zNBg1",
+  "17": "5HitvfU3yHy6s8kbq9PnrQcRoEs4VHU73TkPjr9DM6Eruj2J",
+  "4": "5EefJiS4PXWbRZkeQoaKmH7hZAh5q1bgkbbceN6BPjfWfWN2",
+  "5": "5Hgt7m7gEfJJbmKVs6tSSB1yKvyJtweNTAEfj4KNbdMWQwfR",
+  "8": "5FuyWVUrAmHHaNXnvVUGwcqvX5tQutfFwV8zZkXEgTqCAwTS",
+  "9": "5EKxFokNREyCXJHfV5hGhvjDvCXSaEY2xmXSbHxssui3sWpv"
+ },
+ "kind": "sent",
+ "n": 6,
+ "previous": "528dd42497062a59b724c870bd7a6bd2d916d495768e6f2129ac872f27f80cb1",
+ "reveal_round": null,
+ "uids": {
+  "0": 0.545868041,
+  "10": 0.0095265,
+  "11": 0.011590133,
+  "12": 0.038586314,
+  "13": 0.036522681,
+  "14": 0.029059813,
+  "15": 0.023660577,
+  "16": 0.018261341,
+  "17": 0.0095265,
+  "4": 0.161977086,
+  "5": 0.061908964,
+  "8": 0.027787841,
+  "9": 0.025724209
+ }
+}
