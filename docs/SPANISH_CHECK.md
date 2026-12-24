@@ -116,6 +116,13 @@ The most important part. It has to mean the same as the English.
 | How it works | Cómo funciona | |
 | Privacy | Privacidad | |
 | Language | Idioma | |
+| Our server has a problem. Try again in a few minutes. | Nuestro servidor tiene un problema. Inténtelo de nuevo en unos minutos. | |
+| The server is busy. Your recording is safe and will be sent again. | El servidor está ocupado. Su grabación está a salvo y se enviará de nuevo. | |
+| Not sent yet | Aún no se ha enviado | |
+| This browser can't save it. Keep this page open until it's sent. | Este navegador no puede guardarla. Deje esta página abierta hasta que se envíe. | |
+| That one came too late to count. | Esa llegó demasiado tarde para contar. | |
+| My choices | Mis decisiones | |
+| Save | Guardar | |
 
 ## 3. The website
 

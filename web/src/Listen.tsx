@@ -1,25 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
-import { getSound, post, type Task } from './api'
+import { getSound, post, Refused, type Task } from './api'
 import { Big, picture, Pictures, Player, Problem, Small, smoothly, Title } from './ui'
 import { m, t } from './words'
 
-export function Listen({ task, language, done, next }: { task: Task; language: string; done: number; next: () => void }) {
+export function Listen({ task, language, done, next }: { task: Task; language: string; done: number; next: (late?: boolean) => void }) {
   const [sound, setSound] = useState<Blob | null>(null), [heard, setHeard] = useState(false), [problem, setProblem] = useState('')
   const [pick, setPick] = useState<number | null | undefined>(undefined), [busy, setBusy] = useState(false)
   const from = useRef(Date.now()), [turn, setTurn] = useState(0)
 
   useEffect(() => {
-    getSound('sound/' + task.task_id).then(x => { setSound(x); setProblem('') }, e => setProblem(e.message))
+    getSound('sound/' + task.task_id).then(x => { setSound(x); setProblem('') }, failed)
   }, [turn])
+
+  /** A round that closed while this page was open isn't theirs any more, so they get the next one. */
+  const failed = (e: Error) => { if (e instanceof Refused) next(true); else { setProblem(e.message); setBusy(false) } }
 
   const choose = (i: number | null) => heard ? smoothly(() => { setProblem(''); setPick(i) }) : setProblem(m('Play the recording first.'))
 
   async function answer(language_ok: string) {
     setBusy(true); setProblem('')
     try {
-      await post('answer', { task_id: task.task_id, pick, language_ok, answer_ms: Math.min(Date.now() - from.current, 86_400_000) })
-      next()
-    } catch (e) { setProblem((e as Error).message); setBusy(false) }
+      const { counted } = await post('answer', { task_id: task.task_id, pick, language_ok, answer_ms: Math.min(Date.now() - from.current, 86_400_000) })
+      next(counted === false)
+    } catch (e) { failed(e as Error) }
   }
 
   if (pick !== undefined) return <>

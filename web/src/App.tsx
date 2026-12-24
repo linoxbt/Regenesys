@@ -1,17 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { getState, key, post, type State } from './api'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { getState, key, post, type Choices, type State } from './api'
 import { Listen } from './Listen'
 import { Menu } from './Menu'
 import { dropAll, keepOnly } from './outbox'
 import { micOff, Speak } from './Speak'
 import { Big, Mark, Problem, Quiet, smoothly, Spoken, Title } from './ui'
-import { englishName, howPage, load, nameOf, ownName, preferred, ready, remember, show, t, tag, type Screen } from './words'
+import { englishName, howPage, load, m, nameOf, ownName, preferred, ready, remember, show, t, tag, type Screen } from './words'
 
-const CHECK_MS = 3000
+const CHECK_MS = 3000, SLOWEST_MS = 15_000        // the server counts someone as gone after two minutes
 
 // Each screen has its own address, so Back works and a page can be reopened. The link key stays after the #.
-type Place = '' | 'speak' | 'listen' | 'delete'
-const place = (): Place => { const p = location.pathname.replace(/^\/app\/?/, ''); return p === 'speak' || p === 'listen' || p === 'delete' ? p : '' }
+type Place = '' | 'speak' | 'listen' | 'choices' | 'delete'
+const place = (): Place => { const p = location.pathname.replace(/^\/app\/?/, ''); return p === 'speak' || p === 'listen' || p === 'choices' || p === 'delete' ? p : '' }
 
 export function App() {
   const [s, setS] = useState<State | null>(null), [problem, setProblem] = useState('')
@@ -23,35 +23,49 @@ export function App() {
     return () => removeEventListener('popstate', moved)
   }, [])
 
+  const [notice, setNotice] = useState(''), quiet = useRef(0)       // checks in a row with nothing new
   const [moving, setMoving] = useState(false), [turn, setTurn] = useState(0)
 
   const [screen, setScreen] = useState<Screen>(preferred)
   const shown: Screen = s?.screens.includes(screen) && ready(screen) ? screen : 'en'
   show(shown)
 
-  const refresh = () => getState().then(async x => {
+  /** Asks the server where we are. Gives back what went wrong, if anything did. */
+  const refresh = (): Promise<string> => getState(s?.mark).then(async x => {
+    setProblem(''); setMoving(false)
+    if (!x) { quiet.current++; return '' }
+    quiet.current = 0
     if (x.screens.includes(screen)) await load(screen)
-    setS(x); setProblem(''); setMoving(false); document.title = x.name
-    return keepOnly(x.speak?.task?.task_id)
-  }, e => setProblem(e.message)).finally(() => setTurn(n => n + 1))
-  const next = () => { setMoving(true); refresh() }
+    setS(x); document.title = x.name
+    await keepOnly(x.speak?.task?.task_id)
+    return ''
+  }).catch(e => { quiet.current++; setProblem(e.message); return e.message as string }).finally(() => setTurn(n => n + 1))
+  const next = (late = false) => {
+    setNotice(late ? m('That one came too late to count.') : ''); quiet.current = 0; setMoving(true); refresh()
+  }
   useEffect(() => { if (key) refresh() }, [])
 
   const leaving = at === 'delete' && s?.step === 'work'
+  const choosing = at === 'choices' && s?.step === 'work' && !!s.choices && s.roles.includes('speak')
   const kind = s?.step !== 'work' ? null : s.roles.length === 1 ? s.roles[0] : at === 'speak' || at === 'listen' ? at : null
   const task = kind && s?.[kind]?.task
   useEffect(() => {       // nothing to do yet: look again soon, which also tells the server we're here
     if (s?.step !== 'work' || (task && !moving) || leaving) return
-    const t = setTimeout(refresh, CHECK_MS)
-    return () => clearTimeout(t)
+    let t = 0
+    const again = () => { clearTimeout(t); if (!document.hidden) t = window.setTimeout(refresh, Math.min(SLOWEST_MS, CHECK_MS * 1.15 ** quiet.current)) }
+    const back = () => { quiet.current = 0; again() }
+    again()
+    document.addEventListener('visibilitychange', back)
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', back) }
   }, [turn, task, moving, leaving])
-  useEffect(() => { if (kind !== 'speak' || leaving) micOff() }, [kind, leaving])
+  useEffect(() => { if (kind !== 'speak' || leaving || choosing) micOff() }, [kind, leaving, choosing])
 
   function page() {
     if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={howPage()}>{t('How it works')}</a></p></>
     if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p></>
     if (leaving) return <Leave recorded={!!s.on_subnet} back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
+    if (choosing) return <MyChoices now={s.choices!} screen={shown} back={() => { go(''); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
     if (!kind) return <>
       <Title>{t('What would you like to do?')}</Title>
@@ -77,12 +91,14 @@ export function App() {
     <header className="flex min-h-11 flex-wrap items-center gap-x-2">
       <span className="mr-auto flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" /><span className={s && s.screens.length > 1 ? 'max-[359px]:sr-only' : ''}>{s?.name ?? 'Regenesys'}</span></span>
       {s && s.screens.length > 1 && <select aria-label={t('Language')} value={shown} className="min-h-12 max-w-26 rounded-2xl bg-panel px-2 text-base ring-1 ring-line"
-        onChange={async e => { const to = e.target.value as Screen; await load(to); if (ready(to)) { remember(to); setScreen(to) } }}>
+        onChange={async e => { const to = e.target.value as Screen; await load(to); if (ready(to)) { remember(to); setScreen(to); setNotice('') } else setNotice(m('No connection. Check your data, then try again.')) }}>
         {s.screens.map(x => <option key={x} value={x} lang={tag(x)}>{ownName(x)}</option>)}</select>}
-      {s && <Menu name={s.name} at={at} go={go} both={s.step === 'work' && s.roles.length > 1} work={s.step === 'work'} />}
+      {s && <Menu name={s.name} at={at} go={go} both={s.step === 'work' && s.roles.length > 1} work={s.step === 'work'} choices={!!s.choices && s.roles.includes('speak')} />}
       {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{`Draft ${englishName(shown)}. Not checked by a ${englishName(shown)} speaker yet.`}</span>}
     </header>
-    <main className="flex flex-col gap-4 pb-6">{page()}
+    <main className="flex flex-col gap-4 pb-6">
+      {notice && <p role="status" className="enter rounded-xl bg-panel p-3 font-medium ring-1 ring-line">{t(notice)}</p>}
+      {page()}
       {s?.step === 'work' && s.earned != null && !leaving && !!(s.speak?.done || s.listen?.done) && <p className="text-base text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
     </main>
   </div>
@@ -95,15 +111,16 @@ const Choice = ({ look, title, about, onClick, children }: { look: 'main' | 'pla
     <svg viewBox="-28 -8 132 136" aria-hidden="true" className="h-28 shrink-0 self-center fill-current">{children}</svg>
   </Big>
 
-function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => void }) {
+function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Promise<string> }) {
   const speaks = s.roles.includes('speak'), listens = s.roles.includes('listen')
   const [adult, setAdult] = useState(false), [testing, setTesting] = useState(false)
   const [demo, setDemo] = useState(false), [research, setResearch] = useState(false)
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
   async function agree() {
     setBusy(true)
-    try { await post('agree', { adult, testing, public_demo: demo, research, screen }); next() }
-    catch (e) { setProblem((e as Error).message); setBusy(false) }
+    try { await post('agree', { adult, testing, public_demo: demo, research, screen }); setProblem(await next()) }
+    catch (e) { setProblem((e as Error).message) }
+    setBusy(false)
   }
   return <>
     <Title>{t('Before you start')}</Title>
@@ -139,6 +156,24 @@ const YesNo = ({ name, ask, yes, set }: { name: string; ask: string; yes: boolea
     <div className="clear-both flex gap-8">{[false, true].map(v => <label key={String(v)} className="flex min-h-11 items-center gap-2">
       <input type="radio" name={name} checked={yes === v} onChange={() => set(v)} />{v ? t('Yes') : t('No')}</label>)}</div>
   </fieldset>
+
+/** The two choices about sharing, which can be changed at any time. The last answer is the one that counts. */
+function MyChoices({ now, screen, back }: { now: Choices; screen: Screen; back: () => void }) {
+  const [demo, setDemo] = useState(now.public_demo), [research, setResearch] = useState(now.research)
+  const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
+  async function save() {
+    setBusy(true)
+    try { await post('agree', { adult: true, testing: true, public_demo: demo, research, screen }); back() }
+    catch (e) { setProblem((e as Error).message); setBusy(false) }
+  }
+  return <>
+    <Title>{t('My choices')}</Title>
+    <YesNo name="demo" ask={t('May we play your recordings on our website and in our video?')} yes={demo} set={setDemo} />
+    <YesNo name="research" ask={t('May we share your recordings with language researchers?')} yes={research} set={setResearch} />
+    <Problem>{problem}</Problem>
+    <Big look="main" disabled={busy} onClick={save}>{t('Save')}</Big>
+  </>
+}
 
 function Leave({ recorded, back, gone }: { recorded: boolean; back: () => void; gone: () => void }) {
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)

@@ -116,6 +116,13 @@ The most important part. It has to mean the same as the English.
 | How it works | 运作方式 | |
 | Privacy | 隐私 | |
 | Language | 语言 | |
+| Our server has a problem. Try again in a few minutes. | 我们的服务器出了问题。请过几分钟再试。 | |
+| The server is busy. Your recording is safe and will be sent again. | 服务器正忙。您的录音是安全的，会再次发送。 | |
+| Not sent yet | 尚未发送 | |
+| This browser can't save it. Keep this page open until it's sent. | 这个浏览器无法保存录音。发送完成前请不要关闭此页面。 | |
+| That one came too late to count. | 这一条来得太晚，不计入。 | |
+| My choices | 我的选择 | |
+| Save | 保存 | |
 
 ## 3. The website
 

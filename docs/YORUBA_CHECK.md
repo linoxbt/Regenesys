@@ -116,6 +116,13 @@ The most important part. It has to mean the same as the English.
 | How it works | Bó ṣe ń ṣiṣẹ́ | |
 | Privacy | Ìpamọ́ àṣírí | |
 | Language | Èdè | |
+| Our server has a problem. Try again in a few minutes. | Sáfà wa ní ìṣòro. Ẹ gbìyànjú lẹ́ẹ̀kan sí i ní ìṣẹ́jú díẹ̀. | |
+| The server is busy. Your recording is safe and will be sent again. | Ọwọ́ sáfà dí. Ohùn yín wà ní ààbò, a ó sì tún un fi ránṣẹ́. | |
+| Not sent yet | Kò tíì lọ | |
+| This browser can't save it. Keep this page open until it's sent. | Aṣàwákiri yìí kò lè fi í pamọ́. Ẹ jẹ́ kí ojú ìwé yìí wà ní ṣíṣí títí tí yóò fi lọ. | |
+| That one came too late to count. | Èyí pẹ́ jù láti kà. | |
+| My choices | Àwọn àṣàyàn mi | |
+| Save | Fi pamọ́ | |
 
 ## 3. The website
 

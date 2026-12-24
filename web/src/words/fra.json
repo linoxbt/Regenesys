@@ -99,5 +99,12 @@
 "Start page": "Page de départ",
 "How it works": "Comment ça marche",
 "Privacy": "Confidentialité",
-"Language": "Langue"
+"Language": "Langue",
+"Our server has a problem. Try again in a few minutes.": "Notre serveur a un problème. Réessayez dans quelques minutes.",
+"The server is busy. Your recording is safe and will be sent again.": "Le serveur est occupé. Votre enregistrement est en sécurité et sera renvoyé.",
+"Not sent yet": "Pas encore envoyé",
+"This browser can't save it. Keep this page open until it's sent.": "Ce navigateur ne peut pas le conserver. Gardez cette page ouverte jusqu'à l'envoi.",
+"That one came too late to count.": "Celui-ci est arrivé trop tard pour compter.",
+"My choices": "Mes choix",
+"Save": "Enregistrer"
 }

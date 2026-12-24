@@ -17,7 +17,8 @@ export function game(root: HTMLElement, tape?: Tape) {
   let { round, target } = FIRST, order = mixed(), right = 0, played = 0
   let mic: MediaStream | null = null, sound: Blob | null = null, levels: number[] = [], secs = 0
   const src = (i: number) => `/pictures/${round}-${i}.svg`
-  const micOff = () => { mic?.getTracks().forEach(t => t.stop()); mic = null; unwatch() }
+  let asked = 0
+  const micOff = () => { asked++; mic?.getTracks().forEach(t => t.stop()); mic = null; unwatch() }
   addEventListener('pagehide', micOff)
 
   /** Every string here is ours, so it's safe as HTML. */
@@ -42,7 +43,7 @@ export function game(root: HTMLElement, tape?: Tape) {
     $('.aloud').onclick = () => { micOff(); pass() }
     if (!micOn) { key.onclick = turnOn; return }
 
-    let rec: MediaRecorder | null = null, pressed = 0
+    let rec: MediaRecorder | null = null, pressed = 0, touched = 0
     const live = () => rec?.state === 'recording', stop = () => { if (live()) rec!.stop() }
     function begin() {
       if (!mic?.active) { describe(false); return }
@@ -72,15 +73,20 @@ export function game(root: HTMLElement, tape?: Tape) {
     }
     key.setAttribute('aria-pressed', 'false')
     key.onpointerdown = e => { e.preventDefault(); try { key.setPointerCapture(e.pointerId) } catch { /* the finger has already gone */ } if (live()) { stop(); pressed = 0 } else { pressed = Date.now(); begin() } }
-    key.onpointerup = key.onpointercancel = () => { if (pressed && Date.now() - pressed > TAP_MS) stop() }
+    key.onpointerup = key.onpointercancel = () => { touched = Date.now(); if (pressed && Date.now() - pressed > TAP_MS) stop() }
     key.oncontextmenu = e => e.preventDefault()
-    key.onkeydown = e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); live() ? stop() : begin() } }
+    key.onkeydown = e => { if (e.repeat) e.preventDefault() }
+    key.onclick = () => { if (Date.now() - touched > 700) { pressed = 0; live() ? stop() : begin() } }      // a keyboard, screen reader or voice control
   }
 
   async function turnOn() {
     if (!navigator.mediaDevices || !window.MediaRecorder) return say(t('This browser can\'t record. Try Chrome or Safari.'))
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }); watch(mic); describe(false, true) }
-    catch { say(t('The microphone is blocked. Allow it in your browser.')) }
+    const mine = ++asked
+    try {
+      const got = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
+      if (mine !== asked) return got.getTracks().forEach(t => t.stop())      // they've moved on, so it stays off
+      mic = got; watch(mic); describe(false, true)
+    } catch { say(t('The microphone is blocked. Allow it in your browser.')) }
   }
 
   function pass() {

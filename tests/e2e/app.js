@@ -90,7 +90,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.waitForFunction(old => { const i = document.querySelector('img'); return i && i.src !== old; }, first);
       assert(true, 'someone who does both can switch, and can skip a picture');
       await page.click('[aria-label="Open the menu"]'); await page.waitForTimeout(400); await shot(page, '13-menu');
-      assert(await page.locator('dialog nav > *').count() === 6 && await page.locator('dialog [aria-current=page]').textContent() === 'Speak', 'the menu lists every page and marks this one');
+      assert(await page.locator('dialog nav > *').count() === 7 && await page.locator('dialog [aria-current=page]').textContent() === 'Speak', 'the menu lists every page and marks this one');
       await page.keyboard.press('Escape'); await page.waitForSelector('dialog', {state: 'detached'});
       await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Listen")'); await page.waitForSelector('text=Which picture?');
       assert(new URL(page.url()).pathname === '/app/listen' && page.url().endsWith('#' + links.both), 'each page has its own address, and the link key stays');
@@ -146,11 +146,50 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.click(`button:has-text("${said['Describe a picture']}")`); await page.click(`button:text-is("${said['Turn on']}")`); await page.waitForSelector(`text=${said['Hold and speak']}`);
       await each('speaking', 'Describe the glowing picture in {0}');
     };
+    // What a bad signal, a shared phone or a server fault does. Nobody's recording may be lost by any of it.
+    const rough = async () => {
+      const ctx = await person(), pose = r => r.fulfill({status: 200, contentType: 'text/html', body: '<h1>Sign in to the Wi-Fi</h1>'});
+      let page = await open(ctx, links.rough);
+      await ctx.route('**/api/agree', pose); await agree(page); await page.waitForSelector('text=No connection'); assert(true, 'a Wi-Fi sign-in page isn\'t taken for our server');
+      await ctx.unroute('**/api/agree'); await page.route('**/api/state*', r => r.abort()); await page.click('button:text-is("Start")');
+      await page.waitForSelector('text=No connection'); await page.waitForSelector('button:text-is("Start"):not([disabled])'); await page.unroute('**/api/state*');
+      await page.click('button:text-is("Start")'); await page.waitForSelector('button:text-is("Turn on")'); assert(true, 'losing signal right after agreeing doesn\'t freeze the page');
+
+      await page.evaluate(() => { const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.given = []; window.stall = 700;
+        navigator.mediaDevices.getUserMedia = async x => { await new Promise(r => setTimeout(r, window.stall)); const s = await real(x); window.given.push(s); return s; }; });
+      await page.click('button:text-is("Turn on")'); await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("My choices")'); await page.waitForSelector('h1:text-is("My choices")'); await page.waitForTimeout(1000);
+      assert(await page.evaluate(() => window.given.length === 1 && window.given[0].getTracks().every(t => t.readyState === 'ended')), 'a microphone allowed after they left stays off');
+      await page.check('[name=demo] >> nth=1'); await page.click('button:text-is("Save")'); await page.waitForSelector('button:text-is("Turn on")');
+      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("My choices")'); assert(await page.isChecked('[name=demo] >> nth=1') && await page.isChecked('[name=research] >> nth=0'), 'a sharing choice can be changed later, and is remembered');
+      await page.goBack(); await page.evaluate(() => { window.stall = 0; }); await page.click('button:text-is("Turn on")');
+
+      const key = page.locator('button.key-main'); await key.dispatchEvent('click'); await page.waitForTimeout(1200); await page.click('[aria-label="Open the menu"]'); await page.waitForTimeout(400);
+      assert(await page.locator('button[aria-pressed=true]').count() === 0, 'a screen reader\'s press starts recording, and opening the menu stops it'); await page.keyboard.press('Escape');
+      await key.focus(); await page.keyboard.press('Space'); await page.waitForTimeout(5700); assert(await page.locator('button[aria-pressed=true]').count() === 1, 'letting go of the space bar doesn\'t stop a recording'); await page.keyboard.press('Space');
+      await page.waitForSelector('text=Listen, then send it'); await page.waitForTimeout(300); await page.close(); page = await open(ctx, links.rough);
+      await page.waitForSelector('text=Listen, then send it'); await page.click('button:has-text("Play my recording")'); await page.waitForSelector('text=/Stop|Play again/'); assert(true, 'a recording not yet sent is still there after closing the page, and plays');
+
+      const other = await open(ctx, links.other); await other.waitForSelector('text=Before you start'); await agree(other); await other.waitForSelector('button:text-is("Turn on")'); await other.waitForTimeout(300); await other.close();
+      let clip = 0; const answers = [r => r.fulfill({status: 403, json: {detail: 'Something went wrong. Please try again.'}}), r => r.fulfill({status: 429, json: {detail: 'The server is busy. Your recording is safe and will be sent again.'}}), r => r.fulfill({status: 502, body: 'bad gateway'}), r => r.continue()];
+      await page.route('**/api/clip/*', r => answers[Math.min(clip++, 3)](r));
+      await page.click('button:text-is("Send")'); await page.waitForSelector('[role=alert]:has-text("Something went wrong")'); assert(await page.locator('text=Listen, then send it').count() === 1, 'a refusal keeps the recording');
+      await page.reload(); await page.waitForSelector('text=The server is busy'); await page.waitForSelector('text=Our server has a problem'); assert(true, 'a busy or broken server says so, and keeps the recording');
+      await page.waitForSelector('button:text-is("Turn on")', {timeout: 20000}); assert(clip === 4, 'and another person\'s link on the same phone didn\'t delete it');
+
+      await page.route('**/api/clip/*', r => r.fulfill({json: {ok: true, counted: false}})); await page.click('button:text-is("Turn on")'); await page.waitForSelector('text=1 sent');
+      await (await hold(page, 5700))(); await page.waitForSelector('text=Listen, then send it'); await page.dblclick('button:text-is("Send")'); await page.waitForSelector('text=That one came too late to count.'); assert(true, 'someone whose clip came too late is told');
+    };
+    const closed = async () => {
+      const page = await open(await person(), links.closed), sound = '**/api/sound/*';
+      await page.route(sound, r => r.fulfill({status: 403, json: {detail: 'That recording isn\'t available any more.'}})); await agree(page);
+      await page.waitForSelector('text=That one came too late to count.'); await page.unroute(sound); await page.waitForSelector('button:has-text("Play")'); assert(true, 'a listener whose round closed moves on by itself');
+      let asked = 0; page.on('request', r => { asked += /api\/state/.test(r.url()); }); await page.waitForTimeout(2500); assert(asked <= 1, 'a page with work on it leaves the server alone');
+    };
     const stranger = async () => {
       const page = await open(await person(), 'not-a-real-link');
       await page.waitForSelector('text=This link isn\'t valid'); assert(true, 'a made-up link opens nothing');
     };
-    await Promise.all([speaker(), listener(), both(), hausa(), languages(), stranger()]);
+    await Promise.all([speaker(), listener(), both(), hausa(), languages(), rough(), closed(), stranger()]);
     console.log('PASS');
   } catch (e) { console.error(e.message); process.exitCode = 1; }
   finally { if (browser) await browser.close(); server.kill(); }

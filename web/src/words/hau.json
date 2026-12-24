@@ -99,5 +99,12 @@
 "Start page": "Shafin farko",
 "How it works": "Yadda yake aiki",
 "Privacy": "Sirrinku",
-"Language": "Harshe"
+"Language": "Harshe",
+"Our server has a problem. Try again in a few minutes.": "Sabarmu tana da matsala. Ku sake gwadawa bayan 'yan mintuna.",
+"The server is busy. Your recording is safe and will be sent again.": "Sabar tana da aiki da yawa. Muryarku tana nan lafiya, za a sake aikawa.",
+"Not sent yet": "Ba a aika ba tukuna",
+"This browser can't save it. Keep this page open until it's sent.": "Wannan burauza ba ta iya ajiye shi. Ku bar wannan shafin a buɗe har sai an aika.",
+"That one came too late to count.": "Wannan ya zo a makare, ba a ƙidaya shi ba.",
+"My choices": "Zaɓuɓɓukana",
+"Save": "Ajiye"
 }

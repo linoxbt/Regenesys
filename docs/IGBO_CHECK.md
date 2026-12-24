@@ -116,6 +116,13 @@ The most important part. It has to mean the same as the English.
 | How it works | Otu o si arụ ọrụ | |
 | Privacy | Nzuzo | |
 | Language | Asụsụ | |
+| Our server has a problem. Try again in a few minutes. | Sava anyị nwere nsogbu. Nwaa ọzọ n'ime nkeji ole na ole. | |
+| The server is busy. Your recording is safe and will be sent again. | Sava na-arụsi ọrụ ike. Olu gị dị mma, a ga-ezigakwa ya ọzọ. | |
+| Not sent yet | E zipụbeghị ya | |
+| This browser can't save it. Keep this page open until it's sent. | Ihe nchọgharị a enweghị ike ịchekwa ya. Hapụ ibe a ka ọ meghee ruo mgbe e zipụrụ ya. | |
+| That one came too late to count. | Nke ahụ bịara n'azụ oge, agụghị ya. | |
+| My choices | Nhọrọ m | |
+| Save | Chekwaa | |
 
 ## 3. The website
 

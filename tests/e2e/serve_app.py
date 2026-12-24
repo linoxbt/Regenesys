@@ -26,6 +26,7 @@ robots = [w.join(f"synthetic {i}", roles=("listen",)) for i in range(5)]
 w.qualify(robots, gold=12)
 links = {k: w.join(k, roles=r, agree=False) for k, r in
          {"speaker": ("speak",), "listener": ("listen",), "both": ("speak", "listen")}.items()}
+links |= {k: w.join(k, roles=r, agree=False) for k, r in {"rough": ("speak",), "other": ("speak",), "closed": ("listen",)}.items()}
 links["hausa"] = w.join("hausa", roles=("speak", "listen"), languages=("hau", "ego"), agree=False)
 links["languages"] = w.join("languages", roles=("speak", "listen"), languages=("hau", "ego"), agree=False)
 

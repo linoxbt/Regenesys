@@ -99,5 +99,12 @@
 "Start page": "시작 페이지",
 "How it works": "진행 방식",
 "Privacy": "개인정보",
-"Language": "언어"
+"Language": "언어",
+"Our server has a problem. Try again in a few minutes.": "서버에 문제가 있습니다. 몇 분 뒤에 다시 시도해 주세요.",
+"The server is busy. Your recording is safe and will be sent again.": "서버가 바쁩니다. 녹음은 안전하며 다시 전송됩니다.",
+"Not sent yet": "아직 전송되지 않음",
+"This browser can't save it. Keep this page open until it's sent.": "이 브라우저에는 저장할 수 없습니다. 전송될 때까지 이 페이지를 열어 두세요.",
+"That one came too late to count.": "너무 늦게 도착해서 집계되지 않았습니다.",
+"My choices": "내 선택",
+"Save": "저장"
 }

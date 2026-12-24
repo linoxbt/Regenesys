@@ -6,10 +6,10 @@ const LINES = 'before:absolute before:inset-x-0 before:h-[3px] before:rounded-fu
 const BUTTON = 'grid size-12 shrink-0 place-items-center rounded-2xl bg-panel ring-1 ring-line active:bg-line'
 const ROW = 'flex min-h-14 w-full items-center border-t border-line text-left text-2xl font-bold tracking-tight aria-[current]:after:ml-auto aria-[current]:after:size-3.5 aria-[current]:after:rounded-full aria-[current]:after:bg-voice aria-[current]:after:ring-2 aria-[current]:after:ring-voice-edge'
 
-type Place = '' | 'speak' | 'listen' | 'delete'
+type Place = '' | 'speak' | 'listen' | 'choices' | 'delete'
 
 /** Every page of the app in one place. The two public pages open beside the app, so a recording is never lost. */
-export function Menu({ name, at, go, both, work }: { name: string; at: Place; go: (to: Place) => void; both: boolean; work: boolean }) {
+export function Menu({ name, at, go, both, work, choices }: { name: string; at: Place; go: (to: Place) => void; both: boolean; work: boolean; choices: boolean }) {
   const [open, setOpen] = useState(false), box = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = box.current
@@ -17,7 +17,8 @@ export function Menu({ name, at, go, both, work }: { name: string; at: Place; go
     if ('showModal' in d) d.showModal(); else (d as HTMLElement).setAttribute('open', '')      // Safari before 15.4
   }, [open])
   const close = () => { box.current?.close?.(); setOpen(false) }
-  const pages: [Place, string][] = both ? [['', t('Start page')], ['speak', t('Speak')], ['listen', t('Listen')]] : [['', t('Start page')]]
+  const pages: [Place, string][] = [['', t('Start page')], ...(both ? [['speak', t('Speak')], ['listen', t('Listen')]] as [Place, string][] : []),
+    ...(choices ? [['choices', t('My choices')]] as [Place, string][] : [])]
   return <>
     <button type="button" aria-label={t('Open the menu')} aria-haspopup="dialog" aria-expanded={open} className={BUTTON} onClick={() => setOpen(true)}>
       <span className={`relative h-[17px] w-6 ${LINES} before:top-0 after:bottom-0`}><span className="absolute inset-x-0 top-[7px] h-[3px] rounded-full bg-current" /></span></button>
