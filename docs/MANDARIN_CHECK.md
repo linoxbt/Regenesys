@@ -152,6 +152,27 @@ The most important part. It has to mean the same as the English.
 | Yes, report it | 是，举报 | |
 | You can record more later. | 您稍后可以继续录音。 | |
 | You need an invitation to take part. | 您需要邀请才能参加。 | |
+| Sign in | 登录 | |
+| Use your fingerprint, face or phone PIN. | 使用您的指纹、面容或手机 PIN 码。 | |
+| I'm new here | 我是第一次来 | |
+| Keep your account | 保留您的账户 | |
+| Save your private link. It opens your account on any phone, so don't share it. | 请保存您的私人链接。它可以在任何手机上打开您的账户，所以请不要分享。 | |
+| Carry on | 继续 | |
+| Come back any time with your fingerprint, face or phone PIN. We never see them, and we don't ask for your name or email. | 您可以随时用指纹、面容或手机 PIN 码回来。我们看不到这些信息，也不会询问您的姓名或邮箱。 | |
+| Turn on sign-in | 开启登录 | |
+| I can't do this here | 我在这里做不了 | |
+| Sign out | 退出登录 | |
+| You can sign in again any time with your fingerprint, face or phone PIN. | 您可以随时用指纹、面容或手机 PIN 码重新登录。 | |
+| I already have an account | 我已经有账户 | |
+| That didn't finish. Please try again. | 没有完成。请重试。 | |
+| May AI teams we approve use your recordings to teach AI your language? | 我们批准的 AI 团队可以用您的录音教 AI 学您的语言吗？ | |
+| If you delete your recordings, we stop sharing them. AI keeps what it has already learned. | 如果您删除录音，我们会停止分享。AI 会保留已经学到的内容。 | |
+| AI is learning from this one. | AI 正在学习这一条。 | |
+| We couldn't check that. Please try again. | 我们无法验证。请重试。 | |
+| You have enough passkeys already. | 您的通行密钥已经够多了。 | |
+| We don't know that passkey. It may belong to an account you deleted. | 我们不认识这个通行密钥。它可能属于您已删除的账户。 | |
+| Turn on sign-in first, or you couldn't get back in. | 请先开启登录，否则您将无法再进入。 | |
+| Too many people are signing in right now. Please try again in an hour. | 现在登录的人太多。请一小时后再试。 | |
 
 ## 3. The website
 
@@ -331,6 +352,17 @@ The most important part. It has to mean the same as the English.
 | Open to anyone 18 or older | 面向所有年满 18 岁的人 | |
 | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon 语、豪萨语、约鲁巴语、伊博语、法语、西班牙语、普通话和韩语。只有在我们测量到人比 AI 听得更懂之后，一种语言才会有报酬。 | |
 | Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | 可以，只要您年满 18 岁。选择您的语言就能开始。目前还没有报酬。 | |
+| Teach AI | 教 AI | |
+| People teach. AI learns. | 人来教，AI 来学。 | |
+| Recordings that people understood can teach AI the language. A public chart shows how well it does. | 人们听懂的录音可以教 AI 学会这种语言。公开图表会显示它学得怎么样。 | |
+| See the chart | 查看图表 | |
+| People teach | 人来教 | |
+| Clips that strangers understood become lessons, if the speaker says yes. | 陌生人听懂的录音会成为课程，前提是说话的人同意。 | |
+| AI studies | AI 来学 | |
+| AI teams we approve learn from them. | 我们批准的 AI 团队用它们来学习。 | |
+| AI is tested | AI 接受测试 | |
+| It hears new clips and picks the picture, as a person would. | 它听新的录音，然后选出图片，和人做的一样。 | |
+| AI never votes on a clip or earns from one. | AI 从不对录音投票，也不从中获得报酬。 | |
 
 ## 4. Names of languages
 

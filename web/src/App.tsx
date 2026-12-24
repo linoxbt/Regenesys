@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { KeepAccount, SignOut } from './Account'
 import { cameBack, enter, forget, getState, key, post, Refused, type Choices, type State } from './api'
 import { Listen } from './Listen'
 import { Menu } from './Menu'
@@ -11,11 +12,11 @@ import { englishName, load, m, nameOf, ownName, preferred, ready, remember, show
 const CHECK_MS = 1500, SEND_MS = 15_000, SLOWEST_MS = 15_000        // the server counts someone as gone after two minutes
 
 // Each screen has its own address, so Back works and a page can be reopened. The link key stays after the #.
-const PLACES = ['', 'speak', 'listen', 'mine', 'languages', 'choices', 'delete'] as const
+const PLACES = ['', 'speak', 'listen', 'mine', 'languages', 'choices', 'account', 'delete'] as const
 export type Place = typeof PLACES[number]
 const place = (): Place => PLACES.find(p => p === location.pathname.replace(/^\/app\/?/, '')) ?? ''
 // The words people agree to are on this page, so it says which version they are. tests/test_languages.py compares.
-const WORDING = { open: '2.2', subnet: '3.0' }
+const WORDING = { open: '2.3', subnet: '3.0' }
 
 export function App() {
   const [s, setS] = useState<State | null>(null), [problem, setProblem] = useState('')
@@ -65,18 +66,22 @@ export function App() {
   const choosing = at === 'choices' && s?.step === 'work' && !!s.choices && s.roles.includes('speak')
   const mine = at === 'mine' && s?.step === 'work' && s.tells !== undefined && s.roles.includes('speak')
   const tongues = at === 'languages' && s?.step === 'work' && !!s.joined
+  const account = at === 'account' && s?.step === 'work' && !!s.passkeys
+  const [kept, setKept] = useState(() => { try { return localStorage.getItem('kept') === '1' } catch { return false } })
+  const keepNow = s?.step === 'work' && !!s.joined && s.passkeys !== undefined && !s.signed && !kept      // before their first picture, once
+  const carryOn = () => { try { localStorage.setItem('kept', '1') } catch { /* asked again next time */ } setKept(true); refresh() }
   const kind = s?.step !== 'work' ? null : s.roles.length === 1 ? s.roles[0] : at === 'speak' || at === 'listen' ? at : null
   const task = kind && s?.[kind]?.task
   useEffect(() => {       // nothing to do yet: look again soon, which also tells the server we're here
-    if (s?.step !== 'work' || (task && !moving) || leaving || mine || tongues) return
+    if (s?.step !== 'work' || (task && !moving) || leaving || mine || tongues || account || keepNow) return
     let t = 0
     const again = () => { clearTimeout(t); if (!document.hidden) t = window.setTimeout(refresh, Math.min(SLOWEST_MS, CHECK_MS * 1.15 ** quiet.current)) }
     const back = () => { quiet.current = 0; again() }
     again()
     document.addEventListener('visibilitychange', back)
     return () => { clearTimeout(t); document.removeEventListener('visibilitychange', back) }
-  }, [turn, task, moving, leaving, mine, tongues])
-  useEffect(() => { if (kind !== 'speak' || leaving || choosing) micOff() }, [kind, leaving, choosing])
+  }, [turn, task, moving, leaving, mine, tongues, account, keepNow])
+  useEffect(() => { if (kind !== 'speak' || leaving || choosing || account || keepNow) micOff() }, [kind, leaving, choosing, account, keepNow])
 
   function page() {
     if (!key) return <Start />
@@ -84,9 +89,12 @@ export function App() {
       {lost ? <Big onClick={startOver}>{t('Start again')}</Big> : <Big onClick={refresh}>{t('Try again')}</Big>}</> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p>{s.joined && <Big onClick={startOver}>{t('Start again')}</Big>}</>
     if (leaving) return <Leave s={s} recorded={!!s.on_subnet} back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
+    if (keepNow) return <KeepAccount place={s.passkeys} next={carryOn} />
+    if (account) return s.signed ? <><Title>{t('Sign out')}</Title><p>{t('You can sign in again any time with your fingerprint, face or phone PIN.')}</p><SignOut s={s} /></>
+      : <KeepAccount place={s.passkeys} next={() => { go(''); refresh() }} />
     if (mine) return <MyRecordings s={s} speak={() => go('speak')} />
     if (tongues) return <MyLanguages s={s} back={() => { go(''); refresh() }} />
-    if (choosing) return <MyChoices now={s.choices!} back={() => { go(''); refresh() }} />
+    if (choosing) return <MyChoices teaches={!!s.teaches} now={s.choices!} back={() => { go(''); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
     if (!kind) return <>
       <Title>{t('What would you like to do?')}</Title>
@@ -139,11 +147,11 @@ export function App() {
 function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Promise<string> }) {
   const speaks = s.roles.includes('speak'), listens = s.roles.includes('listen')
   const [adult, setAdult] = useState(false), [testing, setTesting] = useState(false)
-  const [demo, setDemo] = useState(false), [research, setResearch] = useState(false)
+  const [demo, setDemo] = useState(false), [research, setResearch] = useState(false), [learn, setLearn] = useState(false)
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
   async function agree() {
     setBusy(true)
-    try { await post('agree', { adult, testing, public_demo: demo, research, screen, ...(s.version && { version: s.on_subnet ? WORDING.subnet : WORDING.open }) }); setProblem(await next()) }
+    try { await post('agree', { adult, testing, public_demo: demo, research, ...(s.teaches && { learn }), screen, ...(s.version && { version: s.on_subnet ? WORDING.subnet : WORDING.open }) }); setProblem(await next()) }
     catch (e) { setProblem((e as Error).message) }
     setBusy(false)
   }
@@ -167,6 +175,7 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Pr
     {speaks && <>
       <YesNo name="demo" ask={t('May we play your recordings on our website and in our video?')} yes={demo} set={setDemo} />
       <YesNo name="research" ask={t('May we share your recordings with language researchers?')} yes={research} set={setResearch} />
+      {s.teaches && <TeachAI yes={learn} set={setLearn} />}
     </>}
     <Problem>{problem}</Problem>
     <Big look="main" disabled={busy} onClick={agree}>{t('Start')}</Big></div></div>
@@ -177,19 +186,23 @@ const Tick = ({ on, set, children }: { on: boolean; set: (v: boolean) => void; c
   <label className="flex min-h-16 items-center gap-3 rounded-2xl bg-panel p-4 font-medium ring-1 ring-line has-checked:ring-2 has-checked:ring-ink">
     <input type="checkbox" checked={on} onChange={e => set(e.target.checked)} />{children}</label>
 
-const YesNo = ({ name, ask, yes, set }: { name: string; ask: string; yes: boolean; set: (v: boolean) => void }) =>
+const YesNo = ({ name, ask, more, yes, set }: { name: string; ask: string; more?: string; yes: boolean; set: (v: boolean) => void }) =>
   <fieldset className="rounded-2xl bg-panel px-4 py-3 ring-1 ring-line"><legend className="float-left mb-2 w-full font-medium">{ask}</legend>
     <div className="clear-both flex gap-8">{[false, true].map(v => <label key={String(v)} className="flex min-h-11 items-center gap-2">
       <input type="radio" name={name} checked={yes === v} onChange={() => set(v)} />{v ? t('Yes') : t('No')}</label>)}</div>
+    {more && <p className="mt-1 text-sm text-soft">{more}</p>}
   </fieldset>
 
-/** The two choices about sharing, which can be changed at any time. The last answer is the one that counts. */
-function MyChoices({ now, back }: { now: Choices; back: () => void }) {
-  const [demo, setDemo] = useState(now.public_demo), [research, setResearch] = useState(now.research)
+const TeachAI = (p: { yes: boolean; set: (v: boolean) => void }) =>
+  <YesNo name="learn" ask={t('May AI teams we approve use your recordings to teach AI your language?')} more={t('If you delete your recordings, we stop sharing them. AI keeps what it has already learned.')} {...p} />
+
+/** The choices about sharing, which can be changed at any time. The last answer is the one that counts. */
+function MyChoices({ teaches, now, back }: { teaches: boolean; now: Choices; back: () => void }) {
+  const [demo, setDemo] = useState(now.public_demo), [research, setResearch] = useState(now.research), [learn, setLearn] = useState(!!now.learn)
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
   async function save() {
     setBusy(true)
-    try { await post('choices', { public_demo: demo, research }); back() }
+    try { await post('choices', { public_demo: demo, research, ...(teaches && { learn }) }); back() }
     catch (e) { setProblem((e as Error).message); setBusy(false) }
   }
   return <>
@@ -197,6 +210,7 @@ function MyChoices({ now, back }: { now: Choices; back: () => void }) {
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
     <YesNo name="demo" ask={t('May we play your recordings on our website and in our video?')} yes={demo} set={setDemo} />
     <YesNo name="research" ask={t('May we share your recordings with language researchers?')} yes={research} set={setResearch} />
+    {teaches && <TeachAI yes={learn} set={setLearn} />}
     </div>
     <Problem>{problem}</Problem>
     <Big look="main" disabled={busy} onClick={save}>{t('Save')}</Big>

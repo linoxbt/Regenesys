@@ -12,11 +12,12 @@ export const NAME = /^NAME = "(.+)"/m.exec(read('packages/core/config.py'))![1]
 const HOME = process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : ''
 
 const PAGES = [
-  { path: '/', name: 'Home' }, { path: '/how', name: 'How it works' }, { path: '/play', name: 'Practice' },
+  { path: '/', name: 'Home' }, { path: '/how', name: 'How it works' }, { path: '/play', name: 'Practice' }, { path: '/ai', name: 'Teach AI' },
 ]
 // The evidence. It's for people who want to check us, so it stays out of the way of people who came to speak.
 const SMALL = [{ path: '/privacy', name: 'Privacy' }, { path: '/results', name: 'Results' }, { path: '/cheat', name: 'Try to cheat' }, { path: '/run', name: 'See a run' }, { path: '/limits', name: 'Limits' }]
 const START = '<a class="key key-main start" href="/app">Start speaking</a>'
+const SIGN_IN = '<a class="sign-in" href="/app?signin">Sign in</a>'
 
 const here = (p: string, path: string) => p === path ? ' aria-current="page"' : ''
 const links = (pages: typeof PAGES, at: string) => pages.map(p => `<a href="${p.path}"${here(p.path, at)}>${p.name}</a>`).join('')
@@ -26,12 +27,13 @@ const top = (at: string) => `<a class="skip" href="#main">Skip to the page</a>
   <a class="brand" href="/" aria-label="${NAME}, home">${MARK}<span>${NAME}</span></a>
   <nav aria-label="Main">${links(PAGES.slice(1), at)}</nav>
   ${tongue(at)}
+  ${SIGN_IN}
   ${START}
   <button type="button" class="burger" aria-label="Open the menu" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false"><span class="lines" aria-hidden="true"></span></button>
 </header>
 <dialog id="menu" aria-label="Menu">
   <button type="button" class="burger close" aria-label="Close the menu"><span class="lines" aria-hidden="true"></span></button>
-  <nav aria-label="All pages"><div class="big">${links(PAGES, at)}</div>${START}<div class="little">${links(SMALL, at)}</div></nav>
+  <nav aria-label="All pages"><div class="big">${links(PAGES, at)}</div>${START}${SIGN_IN}<div class="little">${links(SMALL, at)}</div></nav>
 </dialog>`
 
 const foot = (at: string) => `<footer class="foot"><div class="wrap">

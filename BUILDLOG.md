@@ -2,6 +2,25 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: signing in, and AI that learns
+
+The owner asked for a login, and for AI and AI agents to learn languages from people.
+
+**Built, on the working branch. Not live**
+
+- Sign in with a fingerprint, face or phone PIN (a passkey). No email and no password, so there's still no name beside a voice. A private link is the way in for phones that can't
+- A third question for speakers: may AI learn from your recordings? It starts at no
+- Clips that strangers understood become lessons for AI teams we let in. Other clips are kept for tests, and their answers are never given out
+- A public page, Teach AI, with each team's score beside the people who heard the same clips
+- A small example agent. In our test it found 0 of 20 pictures before any lesson and 20 of 20 after 180. The "language" was made-up tones, so that proves the plumbing and nothing about real speech
+
+**Decided**
+
+- AI doesn't vote, isn't paid, and doesn't change a language's rate by scoring well here
+- A clip given out as a lesson stops being a known-answer check, or a cheat could buy the answers
+
+**Not done:** no real person has said yes, so there are no real lessons. No real phone or fingerprint has been tried, only a software one. The new sentences in seven languages are unchecked.
+
 ## 24 December 2026: the whole width of a computer screen
 
 The owner opened the site on a big monitor and found empty bands down both sides. The app was worse: a strip 576 pixels wide.

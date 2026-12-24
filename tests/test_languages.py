@@ -26,8 +26,8 @@ def on_screens():
 
 
 def from_server():
-    code = "".join((ROOT / f).read_text() for f in ("station/store.py", "station/web.py", "packages/core/audio.py"))
-    found = set(re.findall(r'(?:NotAllowed\(|HTTPException\(\d+, |BadAudio\(|"detail": |return f?)"([A-Z][^"]+ [^"]+)"', code))
+    code = "".join((ROOT / f).read_text() for f in ("station/store.py", "station/web.py", "station/passkeys.py", "packages/core/audio.py"))
+    found = set(re.findall(r'(?:NotAllowed\(|HTTPException\(\d+, |BadAudio\(|"detail": |return f?|FAILED = )"([A-Z][^"]+ [^"]+)"', code))
     out = set()
     for s in found:
         n = iter(range(9))

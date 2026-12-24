@@ -33,13 +33,14 @@ This isn't legal advice. Have it checked before collecting at scale.
 
 If the wording changes, change the version here, in `CONSENT_VERSION` and on the page.
 
-## The app's version, 2.2
+## The app's version, 2.3
 
 The app shows its own consent screen, in `web/src/App.tsx`. The promises are the same, with these differences:
 
 - Anyone can start without an invitation. They pick a language, choose to speak or listen, and read the words themselves before anything is recorded. People who can't read well still need someone to read it to them, so invite those people instead.
 - It says "Anyone using the app may hear it", because the app is open, and "there's no pay yet" to people who joined by themselves.
 - People see only the parts that apply to them. Someone who first came to listen agrees again before their first recording.
+- People who speak in the open app get a third yes or no question: "May AI teams we approve use your recordings to teach AI your language?" It starts at no. Below it: "If you delete your recordings, we stop sharing them. AI keeps what it has already learned." That can't be undone, so nobody who agreed to an older version is taken to have said yes (`tests/test_learn.py`). It isn't asked on the subnet or in the 20-clip test.
 - A listener can report a clip. The owner may then listen to it and remove it.
 - Spoken versions go in the private folder as `station/spoken/consent_ego.mp3` and so on. Until a real speaker records them, no button shows, and an invitation is refused unless the owner adds `--read-aloud`, which means they will read the words to that person themselves.
 - When a listener deletes their data, answers they'd already finished stay under a random label that points to nobody. Without that, other people's results would change.
@@ -63,7 +64,7 @@ People invited with a hotkey, their public address on the subnet, see two more l
 >
 > Pay on this test network is in test tokens. They have no cash value.
 
-The delete page repeats that the public record stays. Somebody who agreed only to 2.2 is asked again before they get any work. The validator checks too, and drops a clip that comes without version 3.0.
+The delete page repeats that the public record stays. Somebody who agreed only to 2.3 is asked again before they get any work. The validator checks too, and drops a clip that comes without version 3.0.
 
 | Promise | Test in `tests/test_subnet.py` |
 |---|---|
@@ -71,6 +72,6 @@ The delete page repeats that the public record stays. Somebody who agreed only t
 | The validator checks for itself | `test_validator_drops_a_clip_whose_consent_does_not_cover_publishing` |
 | Pay on the screen comes from the chain, never from us | `test_phone_shows_only_the_tokens_the_chain_holds` |
 
-Version 2.1 said the same as 2.0 in fewer words. Version 2.2 replaced "Other people in the test hear it". No real person agreed to either before it changed. The page and the server must name the same version, or nothing is agreed (`test_the_app_names_the_wording_it_shows`).
+Version 2.1 said the same as 2.0 in fewer words. Version 2.2 replaced "Other people in the test hear it". No real person is known to have agreed to either before it changed. Version 2.3 added the question about teaching AI. Anyone who agreed to 2.2 is asked again. The page and the server must name the same version, or nothing is agreed (`test_the_app_names_the_wording_it_shows`).
 
-Nobody has read version 2.2 or 3.0 aloud or had them checked yet.
+Nobody has read version 2.3 or 3.0 aloud or had them checked yet.

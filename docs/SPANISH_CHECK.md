@@ -152,6 +152,27 @@ The most important part. It has to mean the same as the English.
 | Yes, report it | Sí, denunciar | |
 | You can record more later. | Podrá grabar más después. | |
 | You need an invitation to take part. | Necesita una invitación para participar. | |
+| Sign in | Iniciar sesión | |
+| Use your fingerprint, face or phone PIN. | Use su huella, su cara o el PIN del teléfono. | |
+| I'm new here | Es mi primera vez aquí | |
+| Keep your account | Conserve su cuenta | |
+| Save your private link. It opens your account on any phone, so don't share it. | Guarde su enlace privado. Abre su cuenta en cualquier teléfono, así que no lo comparta. | |
+| Carry on | Continuar | |
+| Come back any time with your fingerprint, face or phone PIN. We never see them, and we don't ask for your name or email. | Vuelva cuando quiera con su huella, su cara o el PIN del teléfono. Nunca los vemos, y no pedimos su nombre ni su correo. | |
+| Turn on sign-in | Activar el inicio de sesión | |
+| I can't do this here | No puedo hacerlo aquí | |
+| Sign out | Cerrar sesión | |
+| You can sign in again any time with your fingerprint, face or phone PIN. | Puede volver a iniciar sesión cuando quiera con su huella, su cara o el PIN del teléfono. | |
+| I already have an account | Ya tengo una cuenta | |
+| That didn't finish. Please try again. | No se completó. Intente de nuevo. | |
+| May AI teams we approve use your recordings to teach AI your language? | ¿Pueden los equipos de IA que aprobamos usar sus grabaciones para enseñar su idioma a la IA? | |
+| If you delete your recordings, we stop sharing them. AI keeps what it has already learned. | Si borra sus grabaciones, dejamos de compartirlas. La IA conserva lo que ya aprendió. | |
+| AI is learning from this one. | La IA está aprendiendo de esta. | |
+| We couldn't check that. Please try again. | No pudimos comprobarlo. Intente de nuevo. | |
+| You have enough passkeys already. | Ya tiene suficientes claves de acceso. | |
+| We don't know that passkey. It may belong to an account you deleted. | No conocemos esa clave de acceso. Puede ser de una cuenta que usted borró. | |
+| Turn on sign-in first, or you couldn't get back in. | Active primero el inicio de sesión, o no podría volver a entrar. | |
+| Too many people are signing in right now. Please try again in an hour. | Ahora mismo está iniciando sesión demasiada gente. Inténtelo de nuevo en una hora. | |
 
 ## 3. The website
 
@@ -331,6 +352,17 @@ The most important part. It has to mean the same as the English.
 | Open to anyone 18 or older | Abierta a cualquiera de 18 años o más | |
 | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, hausa, yoruba, igbo, francés, español, mandarín y coreano. Un idioma solo paga cuando hemos medido que las personas superan a la IA en él. | |
 | Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Sí, si tiene 18 años o más. Elija su idioma y empiece. Todavía no hay pago. | |
+| Teach AI | Enseñar a la IA | |
+| People teach. AI learns. | Las personas enseñan. La IA aprende. | |
+| Recordings that people understood can teach AI the language. A public chart shows how well it does. | Las grabaciones que otras personas entendieron pueden enseñar el idioma a la IA. Un gráfico público muestra cómo le va. | |
+| See the chart | Ver el gráfico | |
+| People teach | Las personas enseñan | |
+| Clips that strangers understood become lessons, if the speaker says yes. | Los clips que entendieron unos desconocidos se vuelven lecciones, si quien habla dice que sí. | |
+| AI studies | La IA estudia | |
+| AI teams we approve learn from them. | Los equipos de IA que aprobamos aprenden con ellos. | |
+| AI is tested | La IA se examina | |
+| It hears new clips and picks the picture, as a person would. | Oye clips nuevos y elige la imagen, como lo haría una persona. | |
+| AI never votes on a clip or earns from one. | La IA nunca vota sobre un clip ni gana nada con él. | |
 
 ## 4. Names of languages
 

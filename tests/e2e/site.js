@@ -3,7 +3,7 @@
 const {chromium} = require('playwright'), {spawn} = require('child_process'), path = require('path'), fs = require('fs');
 const PORT = 8125, LIVE = process.env.BASE, BASE = LIVE || `http://localhost:${PORT}`, shots = process.argv[2];
 const axe = fs.readFileSync(require.resolve('../../web/node_modules/axe-core/axe.min.js'), 'utf8');
-const PAGES = ['/', '/how', '/play', '/cheat', '/run', '/results', '/limits', '/privacy'];
+const PAGES = ['/', '/how', '/play', '/ai', '/cheat', '/run', '/results', '/limits', '/privacy'];
 const LANGUAGES = require('../../web/src/languages.json'), TAGS = Object.values(LANGUAGES).map(l => l.tag);
 const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); console.log('ok  ', why); };
 (async () => {
@@ -52,7 +52,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       const page = await visit({viewport: {width: 390, height: 800}});
       await page.goto(BASE); await page.focus('.top .burger'); await page.keyboard.press('Enter');
       await page.waitForSelector('#menu[open]'); await page.waitForTimeout(400); await shot(page, 'menu-390', false);
-      assert(await page.locator('#menu nav a').count() === PAGES.length + 1 && await page.getAttribute('.top .burger', 'aria-expanded') === 'true', 'the menu opens from the keyboard and lists every page');
+      assert(await page.locator('#menu nav a').count() === PAGES.length + 2 && await page.getAttribute('.top .burger', 'aria-expanded') === 'true', 'the menu opens from the keyboard and lists every page');
       for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); if (!await page.evaluate(() => !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('#menu'))) throw new Error('focus left the open menu'); }
       await page.keyboard.press('Escape');
       assert(!await page.locator('#menu[open]').count() && await page.evaluate(() => document.activeElement.classList.contains('burger')), 'Escape closes it and focus goes back');

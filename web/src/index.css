@@ -77,6 +77,7 @@
   .work, .side-by, .halves > div { @apply flex flex-col gap-4; }
   .side-by { display: contents; }
   .halves { display: contents; }
+  .door { @apply flex flex-col gap-6; }
 
   /* A computer: the whole width, with the pictures on one side and the keys on the other */
   @media (min-width: 64rem) {
@@ -84,6 +85,8 @@
     .shell main { gap: 1.5rem; padding-bottom: 2rem; }
     .shell main > .key { max-width: 27rem; }
     .shell main > p, .halves li { max-width: 44rem; }
+    .door { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(3rem, 7vw, 9rem); align-items: center; min-height: calc(100vh - 12rem); }
+    .door > svg { justify-self: center; } .door .key { max-width: 32rem; } .door p { max-width: 36rem; }
     .work { --tall: max(18rem, 100vh - 12.5rem); display: grid; gap: 1.25rem clamp(2rem, 3.5vw, 4.5rem); grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr); }
     .work-speak { --side: min(56%, var(--tall)); }
     .work-listen { --side: min(68%, var(--tall) * 1.5); }

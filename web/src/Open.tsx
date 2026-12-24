@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { type Doors, enter, getDoors, getMine, getSound, join, key, type Mine, post, Refused, type State } from './api'
+import { type Doors, enter, getDoors, getMine, getSound, join, type Mine, post, Refused, type State } from './api'
+import { CopyLink, SignIn } from './Account'
 import LANGUAGES from './languages.json'
+import { works } from './passkey'
 import { Big, picture, Player, Problem, Quiet, Small, smoothly, Title } from './ui'
 import { howPage, nameOf, t } from './words'
 
@@ -24,20 +26,24 @@ export const SpeakOrListen = ({ go, disabled }: { go: (to: 'speak' | 'listen') =
 /** The front door. Anyone can pick a language and start. Consent comes next, before anything is recorded. */
 export function Start() {
   const [doors, setDoors] = useState<Doors | null>(null), [shut, setShut] = useState(false), [problem, setProblem] = useState('')
-  const [picked, setPicked] = useState(new URLSearchParams(location.search).get('speak') ?? ''), [busy, setBusy] = useState(false)
+  const [picked, setPicked] = useState(new URLSearchParams(location.search).get('speak') ?? ''), [again, setAgain] = useState(new URLSearchParams(location.search).has('signin')), [busy, setBusy] = useState(false)
   const look = () => { setProblem(''); getDoors().then(d => { setDoors(d); setShut(!d.open); document.title = d.name }, e => e instanceof Refused ? setShut(true) : setProblem(e.message)) }
   useEffect(look, [])
   async function go(to: 'speak' | 'listen') {
     setBusy(true); setProblem('')
     try { enter('/' + to, (await join([picked])).key) } catch (e) { setProblem((e as Error).message); setBusy(false) }
   }
-  if (shut) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={howPage()}>{t('How it works')}</a></p></>
+  const back = works(doors?.passkeys)
+  if (back && again) return <SignIn fresh={() => smoothly(() => setAgain(false))} />
+  const been = back && <Small onClick={() => smoothly(() => setAgain(true))}>{t('I already have an account')}</Small>
+  if (shut) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={howPage()}>{t('How it works')}</a></p>{been}</>
   if (!doors) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={look}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
   if (!doors.language_names[picked]) return <>
     <Title>{t('Which language do you speak?')}</Title>
     <div className="enter grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">{Object.entries(doors.language_names).map(([code, english]) =>
       <Big key={code} onClick={() => smoothly(() => setPicked(code))} className="min-h-24 flex-col items-start justify-center gap-0 px-4 text-left lg:min-h-[clamp(9rem,26vh,15rem)] lg:justify-end lg:rounded-[1.6rem] lg:p-7">
         <span lang={tagOf(code)} className="text-[1.125rem] lg:text-[1.75rem]">{own(code, english)}</span>{own(code, english) !== nameOf(code, english) && <span className="text-sm font-medium text-soft">{nameOf(code, english)}</span>}</Big>)}</div>
+    {been}
   </>
   return <>
     <Title key="what">{t('What would you like to do?')}</Title>
@@ -83,13 +89,11 @@ function outcome(c: Mine): string {
 }
 
 export function MyRecordings({ s, speak }: { s: State; speak: () => void }) {
-  const [clips, setClips] = useState<Mine[] | null>(null), [problem, setProblem] = useState(''), [saved, setSaved] = useState('')
+  const [clips, setClips] = useState<Mine[] | null>(null), [problem, setProblem] = useState('')
   const [open, setOpen] = useState(''), [sound, setSound] = useState<Blob | null>(null)
   const look = () => getMine().then(x => { setClips(x.clips); setProblem('') }, e => setProblem(e.message))
   useEffect(() => { look(); const n = setInterval(() => { if (!document.hidden) look() }, 15_000); return () => clearInterval(n) }, [])
   const hear = (id: string) => { setOpen(id); setSound(null); getSound('mine/' + id).then(setSound, e => { setProblem(e.message); setOpen('') }) }
-  const link = `${location.origin}/app#${key}`
-  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(link).then(() => setSaved(t('Link copied')), () => setSaved(link)) : setSaved(link)
   return <>
     <Title>{t('My recordings')}</Title>
     <Problem>{problem}</Problem>
@@ -97,12 +101,11 @@ export function MyRecordings({ s, speak }: { s: State; speak: () => void }) {
     {clips?.length === 0 && <><p>{t('Nothing here yet.')}</p><Big look="main" onClick={speak}>{t('Speak')}</Big></>}
     <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 2xl:grid-cols-3">{clips?.map(c => <li key={c.clip} className="enter rounded-2xl bg-panel p-3 ring-1 ring-line">
       <div className="flex items-center gap-3"><img src={picture(c.picture)} alt="" className="size-20 shrink-0 rounded-xl" />
-        <div className="min-w-0 grow"><p className="font-bold">{nameOf(c.language, s.language_names[c.language])}</p>{s.tells && <p className="text-sm">{outcome(c)}</p>}</div>
+        <div className="min-w-0 grow"><p className="font-bold">{nameOf(c.language, s.language_names[c.language])}</p>{s.tells && <p className="text-sm">{outcome(c)}{c.taught && <> {t('AI is learning from this one.')}</>}</p>}</div>
         {open !== c.clip && <button type="button" onClick={() => hear(c.clip)} className="min-h-12 shrink-0 rounded-xl border-2 border-line px-3 text-sm font-medium active:bg-body">{t('Play')}</button>}</div>
       {open === c.clip && <div className="deck mt-3"><Player sound={sound} label={sound ? t('Play') : t('Loading…')} /></div>}
     </li>)}</ul>
     {!!clips?.length && <Invite language={clips[0].language} />}
-    <Small onClick={copy}>{t('Copy my private link')}</Small>
-    <p role="status" className="break-all text-sm text-soft">{saved ? <>{saved}. {t('It opens your page on another phone. Don\'t share it.')}</> : null}</p>
+    {!s.signed && <CopyLink />}
   </>
 }

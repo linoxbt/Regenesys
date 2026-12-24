@@ -152,6 +152,27 @@ The most important part. It has to mean the same as the English.
 | Yes, report it | Ee, kpesaa ya | |
 | You can record more later. | Ị ga-enwe ike ịdekọkwu olu ma emechaa. | |
 | You need an invitation to take part. | Ị chọrọ ọkpụkpọ òkù iji sonye. | |
+| Sign in | Banye | |
+| Use your fingerprint, face or phone PIN. | Jiri mkpịsị aka gị, ihu gị ma ọ bụ PIN fon gị. | |
+| I'm new here | Abụ m onye ọhụrụ ebe a | |
+| Keep your account | Debe akaụntụ gị | |
+| Save your private link. It opens your account on any phone, so don't share it. | Chekwaa njikọ nzuzo gị. Ọ na-emepe akaụntụ gị na fon ọ bụla, ya mere enyela onye ọ bụla ya. | |
+| Carry on | Gaa n'ihu | |
+| Come back any time with your fingerprint, face or phone PIN. We never see them, and we don't ask for your name or email. | Lọghachi mgbe ọ bụla site na mkpịsị aka gị, ihu gị ma ọ bụ PIN fon gị. Anyị anaghị ahụ ha, anyị anaghịkwa ajụ aha gị ma ọ bụ email gị. | |
+| Turn on sign-in | Gbanye mbanye | |
+| I can't do this here | Enweghị m ike ime nke a ebe a | |
+| Sign out | Pụọ | |
+| You can sign in again any time with your fingerprint, face or phone PIN. | Ị nwere ike ịbanye ọzọ mgbe ọ bụla site na mkpịsị aka gị, ihu gị ma ọ bụ PIN fon gị. | |
+| I already have an account | Enweelarị m akaụntụ | |
+| That didn't finish. Please try again. | O zughị ezu. Biko nwaa ọzọ. | |
+| May AI teams we approve use your recordings to teach AI your language? | Otu AI anyị kwadoro hà nwere ike iji ndekọ gị kụziere AI asụsụ gị? | |
+| If you delete your recordings, we stop sharing them. AI keeps what it has already learned. | Ọ bụrụ na ị hichapụ ndekọ gị, anyị ga-akwụsị ikekọrịta ha. AI ga-edebe ihe ọ mụtarala. | |
+| AI is learning from this one. | AI na-amụta site na nke a. | |
+| We couldn't check that. Please try again. | Anyị enweghị ike ịlele nke ahụ. Biko nwaa ọzọ. | |
+| You have enough passkeys already. | Ị nweela igodo mbanye zuru ezu. | |
+| We don't know that passkey. It may belong to an account you deleted. | Anyị amaghị igodo mbanye ahụ. O nwere ike ịbụ nke akaụntụ ị hichapụrụ. | |
+| Turn on sign-in first, or you couldn't get back in. | Buru ụzọ gbanye mbanye, ma ọ bụghị ya ị gaghị enwe ike ịlọghachi. | |
+| Too many people are signing in right now. Please try again in an hour. | Ọtụtụ mmadụ na-abanye ugbu a. Biko nwaa ọzọ n'otu awa. | |
 
 ## 3. The website
 
@@ -331,6 +352,17 @@ The most important part. It has to mean the same as the English.
 | Open to anyone 18 or older | Ọ ghere oghe nye onye ọ bụla gbara afọ 18 ma ọ bụ karịa | |
 | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin na Korean. Asụsụ na-akwụ ụgwọ naanị mgbe anyị tụrụ na ndị mmadụ ka AI mma na ya. | |
 | Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Ee, ma ọ bụrụ na ị gbara afọ 18 ma ọ bụ karịa. Họrọ asụsụ gị malite. Enwebeghị ịkwụ ụgwọ. | |
+| Teach AI | Kụziere AI | |
+| People teach. AI learns. | Mmadụ na-akụzi. AI na-amụta. | |
+| Recordings that people understood can teach AI the language. A public chart shows how well it does. | Ndekọ ndị mmadụ ghọtara nwere ike ịkụziri AI asụsụ ahụ. Eserese ọha na-egosi otú ọ na-eme. | |
+| See the chart | Lee eserese ahụ | |
+| People teach | Mmadụ na-akụzi | |
+| Clips that strangers understood become lessons, if the speaker says yes. | Ndekọ ndị ị na-amaghị ghọtara na-aghọ ihe ọmụmụ, ma ọ bụrụ na onye kwuru ya kwere. | |
+| AI studies | AI na-amụ ihe | |
+| AI teams we approve learn from them. | Otu AI anyị kwadoro na-amụta site na ha. | |
+| AI is tested | A na-anwale AI | |
+| It hears new clips and picks the picture, as a person would. | Ọ na-anụ ndekọ ọhụrụ wee họrọ foto ahụ, dịka mmadụ ga-eme. | |
+| AI never votes on a clip or earns from one. | AI anaghị atụ vootu na ndekọ ọ bụla, ọ naghịkwa enweta ụgwọ na ya. | |
 
 ## 4. Names of languages
 

@@ -154,6 +154,27 @@ The most important part. It has to mean the same as the English.
 | Yes, report it | Eh, a kai ƙara | |
 | You can record more later. | Za ku iya ƙara yin rikodi daga baya. | |
 | You need an invitation to take part. | Sai da gayyata za ku iya shiga. | |
+| Sign in | Shiga | |
+| Use your fingerprint, face or phone PIN. | Ku yi amfani da zanen yatsa, fuska ko PIN na waya. | |
+| I'm new here | Ni sabo ne a nan | |
+| Keep your account | Ku adana asusunku | |
+| Save your private link. It opens your account on any phone, so don't share it. | Ku adana mahaɗinku na sirri. Yana buɗe asusunku a kowace waya, don haka kada ku ba kowa. | |
+| Carry on | Ci gaba | |
+| Come back any time with your fingerprint, face or phone PIN. We never see them, and we don't ask for your name or email. | Ku dawo a kowane lokaci da zanen yatsa, fuska ko PIN na waya. Ba ma ganin su, kuma ba ma tambayar sunanku ko imel. | |
+| Turn on sign-in | Kunna shiga | |
+| I can't do this here | Ba zan iya yin wannan a nan ba | |
+| Sign out | Fita | |
+| You can sign in again any time with your fingerprint, face or phone PIN. | Za ku iya sake shiga a kowane lokaci da zanen yatsa, fuska ko PIN na waya. | |
+| I already have an account | Ina da asusu tuni | |
+| That didn't finish. Please try again. | Ba a kammala ba. Ku sake gwadawa. | |
+| May AI teams we approve use your recordings to teach AI your language? | Ƙungiyoyin AI da muka amince da su za su iya amfani da sautinku don koya wa AI harshenku? | |
+| If you delete your recordings, we stop sharing them. AI keeps what it has already learned. | Idan kuka goge sautinku, za mu daina raba shi. AI za ta riƙe abin da ta riga ta koya. | |
+| AI is learning from this one. | AI tana koyo daga wannan. | |
+| We couldn't check that. Please try again. | Ba mu iya tabbatar da hakan ba. Ku sake gwadawa. | |
+| You have enough passkeys already. | Kuna da isassun mabuɗan shiga tuni. | |
+| We don't know that passkey. It may belong to an account you deleted. | Ba mu san wannan mabuɗin shiga ba. Wataƙila na asusun da kuka goge ne. | |
+| Turn on sign-in first, or you couldn't get back in. | Ku fara kunna shiga, in ba haka ba ba za ku iya dawowa ba. | |
+| Too many people are signing in right now. Please try again in an hour. | Mutane da yawa suna shiga yanzu. Ku sake gwadawa bayan awa guda. | |
 
 ## 3. The website
 
@@ -333,6 +354,17 @@ The most important part. It has to mean the same as the English.
 | Open to anyone 18 or older | A buɗe ga kowa mai shekara 18 ko fiye | |
 | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, Hausa, Yarbanci, Igbo, Faransanci, Sifaniyanci, Mandarin da Koriyanci. Harshe yana biya ne kawai bayan mun auna cewa mutane sun fi AI a cikinsa. | |
 | Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Eh, idan kun kai shekara 18 ko fiye. Ku zaɓi harshenku ku fara. Babu biyan kuɗi tukuna. | |
+| Teach AI | Koya wa AI | |
+| People teach. AI learns. | Mutane suna koyarwa. AI tana koyo. | |
+| Recordings that people understood can teach AI the language. A public chart shows how well it does. | Sautin da mutane suka fahimta zai iya koya wa AI harshen. Jadawali na fili yana nuna yadda take yi. | |
+| See the chart | Duba jadawalin | |
+| People teach | Mutane suna koyarwa | |
+| Clips that strangers understood become lessons, if the speaker says yes. | Sautin da baƙi suka fahimta yana zama darasi, idan mai magana ya yarda. | |
+| AI studies | AI tana karatu | |
+| AI teams we approve learn from them. | Ƙungiyoyin AI da muka amince da su suna koyo daga gare su. | |
+| AI is tested | Ana gwada AI | |
+| It hears new clips and picks the picture, as a person would. | Tana jin sabon sauti sannan ta zaɓi hoton, kamar yadda mutum zai yi. | |
+| AI never votes on a clip or earns from one. | AI ba ta taɓa kaɗa ƙuri'a a kan sauti ko samun lada daga gare shi. | |
 
 ## 4. Names of languages
 

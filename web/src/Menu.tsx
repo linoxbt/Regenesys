@@ -19,7 +19,7 @@ export function Menu({ name, at, go, s }: { name: string; at: Place; go: (to: Pl
   const close = () => { box.current?.close?.(); setOpen(false) }
   const speaks = !!s?.roles.includes('speak'), has = s ?? undefined
   const all: [boolean, Place, string][] = [[true, '', t('Start page')], [s?.roles.length === 2, 'speak', t('Speak')], [s?.roles.length === 2, 'listen', t('Listen')],
-    [speaks && has?.tells !== undefined, 'mine', t('My recordings')], [!!s?.joined, 'languages', t('Languages you speak')], [speaks && !!has?.choices, 'choices', t('My choices')]]
+    [speaks && has?.tells !== undefined, 'mine', t('My recordings')], [!!s?.joined, 'languages', t('Languages you speak')], [speaks && !!has?.choices, 'choices', t('My choices')], [!!has?.passkeys, 'account', has?.signed ? t('Sign out') : t('Keep your account')]]
   return <>
     <button type="button" aria-label={t('Open the menu')} aria-haspopup="dialog" aria-expanded={open} className={BUTTON} onClick={() => setOpen(true)}>
       <span className={`relative h-[17px] w-6 ${LINES} before:top-0 after:bottom-0`}><span className="absolute inset-x-0 top-[7px] h-[3px] rounded-full bg-current" /></span></button>

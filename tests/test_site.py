@@ -42,7 +42,8 @@ def test_every_link_on_the_site_leads_somewhere():
 
 def test_the_site_never_sends_a_voice_anywhere():
     code = "".join(f.read_text() for f in (WEB / "src/site").glob("*.ts")) + (WEB / "src/sound.ts").read_text()
-    assert not re.search(r"fetch\(|XMLHttpRequest|sendBeacon|WebSocket", code)
+    assert code.count("fetch('/api/ai')") == 1          # the one request it makes: numbers for the chart, with nothing sent
+    assert not re.search(r"fetch\(|XMLHttpRequest|sendBeacon|WebSocket", code.replace("fetch('/api/ai')", ""))
 
 
 def test_the_site_says_what_the_money_is_worth_and_that_it_is_not_live():

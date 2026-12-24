@@ -152,6 +152,27 @@ The most important part. It has to mean the same as the English.
 | Yes, report it | 네, 신고합니다 | |
 | You can record more later. | 나중에 더 녹음할 수 있습니다. | |
 | You need an invitation to take part. | 참여하려면 초대가 필요합니다. | |
+| Sign in | 로그인 | |
+| Use your fingerprint, face or phone PIN. | 지문, 얼굴 또는 휴대폰 PIN을 사용하세요. | |
+| I'm new here | 처음 왔어요 | |
+| Keep your account | 계정을 지키세요 | |
+| Save your private link. It opens your account on any phone, so don't share it. | 개인 링크를 저장하세요. 어떤 휴대폰에서든 내 계정이 열리므로 공유하지 마세요. | |
+| Carry on | 계속 | |
+| Come back any time with your fingerprint, face or phone PIN. We never see them, and we don't ask for your name or email. | 지문, 얼굴 또는 휴대폰 PIN으로 언제든지 돌아오세요. 저희는 이를 볼 수 없으며, 이름이나 이메일도 묻지 않습니다. | |
+| Turn on sign-in | 로그인 켜기 | |
+| I can't do this here | 여기서는 할 수 없어요 | |
+| Sign out | 로그아웃 | |
+| You can sign in again any time with your fingerprint, face or phone PIN. | 지문, 얼굴 또는 휴대폰 PIN으로 언제든지 다시 로그인할 수 있습니다. | |
+| I already have an account | 이미 계정이 있어요 | |
+| That didn't finish. Please try again. | 완료되지 않았습니다. 다시 시도하세요. | |
+| May AI teams we approve use your recordings to teach AI your language? | 저희가 승인한 AI 팀이 당신의 녹음으로 AI에게 당신의 언어를 가르쳐도 될까요? | |
+| If you delete your recordings, we stop sharing them. AI keeps what it has already learned. | 녹음을 삭제하면 공유를 중단합니다. AI가 이미 배운 것은 남습니다. | |
+| AI is learning from this one. | AI가 이 녹음으로 배우고 있습니다. | |
+| We couldn't check that. Please try again. | 확인하지 못했습니다. 다시 시도하세요. | |
+| You have enough passkeys already. | 패스키가 이미 충분합니다. | |
+| We don't know that passkey. It may belong to an account you deleted. | 모르는 패스키입니다. 삭제한 계정의 것일 수 있습니다. | |
+| Turn on sign-in first, or you couldn't get back in. | 먼저 로그인을 켜세요. 그러지 않으면 다시 들어올 수 없습니다. | |
+| Too many people are signing in right now. Please try again in an hour. | 지금 로그인하는 사람이 너무 많습니다. 한 시간 뒤에 다시 시도해 주세요. | |
 
 ## 3. The website
 
@@ -331,6 +352,17 @@ The most important part. It has to mean the same as the English.
 | Open to anyone 18 or older | 만 18세 이상 누구나 | |
 | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon어, 하우사어, 요루바어, 이그보어, 프랑스어, 스페인어, 표준 중국어, 한국어입니다. 사람이 AI보다 낫다는 것을 측정한 언어만 보수를 지급합니다. | |
 | Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | 네, 만 18세 이상이면 됩니다. 언어를 골라 시작하세요. 아직 보수는 없습니다. | |
+| Teach AI | AI 가르치기 | |
+| People teach. AI learns. | 사람이 가르치고, AI가 배웁니다. | |
+| Recordings that people understood can teach AI the language. A public chart shows how well it does. | 사람들이 알아들은 녹음은 AI에게 언어를 가르칠 수 있습니다. 공개 차트가 AI의 성적을 보여 줍니다. | |
+| See the chart | 차트 보기 | |
+| People teach | 사람이 가르칩니다 | |
+| Clips that strangers understood become lessons, if the speaker says yes. | 낯선 사람들이 알아들은 녹음은 말한 사람이 동의하면 수업이 됩니다. | |
+| AI studies | AI가 공부합니다 | |
+| AI teams we approve learn from them. | 저희가 승인한 AI 팀이 이 수업으로 배웁니다. | |
+| AI is tested | AI가 시험을 봅니다 | |
+| It hears new clips and picks the picture, as a person would. | 사람처럼 새 녹음을 듣고 그림을 고릅니다. | |
+| AI never votes on a clip or earns from one. | AI는 녹음에 투표하지 않으며 녹음으로 보상을 받지 않습니다. | |
 
 ## 4. Names of languages
 

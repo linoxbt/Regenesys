@@ -55,7 +55,7 @@
       ]
     },
     {
-      "src": "/(how|play|cheat|run|results|limits|privacy)/?",
+      "src": "/(how|play|ai|cheat|run|results|limits|privacy)/?",
       "dest": "/$1.html"
     },
     {

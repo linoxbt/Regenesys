@@ -6,7 +6,7 @@ const saved = () => { try { return localStorage.getItem('me') ?? '' } catch { re
 export const key = location.hash.slice(1) || saved()
 export const cameBack = !location.hash && !!key
 /** Only if it's this person's. Somebody else on the same phone may have theirs here, and it's their only way back. */
-export function forget() { try { if (saved() === key) localStorage.removeItem('me') } catch { /* nothing was kept */ } }
+export function forget() { try { if (saved() === key) { localStorage.removeItem('me'); localStorage.removeItem('kept') } } catch { /* nothing was kept */ } }
 /** Opens the app again from the top, as this person, or as nobody yet. */
 export function enter(place: string, who = '') {
   try { if (who) localStorage.setItem('me', who) } catch { /* private window: the address still holds the key */ }
@@ -16,7 +16,7 @@ export function enter(place: string, who = '') {
 export type Task = { task_id: string; language: string; pictures: string[] }
 export type SpeakTask = Task & { target: number; min_s: number; max_s: number }
 export type Work<T> = { done: number; task: T | null }
-export type Choices = { public_demo: boolean; research: boolean }
+export type Choices = { public_demo: boolean; research: boolean; learn?: boolean }
 export type State = {
   step: 'consent' | 'work' | 'left'
   name: string
@@ -30,6 +30,9 @@ export type State = {
   version?: string
   on_subnet?: boolean
   earned?: number | null
+  passkeys?: string | null      // the address passkeys belong to
+  signed?: boolean              // they have one
+  teaches?: boolean             // AI can learn here, so speakers are asked
   choices?: Choices
   mark?: string
   spoken: string[]
@@ -39,8 +42,8 @@ export type State = {
   listen?: Work<Task>
 }
 
-export type Doors = { open: boolean; name: string; language_names: Record<string, string> }
-export type Mine = { clip: string; language: string; at: number | null; picture: string; status: string; heard: number; found: number }
+export type Doors = { open: boolean; name: string; language_names: Record<string, string>; passkeys?: string | null }
+export type Mine = { clip: string; language: string; at: number | null; picture: string; status: string; heard: number; found: number; taught?: boolean }
 
 /** The server understood us and said no. Its message is safe to show. */
 export class Refused extends Error {
@@ -100,4 +103,7 @@ export const post = (path: string, body: object = {}): Promise<Done> =>
   call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, SOON_MS, json)
 export const sendClip = (task: string, sound: Blob): Promise<Done> =>
   call('clip/' + task, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: sound }, CLIP_MS, json, 1)
+/** For passkeys, whose questions and answers have a shape of their own. Tried once, because each question can be answered once. */
+export const api = (path: string, body: object = {}) =>
+  call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, SOON_MS, json, 1)
 export const getSound = (path: string) => call(path, {}, SOUND_MS, r => r.blob())

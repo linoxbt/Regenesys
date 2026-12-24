@@ -1,4 +1,5 @@
 import { game } from './game'
+import { chart } from './school'
 import { still, tape } from './tape'
 
 // Someone who opens an old personal link, with its key after the #, belongs in the app.
@@ -53,3 +54,5 @@ const wide = document.querySelector<HTMLCanvasElement>('.tape')
 const recorder = document.querySelector<HTMLElement>('[data-game]')
 if (recorder) game(recorder, wide ? tape(wide) : undefined)
 document.querySelectorAll<HTMLCanvasElement>('[data-idle]').forEach(still)
+const school = document.querySelector<HTMLElement>('[data-school]')
+if (school) chart(school)

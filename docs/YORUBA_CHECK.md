@@ -152,6 +152,27 @@ The most important part. It has to mean the same as the English.
 | Yes, report it | Bẹ́ẹ̀ ni, fi ẹjọ́ sùn | |
 | You can record more later. | Ẹ lè gba ohùn sílẹ̀ sí i nígbà tó bá yá. | |
 | You need an invitation to take part. | Ẹ nílò ìpè láti kópa. | |
+| Sign in | Wọlé | |
+| Use your fingerprint, face or phone PIN. | Ẹ lo ìka ọwọ́, ojú tàbí PIN fóònù yín. | |
+| I'm new here | Mo jẹ́ ẹni tuntun níbí | |
+| Keep your account | Ẹ pa àkántì yín mọ́ | |
+| Save your private link. It opens your account on any phone, so don't share it. | Ẹ tọ́jú ìjápọ̀ àdáni yín. Ó ń ṣí àkántì yín lórí fóònù èyíkéyìí, nítorí náà ẹ má fún ẹnikẹ́ni. | |
+| Carry on | Tẹ̀síwájú | |
+| Come back any time with your fingerprint, face or phone PIN. We never see them, and we don't ask for your name or email. | Ẹ padà wá nígbàkúùgbà pẹ̀lú ìka ọwọ́, ojú tàbí PIN fóònù yín. A kì í rí wọn, a kì í sì í béèrè orúkọ tàbí ímeèlì yín. | |
+| Turn on sign-in | Tan ìwọlé | |
+| I can't do this here | Mi ò lè ṣe èyí níbí | |
+| Sign out | Jáde | |
+| You can sign in again any time with your fingerprint, face or phone PIN. | Ẹ lè tún wọlé nígbàkúùgbà pẹ̀lú ìka ọwọ́, ojú tàbí PIN fóònù yín. | |
+| I already have an account | Mo ti ní àkántì tẹ́lẹ̀ | |
+| That didn't finish. Please try again. | Kò parí. Ẹ jọ̀ọ́ ẹ tún gbìyànjú. | |
+| May AI teams we approve use your recordings to teach AI your language? | Ṣé àwọn ẹgbẹ́ AI tí a fọwọ́ sí lè lo ohùn yín láti kọ́ AI ní èdè yín? | |
+| If you delete your recordings, we stop sharing them. AI keeps what it has already learned. | Bí ẹ bá pa àwọn ohùn yín rẹ́, a ó dẹ́kun pínpín wọn. AI yóò di ohun tó ti kọ́ mú. | |
+| AI is learning from this one. | AI ń kẹ́kọ̀ọ́ láti inú èyí. | |
+| We couldn't check that. Please try again. | A kò lè ṣàyẹ̀wò ìyẹn. Ẹ jọ̀ọ́ ẹ tún gbìyànjú. | |
+| You have enough passkeys already. | Kọ́kọ́rọ́ ìwọlé yín ti tó. | |
+| We don't know that passkey. It may belong to an account you deleted. | A kò mọ kọ́kọ́rọ́ ìwọlé yẹn. Ó lè jẹ́ ti àkántì tí ẹ ti pa rẹ́. | |
+| Turn on sign-in first, or you couldn't get back in. | Ẹ kọ́kọ́ tan ìwọlé, bí bẹ́ẹ̀ kọ́ ẹ kò ní lè padà wọlé. | |
+| Too many people are signing in right now. Please try again in an hour. | Àwọn ènìyàn tó ń wọlé báyìí ti pọ̀ jù. Ẹ jọ̀ọ́ ẹ tún gbìyànjú ní wákàtí kan sí i. | |
 
 ## 3. The website
 
@@ -331,6 +352,17 @@ The most important part. It has to mean the same as the English.
 | Open to anyone 18 or older | Ó ṣí sílẹ̀ fún ẹnikẹ́ni tó pé ọdún 18 tàbí jù bẹ́ẹ̀ lọ | |
 | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, Háúsá, Yorùbá, Ìgbò, Faransé, Sípáníìṣì, Mandarin àti Kòríà. Èdè kan máa ń sanwó kìkì lẹ́yìn tí a bá ti wọ̀n pé ènìyàn ju AI lọ nínú rẹ̀. | |
 | Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Bẹ́ẹ̀ ni, tí ẹ bá ti pé ọdún 18 tàbí jù bẹ́ẹ̀ lọ. Ẹ yan èdè yín kí ẹ sì bẹ̀rẹ̀. Kò sí owó síbẹ̀. | |
+| Teach AI | Kọ́ AI | |
+| People teach. AI learns. | Ènìyàn ń kọ́ni. AI ń kẹ́kọ̀ọ́. | |
+| Recordings that people understood can teach AI the language. A public chart shows how well it does. | Ohùn tí àwọn ènìyàn gbọ́ yé lè kọ́ AI ní èdè náà. Àtẹ kan ní gbangba ń fi bó ṣe ń ṣe sí hàn. | |
+| See the chart | Wo àtẹ náà | |
+| People teach | Ènìyàn ń kọ́ni | |
+| Clips that strangers understood become lessons, if the speaker says yes. | Ohùn tí àwọn àjèjì gbọ́ yé ń di ẹ̀kọ́, bí olùsọ̀rọ̀ bá gbà. | |
+| AI studies | AI ń kẹ́kọ̀ọ́ | |
+| AI teams we approve learn from them. | Àwọn ẹgbẹ́ AI tí a fọwọ́ sí ń kẹ́kọ̀ọ́ láti inú wọn. | |
+| AI is tested | A ń dán AI wò | |
+| It hears new clips and picks the picture, as a person would. | Ó ń gbọ́ ohùn tuntun, ó sì ń yan àwòrán náà, bí ènìyàn ṣe máa ṣe. | |
+| AI never votes on a clip or earns from one. | AI kì í dìbò lórí ohùn kankan, kì í sì í gba èrè lórí rẹ̀. | |
 
 ## 4. Names of languages
 

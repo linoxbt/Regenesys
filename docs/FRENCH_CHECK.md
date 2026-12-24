@@ -152,6 +152,27 @@ The most important part. It has to mean the same as the English.
 | Yes, report it | Oui, signaler | |
 | You can record more later. | Vous pourrez continuer à enregistrer plus tard. | |
 | You need an invitation to take part. | Il faut une invitation pour participer. | |
+| Sign in | Se connecter | |
+| Use your fingerprint, face or phone PIN. | Utilisez votre empreinte, votre visage ou le code PIN du téléphone. | |
+| I'm new here | Je suis nouveau ici | |
+| Keep your account | Garder votre compte | |
+| Save your private link. It opens your account on any phone, so don't share it. | Enregistrez votre lien privé. Il ouvre votre compte sur n'importe quel téléphone, alors ne le partagez pas. | |
+| Carry on | Continuer | |
+| Come back any time with your fingerprint, face or phone PIN. We never see them, and we don't ask for your name or email. | Revenez quand vous voulez avec votre empreinte, votre visage ou le code PIN du téléphone. Nous ne les voyons jamais, et nous ne demandons ni votre nom ni votre e-mail. | |
+| Turn on sign-in | Activer la connexion | |
+| I can't do this here | Je ne peux pas le faire ici | |
+| Sign out | Se déconnecter | |
+| You can sign in again any time with your fingerprint, face or phone PIN. | Vous pouvez vous reconnecter à tout moment avec votre empreinte, votre visage ou le code PIN du téléphone. | |
+| I already have an account | J'ai déjà un compte | |
+| That didn't finish. Please try again. | Cela n'a pas abouti. Veuillez réessayer. | |
+| May AI teams we approve use your recordings to teach AI your language? | Les équipes d'IA que nous approuvons peuvent-elles utiliser vos enregistrements pour apprendre votre langue à l'IA ? | |
+| If you delete your recordings, we stop sharing them. AI keeps what it has already learned. | Si vous supprimez vos enregistrements, nous cessons de les partager. L'IA garde ce qu'elle a déjà appris. | |
+| AI is learning from this one. | L'IA apprend avec celui-ci. | |
+| We couldn't check that. Please try again. | Nous n'avons pas pu vérifier. Veuillez réessayer. | |
+| You have enough passkeys already. | Vous avez déjà assez de clés d'accès. | |
+| We don't know that passkey. It may belong to an account you deleted. | Nous ne connaissons pas cette clé d'accès. Elle appartient peut-être à un compte que vous avez supprimé. | |
+| Turn on sign-in first, or you couldn't get back in. | Activez d'abord la connexion, sinon vous ne pourriez plus revenir. | |
+| Too many people are signing in right now. Please try again in an hour. | Trop de personnes se connectent en ce moment. Réessayez dans une heure. | |
 
 ## 3. The website
 
@@ -331,6 +352,17 @@ The most important part. It has to mean the same as the English.
 | Open to anyone 18 or older | Ouvert à toute personne de 18 ans ou plus | |
 | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | L'eggon, le haoussa, le yoruba, l'igbo, le français, l'espagnol, le mandarin et le coréen. Une langue ne paie qu'une fois mesuré que les gens y dépassent l'IA. | |
 | Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Oui, si vous avez 18 ans ou plus. Choisissez votre langue et commencez. Il n'y a pas encore de paiement. | |
+| Teach AI | Enseigner à l'IA | |
+| People teach. AI learns. | Les gens enseignent. L'IA apprend. | |
+| Recordings that people understood can teach AI the language. A public chart shows how well it does. | Les enregistrements que des gens ont compris peuvent apprendre la langue à l'IA. Un graphique public montre ses résultats. | |
+| See the chart | Voir le graphique | |
+| People teach | Les gens enseignent | |
+| Clips that strangers understood become lessons, if the speaker says yes. | Les clips que des inconnus ont compris deviennent des leçons, si la personne qui parle dit oui. | |
+| AI studies | L'IA étudie | |
+| AI teams we approve learn from them. | Les équipes d'IA que nous approuvons apprennent avec eux. | |
+| AI is tested | L'IA est testée | |
+| It hears new clips and picks the picture, as a person would. | Elle écoute de nouveaux clips et choisit l'image, comme le ferait une personne. | |
+| AI never votes on a clip or earns from one. | L'IA ne vote jamais sur un clip et n'en tire aucun gain. | |
 
 ## 4. Names of languages
 

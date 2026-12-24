@@ -29,6 +29,9 @@
   .top nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: .7rem; text-decoration: none; }
   .top nav a:hover, .foot nav a:hover { text-decoration: underline; }
   .top nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--color-voice); text-decoration-thickness: 3px; }
+  .sign-in { display: none; align-items: center; min-height: 2.75rem; font-size: .95rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
+  .sign-in:hover { text-decoration: underline; }
+  #menu .sign-in { display: flex; min-height: 3.5rem; font-size: 1.05rem; }
   .burger { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 1.1rem; background: #262c23; margin-left: auto; transition: background-color .15s; }
   .burger:hover { background: #363e32; }
   .lines { position: relative; width: 1.4rem; height: 1rem; }
@@ -286,7 +289,7 @@
   }
   @media (min-width: 40rem) { .site .top .start { display: inline-flex; } .pick { grid-template-columns: repeat(4, 1fr); } }
   @media (min-width: 56rem) {
-    .top nav { display: flex; } .top .burger, .top .tongue { margin-left: 0; }
+    .top nav, .top .sign-in { display: flex; } .top .burger, .top .tongue { margin-left: 0; }
     .hero .wrap { grid-template-columns: minmax(0, 1fr) clamp(25rem, min(30vw, 52vh), 34rem); gap: 4rem; } .hero .recorder { max-width: none; }
     .split { grid-template-columns: 1fr 1fr; align-items: center; } .split.high { align-items: start; } .split .whole { grid-column: 1 / -1; }
     .roles li { grid-template-columns: 1fr 1.4fr; align-items: baseline; } .trio { grid-template-columns: repeat(3, 1fr); } .facts { grid-template-columns: repeat(4, 1fr); }
@@ -296,6 +299,19 @@
     .cheats { grid-template-columns: 15rem minmax(0, 1fr); gap: 2.4rem; align-items: start; } .cheats .display { min-height: 21rem; position: sticky; top: 1.5rem; }
     .cheat-keys { grid-template-columns: 1fr; align-content: start; }
   }
+  /* How AI is doing */
+  [data-school] { display: grid; gap: 1.6rem; margin-top: clamp(1.6rem, 3vw, 2.6rem); } [data-school] > .legend { margin-top: -.4rem; }
+  .school { display: grid; gap: 1.2rem; }
+  .school article { background: #1b201a; border-radius: 1.6rem; padding: clamp(1.3rem, 3vw, 2.2rem); display: grid; gap: 1.1rem; align-content: start; }
+  .school header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; } .school h3 { font-size: 1.35rem; } .school header span { color: #b3bcad; font-variant-numeric: tabular-nums; }
+  .school dl { display: grid; gap: .9rem; } .school dl > div { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; } .school dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .school .track { grid-column: 1 / -1; position: relative; height: 1.05rem; border-radius: 4px; background: #2a3127; }
+  .school .track::before { content: ''; position: absolute; inset-block: 0; left: 0; width: var(--score); border-radius: 0 4px 4px 0; background: #8f9a88; } .school .people .track::before { background: var(--color-voice); }
+  .school .track::after { content: ''; position: absolute; inset-block: -.25rem; left: 16.67%; width: 2px; background: #f6f8f3; }
+  .legend .guess { width: 2px; height: 1.2rem; aspect-ratio: auto; border-radius: 0; background: #f6f8f3; box-shadow: none; }
+  .waiting { display: flex; flex-wrap: wrap; gap: .6rem; } .waiting li { padding: .5rem 1rem; border-radius: .8rem; background: #1b201a; color: #b3bcad; max-width: none; }
+  .waiting b { color: #e8ece4; }
+  @media (min-width: 70rem) { .school { grid-template-columns: 1fr 1fr; } }
   /* A big monitor: the page fills it, and the words and pictures grow a little so it doesn't look empty */
   @media (min-width: 90rem) {
     .site .hero h1 { font-size: clamp(3.6rem, 4.3vw, 5.2rem); }
