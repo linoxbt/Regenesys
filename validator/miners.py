@@ -1,4 +1,4 @@
-"""Every station on the subnet, reached over signed requests. The scheduler uses it exactly like a Station.
+"""Every station on the subnet, reached over signed and sealed requests. The scheduler uses it exactly like a Station.
 
 People are hotkeys here. Where each one is and which coldkey owns it come from the chain. Whatever a station says is
 size-limited, checked against a strict schema, and only ever taken as being about the hotkey that was asked.
@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from chain import auth
+from chain import auth, seal
 from chain.metagraph import Watcher
 from core.protocol import (MAX_REQUEST, MAX_SOUND, GiveTask, Health, Left, ListenResult, ListenTask, Results, SpeakResult, SpeakTask,
                            Withdraw)
@@ -47,10 +47,16 @@ class Miners:
 
     def _ask(self, hotkey: str, method: str, path: str, body: BaseModel | None = None, limit: int = 256 * 1024) -> tuple[int, bytes]:
         address = self._address(hotkey)
-        if address is None or self.resting.get(address, 0) > self.now():
+        member = self.subnet.get().members.get(hotkey) if address else None
+        if member is None or self.resting.get(address, 0) > self.now():
             raise Unreachable(hotkey)
-        raw = body.model_dump_json().encode() if body else b""
-        headers = auth.sign(self.key, method, path, raw, hotkey) | {"Content-Type": "application/json"}
+        if member.key is None:
+            logging.info("%s hasn't published a key, so nothing is sent there", address)
+            raise Unreachable(hotkey)
+        box, half = seal.ask(member.key)
+        path += ("&" if "?" in path else "?") + "key=" + half
+        raw = box.seal_request(body.model_dump_json().encode()) if body else b""
+        headers = auth.sign(self.key, method, path, raw, hotkey) | {"Content-Type": "application/octet-stream"}
         headers["Accept-Encoding"] = "identity"
         started = time.monotonic()
         try:
@@ -58,14 +64,18 @@ class Miners:
                 out = bytearray()
                 for chunk in r.iter_raw():      # never unpacked, so a small reply can't grow into a huge one
                     out += chunk
-                    if len(out) > limit or time.monotonic() - started > LONGEST_S:
+                    if len(out) > limit + seal.OVERHEAD or time.monotonic() - started > LONGEST_S:
                         self.resting[address] = self.now() + REST_S
                         raise Unreachable(hotkey)
         except httpx.HTTPError as e:
             self.resting[address] = self.now() + REST_S
             logging.info("%s didn't answer: %s", address, type(e).__name__)
             raise Unreachable(hotkey) from None
-        return r.status_code, bytes(out)
+        try:
+            return r.status_code, box.open_reply(r.status_code, bytes(out))
+        except seal.NotSealed:          # not from the station the chain named, or it refused before opening ours
+            logging.info("%s answered %s, and it wasn't sealed for us", address, r.status_code)
+            raise Unreachable(hotkey) from None
 
     def _read(self, hotkey: str, path: str, kind: type[BaseModel]):
         status, out = self._ask(hotkey, "GET", path)

@@ -3,6 +3,7 @@
 Every request must be signed by a validator the owner chose, that still holds a permit, for one of our people's hotkeys.
 A permit alone isn't enough: anyone who earns enough on a small subnet gets one, and this door leads to voices. The checks
 run in the order Bittensor's guide asks for: cheap refusals, the raw body, the signature, the permit, and only then the JSON.
+Bodies and replies are sealed (chain/seal.py), because voices and answers pass through.
 """
 from __future__ import annotations
 
@@ -15,15 +16,24 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from chain import auth
+from chain import auth, seal
 from chain.metagraph import Watcher
-from core.config import LANGUAGES
+from core.config import LANGUAGES, VERSION
 from core.protocol import MAX_REQUEST, MAX_RESULTS, GiveTask, Health, Id, Left, Numbered, Results, Withdraw
 from station.store import Station
 
 
-def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, validators: set[str]) -> FastAPI:
+def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, validators: set[str], key: seal.StationKey) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.middleware("http")
+    async def sealed(request: Request, call_next):
+        r = await call_next(request)
+        box = getattr(request.state, "box", None)
+        if box is None:         # refused before we knew who was asking. It says nothing about anybody
+            return r
+        data = b"".join([c async for c in r.body_iterator])
+        return Response(box.seal_reply(r.status_code, data), r.status_code, media_type="application/octet-stream")
 
     def validator(hotkey: str) -> bool:
         graph = subnet.get()
@@ -54,7 +64,13 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, valid
             raise HTTPException(401, type(e).__name__) from None
         if not await run_in_threadpool(validator, proven):
             raise HTTPException(403, "Only validators this station trusts can ask.")
-        return person, proven, bytes(body)
+        try:
+            box = key.box(request.query_params.get("key", ""))
+            opened = box.open_request(bytes(body)) if body else b""
+        except seal.NotSealed:
+            raise HTTPException(400, "Seal it with the key this hotkey published on chain.") from None
+        request.state.box = box
+        return person, proven, opened
 
     def read(kind: type[BaseModel], body: bytes):
         try:
@@ -110,9 +126,9 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, valid
         person, _, _ = await signed(request)
         p = next((p for p in await run_in_threadpool(station.roster) if p["person"] == person), None)
         if p is None:
-            return reply(Health(here=False))
+            return reply(Health(here=False, software=VERSION))
         return reply(Health(here=True, roles=p["roles"], languages=[x for x in p["languages"] if x in LANGUAGES],
-                            seen_s_ago=max(0.0, station.now() - p["last_seen"])))
+                            seen_s_ago=max(0.0, station.now() - p["last_seen"]), software=VERSION))
 
     @app.exception_handler(HTTPException)
     async def refused(_, e):

@@ -16,6 +16,7 @@ class Member:
     address: str | None         # ip:port it published
     share: float = 0.0          # of the miners' pay, the last time the chain worked it out
     earned: float = 0.0         # tokens it holds for them on this subnet
+    key: bytes | None = None    # what to seal requests with, published by the hotkey itself
 
 
 @dataclass(frozen=True)
@@ -30,9 +31,13 @@ def read(chain, netuid: int) -> Graph:
     g = chain.subnets.metagraph(netuid, commitments=False)
     if g is None:
         raise SystemExit(f"There's no subnet {netuid} on this network.")
+    from bittensor._generated.storage import SubtensorModule
+
+    from chain.seal import from_chain
+    keys = {str(k): from_chain(v) for k, v in chain.query_map(SubtensorModule.NeuronCertificates, [netuid])}
     return Graph(g.block, g.owner_hotkey, {
         n.hotkey: Member(n.uid, n.hotkey, n.coldkey, bool(n.validator_permit), n.axon, float(n.incentive),
-                         n.alpha_stake.alpha) for n in g.neurons}, g.last_step)
+                         n.alpha_stake.alpha, keys.get(n.hotkey)) for n in g.neurons}, g.last_step)
 
 
 def earned_by(subnet: "Watcher", hotkey: str) -> float | None:

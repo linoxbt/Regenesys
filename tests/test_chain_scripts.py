@@ -2,6 +2,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 
 
@@ -20,3 +22,37 @@ def test_local_chain_is_pinned_and_only_open_to_this_machine():
     assert re.search(r"^IMAGE=\S+@sha256:[0-9a-f]{64}$", code, re.M)
     ports = re.findall(r"-p (\S+)", code)
     assert ports and all(p.startswith("127.0.0.1:") for p in ports)
+
+
+def test_operator_script_only_reaches_the_networks_we_allow():
+    from chain import NETWORKS, connect
+    code = (SCRIPTS / "subnet.py").read_text()
+    assert "Subtensor(" not in code and "ws" + "s://" not in code
+    assert set(NETWORKS) == {"local"}           # testnet waits for the 20-clip result and the owner's yes. Mainnet never
+    for name in ("test", "finney", "wss://entrypoint-finney.opentensor.ai:443"):
+        with pytest.raises(SystemExit):
+            connect(name)
+
+
+@pytest.mark.parametrize("args", [["create"], ["join", "--netuid", "2"], ["stake", "--netuid", "2", "--most", "5"],
+                                  ["join", "--netuid", "2", "--most", "5", "--hotkey", "a", "b"], ["publish", "--netuid", "2"]])
+def test_operator_script_stops_without_a_spending_limit_or_what_it_needs(args, monkeypatch):
+    from scripts import subnet
+    monkeypatch.setattr("sys.argv", ["subnet.py", args[0], "--wallet", "w", *args[1:]])
+    monkeypatch.setattr(subnet, "connect", lambda *a, **k: pytest.fail("it connected"))
+    with pytest.raises(SystemExit):
+        subnet.main()
+
+
+def test_operator_script_asks_before_it_spends(monkeypatch):
+    from scripts import subnet
+    monkeypatch.setattr("sys.argv", ["subnet.py", "join", "--wallet", "w", "--netuid", "2", "--most", "5"])
+    monkeypatch.setattr("builtins.input", lambda _: "y")
+    monkeypatch.setattr(subnet, "connect", lambda *a, **k: pytest.fail("it connected"))
+    with pytest.raises(SystemExit, match="Nothing was sent"):
+        subnet.main()
+
+
+def test_server_does_not_run_as_root():
+    text = (SCRIPTS.parent / "Dockerfile").read_text()
+    assert "setpriv --reuid=app" in text and "useradd" in text
