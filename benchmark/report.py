@@ -1,19 +1,22 @@
 """Gate 1 result from the exported votes and AI answers. The rule is in evidence/PROTOCOL.md.
 
     python benchmark/report.py [--folder evidence/benchmark/gate1]
+    python benchmark/report.py --rates          also write evidence/benchmark/rates.json, which sets what each language pays
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "packages")]
 from benchmark.run_ai import PRICES  # noqa: E402
-from core.scoring import wilson  # noqa: E402
+from core.scoring import language_gap, wilson  # noqa: E402
 
+RATES = ROOT / "evidence" / "benchmark" / "rates.json"
 NAMES = {"ego": "Eggon", "hau": "Hausa"}
 NEEDED = {(kind, model) for kind in ("A", "deaf", "B", "C-audio", "C-text") for model in PRICES}
 
@@ -77,6 +80,22 @@ def summarise(folder: Path) -> dict:
     return out
 
 
+def rates(folder: Path) -> dict:
+    """What the validator pays by. Each clip counts once: three listeners on one clip, or three picture orders, aren't three
+    separate tests. Halves are rounded against people and in favour of AI, so the gap is never overstated."""
+    s = summarise(folder)
+    if s["result"].startswith("NOT READY") or s["warnings"]:
+        raise SystemExit("No rates: " + " ".join([s["result"], *s["warnings"]]))
+    out = {}
+    for code, name in NAMES.items():
+        d = s["languages"][name]
+        people, ai = d["natives"], d["best_ai"]
+        out[code] = {"native_right": people["right"] * d["clips"] // people["n"], "native_n": d["clips"],
+                     "ai_right": math.ceil(ai["right"] * d["clips"] / ai["n"]), "ai_n": d["clips"]}
+    return {"from": folder.name, "result": s["result"], "languages": out,
+            "rate": {k: round(language_gap(**v), 4) for k, v in out.items()}}
+
+
 def checks(eggon: dict, hausa: dict) -> list[str]:
     """The protocol's checks on the test itself. They never change the result, only whether to believe it."""
     found = []
@@ -112,8 +131,12 @@ def markdown(s: dict) -> str:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--folder", type=Path, default=ROOT / "evidence" / "benchmark" / "gate1")
+    p.add_argument("--rates", action="store_true")
     a = p.parse_args()
     s = summarise(a.folder)
     (a.folder / "result.json").write_text(json.dumps(s, indent=1) + "\n")
     (a.folder / "result.md").write_text(markdown(s))
     print(markdown(s))
+    if a.rates:
+        RATES.write_text(json.dumps(rates(a.folder), indent=1) + "\n")
+        print(RATES.read_text())

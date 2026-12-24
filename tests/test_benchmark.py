@@ -3,7 +3,7 @@ import json
 import pytest
 
 from benchmark import run_ai
-from benchmark.report import checks, decide, markdown, summarise
+from benchmark.report import checks, decide, markdown, rates, summarise
 from core.scenes import Scene, make_rounds
 from core.scenes import png
 
@@ -175,3 +175,31 @@ def test_warnings_reach_the_written_report(folder):
     go(folder, lambda m, p: reply(), models=list(run_ai.PRICES))
     s = {**summarise(folder), "warnings": ["DEAF CHECK FAILED: x"]}
     assert "**DEAF CHECK FAILED: x**" in markdown(s)
+
+
+def test_rates_count_clips_not_answers_and_never_overstate_the_gap(folder, monkeypatch):
+    go(folder, lambda m, p: reply(), models=list(run_ai.PRICES))
+    monkeypatch.setattr("benchmark.report.checks", lambda *_: [])
+    r, s = rates(folder), summarise(folder)["languages"]
+    assert r["languages"]["ego"]["native_n"] == 3 and r["languages"]["ego"]["native_right"] == 2      # 6 of 9 answers
+    ai = s["Eggon"]["best_ai"]
+    assert r["languages"]["ego"]["ai_right"] >= ai["right"] / 3 and r["languages"]["ego"]["ai_n"] == 3
+    from validator.__main__ import load_benchmark
+    (folder / "rates.json").write_text(json.dumps(r))
+    assert load_benchmark(folder / "rates.json", "test") == (r["languages"], False)
+
+
+def test_no_rates_from_an_unfinished_or_doubtful_test(folder, monkeypatch):
+    with pytest.raises(SystemExit, match="NOT READY"):
+        rates(folder)
+    go(folder, lambda m, p: reply(), models=list(run_ai.PRICES))
+    monkeypatch.setattr("benchmark.report.checks", lambda *_: ["DEAF CHECK FAILED: x"])
+    with pytest.raises(SystemExit, match="DEAF"):
+        rates(folder)
+
+
+def test_small_paid_run_says_what_the_whole_test_would_cost(folder):
+    said = []
+    run_ai.run(folder, VOICE, lambda m, p: reply(), ["gemini-3.8-flash"], ["A"], TEXT, {}, 5, limit=2, log=said.append)
+    one = run_ai.cost(1000, 10, "gemini-3.8-flash")
+    assert f"all 5 clips would come to ${one * 15:.2f}" in said[0]

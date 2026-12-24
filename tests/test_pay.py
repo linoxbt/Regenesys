@@ -6,7 +6,7 @@ import random
 import pytest
 from hypothesis import given, settings, strategies as st
 
-from core import evidence, scoring
+from core import config, evidence, scoring
 from core.pay import settle
 from scripts import verify
 
@@ -127,13 +127,15 @@ def test_order_of_the_clips_never_changes_the_pay(raw, rng):
 
 # ------------------------------------------------------------------- evidence
 
-RULES = {k: getattr(scoring, k) for k in ("PANEL", "QUORUM", "MIN_GOLD")}
+RULES = {k: getattr(scoring, k) for k in config.SCORING_RULES} | {k: getattr(config, k) for k in config.ROUND_RULES}
+NOTE = "SIMULATED: nobody here is real"
 
 
 def make_run(folder):
-    run, f = evidence.Run(folder), facts(clip())
+    run, f = evidence.Run(folder), facts(clip(), owners={x: f"cold {x}" for x in ("sam", *EARS)})
+    f["clips"][0]["consent_version"] = config.SUBNET_CONSENT_VERSION
     result = settle(f)
-    run.add("start", rules=RULES, benchmark=f["benchmark"], capacity=2, simulated=True)
+    run.add("start", rules=RULES, benchmark=f["benchmark"], capacity=2, simulated=True, network="local", note=NOTE, code="a" * 40)
     run.add("epoch", epoch=1, facts=f, result=result)
     uid = {k: n for n, k in enumerate(["burn", *sorted(set(result["weights"]) - {"burn"})])}
     uids = {str(uid[k]): v for k, v in result["weights"].items()}
@@ -171,8 +173,8 @@ def test_removed_file_is_caught(tmp_path):
     ("The chain paid in the shares that were sent", lambda e: e[4]["uids"].update({"0": 0.1})),
     ("The chain paid in the shares that were sent", lambda e: e[4].update(block=5)),
     ("The rates and capacity never changed mid-run", lambda e: e[0].update(capacity=9)),
-    ("The scoring rules are the ones in this code", lambda e: e[0]["rules"].update(QUORUM=1)),
-    ("Every clip that was heard has consent on record", lambda e: e[1]["facts"]["clips"][0].update(consent_version=None)),
+    ("The rules are the ones in this code, and all of them are written down", lambda e: e[0]["rules"].update(QUORUM=1)),
+    ("Every clip that was heard has consent on record, for a public record", lambda e: e[1]["facts"]["clips"][0].update(consent_version=None)),
     ("Nobody judged a clip from their own coldkey", lambda e: e[1]["facts"]["owners"].update(sam="x", ear0="x")),
     ("No coldkey heard the same clip twice", lambda e: e[1]["facts"]["owners"].update(ear1="x", ear0="x")),
 ])
@@ -184,6 +186,83 @@ def test_each_lie_is_caught_even_when_the_hashes_are_redone(tmp_path, claim, cha
     for e in entries:
         forged.add(e["kind"], **{k: v for k, v in e.items() if k not in ("n", "kind", "previous", "at")})
     assert judge(tmp_path / "b")[claim] is False
+
+
+def second(entries, change=lambda f: None):
+    """Another honest epoch, with every file it needs, so one lie at a time can be told in it."""
+    f = copy.deepcopy(entries[1]["facts"])
+    f["clips"] = [{**clip(1, start=3), "consent_version": config.SUBNET_CONSENT_VERSION}]
+    change(f)
+    result = settle(f)
+    uid = {k: n for n, k in entries[2]["hotkeys"].items()}
+    for h in result["weights"]:
+        uid.setdefault(h, str(100 + len(uid)))
+    uids = {uid[k]: v for k, v in result["weights"].items()}
+    entries += [{"kind": "epoch", "epoch": 2, "facts": f, "result": result}, {"kind": "sent", "epoch": 2, "uids": uids, "hotkeys": {n: k for k, n in uid.items()}},
+                {"kind": "seen", "epoch": 2, "block": 15, "uids": uids}, {"kind": "paid", "epoch": 2, "block": 19, "uids": uids}]
+
+
+def rewritten(tmp_path, change):
+    entries = copy.deepcopy(evidence.read(make_run(tmp_path / "a")))
+    change(entries)
+    forged = evidence.Run(tmp_path / "b")
+    for e in entries:
+        forged.add(e["kind"], **{k: v for k, v in e.items() if k not in ("n", "kind", "previous", "at")})
+    return {claim for claim, ok in judge(tmp_path / "b").items() if not ok}
+
+
+def other_answer(f): f["gold"]["ego"][3]["pick"] = 5
+def dropped_answers(f): del f["gold"]["ego"][:4]
+def called_bad(f): f["clips"][0]["outcome"] = "bad audio"
+def called_unheard(f): f["clips"][0]["outcome"] = "unheard"
+def owners_left_out(f): f["owners"].clear()
+def more_answers(f): f["gold"]["ego"].insert(2, {**f["gold"]["ego"][0], "listener": "late"})
+def someone_left(f): [a.update(listener="gone-1") for a in f["gold"]["ego"] if a["listener"] == "ear9"]
+
+
+def bad_answers_retired(f):
+    del f["gold"]["ego"][:4]
+    f["retired"] = 4
+
+
+@pytest.mark.parametrize("change", [lambda f: None, more_answers, someone_left, bad_answers_retired])
+def test_honest_later_epochs_verify(tmp_path, change):
+    assert rewritten(tmp_path, lambda e: second(e, change)) == set()
+
+
+@pytest.mark.parametrize("claim,change", [
+    ("Known answers given earlier were never changed or removed later", other_answer),
+    ("Known answers given earlier were never changed or removed later", dropped_answers),
+    ("No clip that was judged is written down as something else", called_bad),
+    ("No clip that was judged is written down as something else", called_unheard),
+    ("Every person's coldkey is written down", owners_left_out),
+])
+def test_lie_in_a_later_epoch_is_caught(tmp_path, claim, change):
+    assert claim in rewritten(tmp_path, lambda e: second(e, change))
+
+
+@pytest.mark.parametrize("claim,change", [
+    ("The rules are the ones in this code, and all of them are written down", lambda e: e[0]["rules"].pop("AUDIT_SHARE")),
+    ("The run says which network it was on, and calls the private one simulated", lambda e: e[0].update(simulated=False, note="Real people took part.")),
+    ("The run says which network it was on, and calls the private one simulated", lambda e: e[0].update(network="test")),
+    ("It ran on code that was saved, with no changes on top", lambda e: e[0].update(code="a" * 40 + " with local changes")),
+    ("Every epoch but the last was paid by the chain", lambda e: e.__delitem__(slice(2, None))),
+    ("Redoing the sums from the raw votes gives the same pay", lambda e: e.__delitem__(slice(1, None))),
+    ("Each epoch is there once, and was sent, seen and paid once, in that order", lambda e: e.insert(2, {**e[2], "uids": {"5": 1.0}})),
+    ("Each epoch is there once, and was sent, seen and paid once, in that order", lambda e: e.insert(4, e.pop(3))),
+    ("The record has everything these checks need", lambda e: e[1]["facts"].pop("registered")),
+])
+def test_record_that_leaves_something_out_fails_instead_of_being_skipped(tmp_path, claim, change):
+    assert claim in rewritten(tmp_path, change)
+
+
+def test_cancelling_a_failed_second_panel_changes_nothing():
+    """A validator could once write "audit_short" beside a full panel that had failed the clip, and pay its friend."""
+    c = clip(audit=1)
+    honest = settle(facts(c))
+    assert honest["clips"] == {"c0": "failed the second panel"}
+    c["audit_short"] = True
+    assert settle(facts(c)) == honest
 
 
 def test_clip_paid_twice_is_caught(tmp_path):
@@ -208,3 +287,20 @@ def test_a_language_nobody_has_measured_pays_nothing_beside_one_that_is():
     r = settle(f)
     assert r["clips"] == {"c0": "passed", "c1": "passed"} and r["weights"]["sam"] > 0
     assert not {"cheat", *EARS[5:10]} & set(r["weights"])
+
+
+@settings(max_examples=300, deadline=None)
+@given(st.lists(st.floats(0.05, 1), min_size=1, max_size=12), st.integers(8, 60))
+def test_a_full_epoch_never_burns_less_than_nothing(rates, n):
+    """Rounding once made the burn -0.000000002. The chain refuses that, and the same epoch was then retried for ever."""
+    clips = [clip(i, f"s{i % len(rates)}", start=i % 7) for i in range(n)]
+    f = facts(*clips, capacity=0.5, registered=["burn", *EARS, *(f"s{i}" for i in range(len(rates)))])
+    w = settle(f)["weights"]
+    assert min(w.values()) >= 0 and abs(sum(w.values()) - 1) < 1e-8 and w["burn"] < 1e-6
+
+
+def test_clip_too_few_people_heard_pays_them_and_costs_its_speaker_nothing():
+    c = clip(outcome="unheard")
+    c["panel"] = c["panel"][:3]
+    r = settle(facts(c, debts={}))
+    assert r["clips"] == {"c0": "unheard"} and r["weights"]["ear0"] > 0 and "sam" not in r["weights"] and r["debts"] == {}

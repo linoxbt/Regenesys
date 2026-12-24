@@ -3,10 +3,13 @@
 `facts` is what one epoch rests on, and it's exactly what goes into the evidence file:
 
     clips      [{id, speaker, language, outcome, target, panel: [vote], audit: [vote] or null, audit_short, ...}]
-               audit_short means the second panel never filled, so the first one stands. Its listeners are still paid
-               outcome is "heard", "withdrawn", or why nobody was asked to listen, such as "duplicate"
+               audit_short means the second panel never filled, so the first one stands. Its listeners are still paid.
+               If the votes there do decide it, they count, whatever audit_short says
+               outcome is "heard", "withdrawn", or why it was never decided, such as "duplicate", or
+               "unheard" when too few listeners came. Whoever did listen is still paid
                a vote is {listener, pick, language_ok}. pick is a picture, or null for "can't tell"
     gold       {language: [{listener, planted, pick, target, language_ok}]}, every known-answer round so far
+    retired    how many known-answer rounds were taken out since the last epoch, because the clip turned out to be bad
     benchmark  {language: {native_right, native_n, ai_right, ai_n}}, from the clean test only
     owners     {person: coldkey}. Someone missing counts as their own owner
     debts      {speaker: points still owed from failed re-listens}
@@ -39,9 +42,11 @@ def settle(facts: dict) -> dict:
             if c["language"] != language:
                 continue
             owner = owners.get(c["speaker"], c["speaker"])
+            again = None if c["audit"] is None else votes(c["audit"], c["target"], owners)
+            if c.get("audit_short") and panel_result(owner, again or [], g) is None:
+                again = None
             clip = Clip(c["speaker"], owner, language, votes(c["panel"], c["target"], owners),
-                        audio_ok=c["outcome"] in ("heard", "duplicate"), duplicate=c["outcome"] == "duplicate",
-                        relisten=None if c["audit"] is None or c.get("audit_short") else votes(c["audit"], c["target"], owners))
+                        audio_ok=c["outcome"] in ("heard", "duplicate"), duplicate=c["outcome"] == "duplicate", relisten=again)
             clips.append(clip)
             results[c["id"]] = c["outcome"] if c["outcome"] != "heard" else _result(clip, g)
             for v in c["panel"] + (c["audit"] or []):       # listening is paid whatever the panel decided
@@ -54,7 +59,12 @@ def settle(facts: dict) -> dict:
     speakers = {w: p for w, p in balance.items() if p > 0}
     shares = weights(speakers, heard, facts["capacity"], facts["burn"])
     paid = {w: round(s, PLACES) for w, s in sorted(shares.items()) if w in here and w != facts["burn"] and round(s, PLACES) > 0}
-    paid[facts["burn"]] = round(1 - sum(paid.values()), PLACES)
+    # When both pots are full, rounding can add up to a hair over 1. The chain refuses a negative share, so a burn of
+    # -0.000000002 once meant nobody was ever paid again. The largest share gives the hair back.
+    if (over := round(sum(paid.values()) - 1, PLACES)) > 0:
+        top = max(paid, key=lambda w: (paid[w], w))
+        paid[top] = round(paid[top] - over, PLACES)
+    paid[facts["burn"]] = max(0.0, round(1 - sum(paid.values()), PLACES))
     return {"rates": rates, "clips": results,
             "speakers": {w: round(p, PLACES) for w, p in sorted(speakers.items())},
             "listeners": {w: round(p, PLACES) for w, p in sorted(heard.items()) if p > 0},

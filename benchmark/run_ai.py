@@ -30,6 +30,7 @@ from core.scenes import Scene, png  # noqa: E402
 
 NAMES = {"ego": "Eggon", "hau": "Hausa"}
 SHUFFLES = 3
+OWNER_CAP = 10          # dollars. Only the owner changes this
 EXAMPLES = 4
 # USD per million tokens (input, output), standard tier. ai.google.dev/gemini-api/docs/pricing, 24 Dec 2026.
 # gemini-3.8-flash doubles on 1 January 2027, so the later price is used here to stay under the cap.
@@ -182,6 +183,15 @@ def run(folder: Path, voice, ask, models: list[str], kinds: list[str], transcrip
                            "tokens_out": a["tokens_out"], "usd": round(usd, 6)}
                     with out.open("a") as f:
                         f.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+    if ask and calls:
+        # What these really cost, per model and kind, times what's left. A small paid run turns the guess into a measurement.
+        each, asked = {}, [json.loads(x) for x in out.read_text().splitlines()]
+        for a in asked:
+            each.setdefault((a["model"], a["kind"]), []).append(a["usd"])
+        whole = sum(sum(v) / len(v) * len(clips) * SHUFFLES for v in each.values())
+        missing = [f"{m} {k}" for m in models for k in kinds if (m, k) not in each]
+        log(f"At what these calls really cost, all {len(clips)} clips would come to ${whole:.2f}"
+            + (f", not counting {', '.join(missing)}." if missing else "."))
     log(f"{calls} calls, rough estimate ${planned:.2f}, already spent ${spent:.2f}, cap ${max_usd:.2f}."
         + ("" if ask else " Dry run: nothing was sent."))
     return {"calls": calls, "estimate": planned, "spent": spent}
@@ -194,11 +204,11 @@ def main() -> None:
     p.add_argument("--kinds", nargs="+", default=["A", "deaf", "B", "C-audio", "C-text"])
     p.add_argument("--words", type=Path, help='JSON: {"ego": {"red": "..."}, "hau": {...}}')
     p.add_argument("--limit", type=int, help="first N clips only")
-    p.add_argument("--max-usd", type=float, default=10.0)
+    p.add_argument("--max-usd", type=float, default=OWNER_CAP)
     p.add_argument("--paid", action="store_true")
     a = p.parse_args()
-    if a.max_usd > 10:
-        raise SystemExit("The owner's cap for AI APIs is $10.")
+    if a.max_usd > OWNER_CAP:
+        raise SystemExit(f"The owner's cap for AI APIs is ${OWNER_CAP}.")
     from benchmark.gate1 import clip_path
     t = a.folder / "transcripts.jsonl"
     transcripts = {x["clip_id"]: x["text"] for x in map(json.loads, t.read_text().splitlines())} if t.exists() else {}
