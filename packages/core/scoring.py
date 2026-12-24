@@ -13,6 +13,7 @@ PANEL = 5            # listeners per clip
 QUORUM = 4           # correct picks needed to pass
 MIN_GOLD = 10        # answered gold rounds before a listener's votes count
 MIN_GOLD_ACC = 0.70  # share of answered gold rounds a listener must keep right
+MIN_PLANTED = 3      # planted wrong-language rounds before missing them costs someone their trust
 MIN_LANG_VOTES = 4   # panel votes saying "this is the target language"
 RELISTEN_FAIL_PENALTY = 3.0  # clips cancelled per failed re-listen
 WRONG_GOLD_COST = 0.5        # points a wrong gold pick takes away
@@ -89,6 +90,41 @@ def trusted(gold: GoldRecord | None) -> bool:
                 and gold.right / gold.answered >= MIN_GOLD_ACC)
 
 
+@dataclass(frozen=True)
+class GoldAnswer:
+    """One answer to a known-answer round. `planted` means the clip was in another language on purpose."""
+    listener: str
+    planted: bool
+    pick: int | None
+    target: int
+    language_ok: str
+
+
+def gold_records(answers: list[GoldAnswer]) -> dict[str, GoldRecord]:
+    """Record per listener, for one language: good Hausa ears say nothing about Eggon.
+
+    Planted clips are a hurdle, not a way in. Saying "that wasn't Hausa" proves nothing about
+    understanding Hausa, but someone who calls them Hausa loses all trust.
+    """
+    out: dict[str, GoldRecord] = {}
+    spotted: dict[str, list[bool]] = {}
+    for a in answers:
+        g = out.setdefault(a.listener, GoldRecord())
+        if a.planted:
+            spotted.setdefault(a.listener, []).append(a.language_ok == "no")
+        elif a.pick is None or a.language_ok == "mixed":
+            g.cant_tell += 1
+        elif a.pick == a.target and a.language_ok == "yes":
+            g.right += 1
+        else:
+            g.wrong += 1
+    for listener, seen in spotted.items():
+        if len(seen) >= MIN_PLANTED and sum(seen) / len(seen) < MIN_GOLD_ACC:
+            g = out[listener]
+            g.right, g.wrong = 0, g.right + g.wrong
+    return out
+
+
 def counted_votes(speaker_owner: str, votes: list[Vote],
                   gold: dict[str, GoldRecord]) -> list[Vote]:
     """First PANEL usable votes: one per coldkey, never the speaker's own, trusted ears only."""
@@ -116,8 +152,9 @@ def panel_passes(speaker_owner: str, votes: list[Vote], gold: dict[str, GoldReco
     return panel_result(speaker_owner, votes, gold) is True
 
 
-def speaker_points(clips: list[Clip], gold: dict[str, GoldRecord],
-                   gaps: dict[str, float]) -> dict[str, float]:
+def speaker_balance(clips: list[Clip], gold: dict[str, GoldRecord],
+                    gaps: dict[str, float]) -> dict[str, float]:
+    """Points before the floor at zero. A negative balance is owed, and pay.py carries it over."""
     points: dict[str, float] = {}
     for c in clips:
         points.setdefault(c.speaker, 0.0)
@@ -133,7 +170,12 @@ def speaker_points(clips: list[Clip], gold: dict[str, GoldRecord],
         elif again is False:
             points[c.speaker] -= RELISTEN_FAIL_PENALTY * rate
         # None: the re-listen is unfinished, so no pay and no penalty yet
-    return {k: max(0.0, v) for k, v in points.items()}
+    return points
+
+
+def speaker_points(clips: list[Clip], gold: dict[str, GoldRecord],
+                   gaps: dict[str, float]) -> dict[str, float]:
+    return {k: max(0.0, v) for k, v in speaker_balance(clips, gold, gaps).items()}
 
 
 def listener_points(work: dict[str, tuple[int, float]],
