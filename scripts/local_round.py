@@ -408,7 +408,22 @@ def main() -> int:
         holds = {n: held_by()[k] for n, k in key.items()}
         check("the chain holds tokens for everyone who earned, and none for the cheats", all(
             (holds[n] > 0) == (earned.get(n, 0) > 0) for n in holds), f"speaker one {holds['speaker one']:.2f}, guesser {holds['guesser']:.2f}")
-        check("every listener who worked was paid", all(earned.get(f"listener {n}", 0) > 0 for n in range(1, 11)))
+        # Work goes to whoever is free, so in a short round someone slow may be given no stranger's clip at all. Anyone who
+        # did judge one has to be paid for it. The seats show whether a missing listener had no work, or lost it.
+        judged = {f"listener {n}": 0 for n in range(1, 11)}
+        for e in entries:
+            for c in e["facts"]["clips"] if e["kind"] == "epoch" else []:
+                for v in c["panel"] + (c["audit"] or []):
+                    judged[names[v["listener"]]] = judged.get(names[v["listener"]], 0) + 1
+        idle = [n for n, k in judged.items() if not k]
+        check("every listener who judged a stranger's clip was paid", all(earned.get(n, 0) > 0 for n, k in judged.items()
+              if k and n != "guesser"), f"clips judged: {judged}")
+        lost = [(names[k], state, n) for k, state, n in rows("SELECT listener, state, count(*) FROM seats WHERE purpose<>'gold' "
+                "GROUP BY 1,2") if names[k] in idle]
+        check("at least 8 of the 10 listeners judged one, and the rest never answered one", len(idle) <= 2 and not any(
+            state == "answered" for _, state, _ in lost), f"no clip judged: {idle}, their seats: {lost}")
+        if a.phones:
+            check("strangers' clips were judged through the real app", any(judged[n] for n in ("listener 1", "listener 2")))
 
         print("\nChecking the record, as anyone could:")
         verify.check_run(record, lambda claim, ok, detail="": check(claim, ok, detail))
