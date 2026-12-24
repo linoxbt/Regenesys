@@ -50,7 +50,7 @@ export function App() {
     if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/how">{t('How it works')}</a></p></>
     if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p></>
-    if (leaving) return <Leave recorded={s.on_subnet} back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
+    if (leaving) return <Leave recorded={!!s.on_subnet} back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
     if (!kind) return <>
       <Title>{t('What would you like to do?')}</Title>
@@ -81,7 +81,7 @@ export function App() {
       {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{'Draft Hausa. Not checked by a Hausa speaker yet.'}</span>}
     </header>
     <main className="flex flex-col gap-4 pb-6">{page()}
-      {s?.step === 'work' && s.earned !== null && !leaving && !!(s.speak?.done || s.listen?.done) && <p className="text-base text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
+      {s?.step === 'work' && s.earned != null && !leaving && !!(s.speak?.done || s.listen?.done) && <p className="text-base text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
     </main>
   </div>
 }

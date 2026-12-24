@@ -17,6 +17,7 @@ Newest first. AI coding tools wrote most of the code and docs, under the owner's
 - On a small phone the clips are taller than the screen, so the result could still be out of sight. It now stays at the top while any clip is showing
 - The practice round check failed at random on a busy machine, 5 times in 24. The test tool tapped keys that were still sliding in, and moved the page about. The test now waits for them. 24 of 24 since
 - A new subnet takes the commit-reveal setting for only a few seconds in every 20 or so. My script gave up too soon and failed one GitHub run before the round began. It now waits through more than one cycle
+- The app crashed after someone's first clip when the server was a version behind, because that server doesn't send earnings. I found it before the merge by running the new app against the live server's version. One person in the browser test now always has an older server
 
 **Decided**
 

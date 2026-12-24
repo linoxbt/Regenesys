@@ -63,7 +63,9 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       assert(!left, 'one-tap delete drops the clip');
     };
     const listener = async () => {
-      const page = await open(await person(), links.listener);
+      // This person's server is one version behind the site, which happens on every update
+      const ctx = await person(); await ctx.route('**/api/state', async r => { const a = await r.fetch(), s = await a.json(); delete s.on_subnet; delete s.earned; await r.fulfill({response: a, json: s}); });
+      const page = await open(ctx, links.listener);
       assert(!/record your voice/.test(await page.textContent('body')), 'listeners aren\'t asked about voice');
       await agree(page);
       for (let i = 0; i < 4; i++) {
