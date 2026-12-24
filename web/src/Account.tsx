@@ -14,7 +14,7 @@ function useTry() {
 
 /** The logo on one side and what to do on the other, so a computer's screen isn't left empty. */
 const Door = ({ busy, children }: { busy: boolean; children: ReactNode }) => <div className="enter door">
-  <Mark waiting={busy} className="h-20 lg:h-[clamp(14rem,48vh,30rem)]" /><div className="flex flex-col gap-4">{children}</div></div>
+  <Mark waiting={busy} className="h-20 lg:h-[clamp(11rem,32vh,18rem)]" /><div className="flex flex-col gap-4">{children}</div></div>
 
 export const linkOf = () => `${location.origin}/app#${key}`
 export function CopyLink() {

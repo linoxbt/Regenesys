@@ -2,6 +2,13 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: smaller on a computer
+
+The owner found everything too big on their monitor. I had made words and pictures grow with the screen so the wider page wouldn't look empty. That was the wrong fix.
+
+- Nothing grows on a big monitor now, and everything on a computer is a tenth smaller. The home page headline went from about 82 to 55 pixels
+- The page still fills the width. Phones haven't changed
+
 ## 24 December 2026: signing in, and AI that learns
 
 The owner asked for a login, and for AI and AI agents to learn languages from people.

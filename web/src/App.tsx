@@ -127,8 +127,8 @@ export function App() {
 
   const startOver = () => { forget(); enter('') }
 
-  return <div className="shell mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3 md:max-w-2xl lg:max-w-[120rem] lg:px-[clamp(1.15rem,4vw,5rem)] lg:pt-4">
-    <header className="flex min-h-11 flex-wrap items-center gap-x-2 lg:min-h-14">
+  return <div className="shell mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3 md:max-w-2xl lg:max-w-[134rem] lg:px-[clamp(1.15rem,4vw,5rem)] lg:pt-4">
+    <header className="flex min-h-[44px] flex-wrap items-center gap-x-2 lg:min-h-14">
       <span className="mr-auto flex items-center gap-2.5 font-dial text-base tracking-[-.045em]"><Mark className="h-8" /><span className={s && s.screens.length > 1 ? 'max-[359px]:sr-only' : ''}>{s?.name ?? 'Regenesys'}</span></span>
       {s && s.screens.length > 1 && <select aria-label={t('Language')} value={shown} className="min-h-12 max-w-26 rounded-2xl bg-panel px-2 text-base ring-1 ring-line"
         onChange={async e => { const to = e.target.value as Screen; await load(to); if (ready(to)) { remember(to); setScreen(to); setNotice('') } else setNotice(m('No connection. Check your data, then try again.')) }}>
@@ -188,7 +188,7 @@ const Tick = ({ on, set, children }: { on: boolean; set: (v: boolean) => void; c
 
 const YesNo = ({ name, ask, more, yes, set }: { name: string; ask: string; more?: string; yes: boolean; set: (v: boolean) => void }) =>
   <fieldset className="rounded-2xl bg-panel px-4 py-3 ring-1 ring-line"><legend className="float-left mb-2 w-full font-medium">{ask}</legend>
-    <div className="clear-both flex gap-8">{[false, true].map(v => <label key={String(v)} className="flex min-h-11 items-center gap-2">
+    <div className="clear-both flex gap-8">{[false, true].map(v => <label key={String(v)} className="flex min-h-[44px] items-center gap-2">
       <input type="radio" name={name} checked={yes === v} onChange={() => set(v)} />{v ? t('Yes') : t('No')}</label>)}</div>
     {more && <p className="mt-1 text-sm text-soft">{more}</p>}
   </fieldset>

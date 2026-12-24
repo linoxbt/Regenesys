@@ -79,7 +79,7 @@ export function Pictures({ svgs, target, onPick }: { svgs: string[]; target?: nu
 export function Player({ sound, label, problem, onPlayed, beside }: { sound: Blob | null; label: string; problem?: string; onPlayed?: () => void; beside?: ReactNode }) {
   const p = usePlayer(sound, onPlayed)
   return <>
-    <Display problem={p.broken ? t('This phone couldn\'t play the sound. Please try Chrome or Safari.') : problem}><Wave levels={p.levels} at={p.at} moving={p.on} className="h-12 lg:h-[clamp(4rem,18vh,11rem)]" /></Display>
+    <Display problem={p.broken ? t('This phone couldn\'t play the sound. Please try Chrome or Safari.') : problem}><Wave levels={p.levels} at={p.at} moving={p.on} className="h-12 lg:h-[clamp(4rem,14vh,8rem)]" /></Display>
     <div className="grid auto-cols-fr grid-flow-col gap-3">
       <Big look={p.played ? 'plain' : 'main'} disabled={!sound} onClick={p.toggle}>
         <Icon is={p.on ? 'stop' : 'play'} />{p.on ? t('Stop') : p.played ? t('Play again') : label}</Big>

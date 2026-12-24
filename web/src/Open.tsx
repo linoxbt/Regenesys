@@ -11,8 +11,8 @@ const tagOf = (code: string) => LANGUAGES[code as keyof typeof LANGUAGES]?.tag
 
 /** A tall key with its own drawing. */
 const Choice = ({ look, title, about, disabled, onClick, children }: { look: 'main' | 'plain'; title: string; about: string; disabled?: boolean; onClick: () => void; children: ReactNode }) =>
-  <Big look={look} disabled={disabled} onClick={onClick} className="h-44 items-end justify-between overflow-hidden p-5 text-left lg:h-[clamp(16rem,52vh,32rem)] lg:rounded-[2rem] lg:p-9">
-    <span><span className="block text-[1.375rem] lg:text-[2.25rem]">{title}</span><span className="text-base font-medium">{about}</span></span>
+  <Big look={look} disabled={disabled} onClick={onClick} className="h-44 items-end justify-between overflow-hidden p-5 text-left lg:h-[clamp(13rem,34vh,20rem)] lg:rounded-[1.75rem] lg:p-7">
+    <span><span className="block text-[1.375rem] lg:text-[1.65rem]">{title}</span><span className="text-base font-medium">{about}</span></span>
     <svg viewBox="-28 -8 132 136" aria-hidden="true" className="h-28 shrink-0 self-center fill-current lg:h-3/5">{children}</svg>
   </Big>
 
@@ -36,13 +36,13 @@ export function Start() {
   const back = works(doors?.passkeys)
   if (back && again) return <SignIn fresh={() => smoothly(() => setAgain(false))} />
   const been = back && <Small onClick={() => smoothly(() => setAgain(true))}>{t('I already have an account')}</Small>
-  if (shut) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={howPage()}>{t('How it works')}</a></p>{been}</>
+  if (shut) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-[44px] items-center underline underline-offset-4" href={howPage()}>{t('How it works')}</a></p>{been}</>
   if (!doors) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={look}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
   if (!doors.language_names[picked]) return <>
     <Title>{t('Which language do you speak?')}</Title>
     <div className="enter grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">{Object.entries(doors.language_names).map(([code, english]) =>
-      <Big key={code} onClick={() => smoothly(() => setPicked(code))} className="min-h-24 flex-col items-start justify-center gap-0 px-4 text-left lg:min-h-[clamp(9rem,26vh,15rem)] lg:justify-end lg:rounded-[1.6rem] lg:p-7">
-        <span lang={tagOf(code)} className="text-[1.125rem] lg:text-[1.75rem]">{own(code, english)}</span>{own(code, english) !== nameOf(code, english) && <span className="text-sm font-medium text-soft">{nameOf(code, english)}</span>}</Big>)}</div>
+      <Big key={code} onClick={() => smoothly(() => setPicked(code))} className="min-h-24 flex-col items-start justify-center gap-0 px-4 text-left lg:min-h-[clamp(7rem,17vh,10rem)] lg:justify-end lg:rounded-[1.4rem] lg:p-5">
+        <span lang={tagOf(code)} className="text-[1.125rem] lg:text-[1.35rem]">{own(code, english)}</span>{own(code, english) !== nameOf(code, english) && <span className="text-sm font-medium text-soft">{nameOf(code, english)}</span>}</Big>)}</div>
     {been}
   </>
   return <>

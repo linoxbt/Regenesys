@@ -207,7 +207,7 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
 /** The voice fills the dial from left to right. Once it reaches the gold line it's long enough to send. */
 function Dial({ problem, min, max, levels, voice, live }: { problem: string; min: number; max: number; levels: number[]; voice: () => number | null; live: boolean }) {
   return <Display problem={problem}><div aria-hidden="true">
-    <Wave levels={levels} at={voice} moving={live} className="h-14 lg:h-[clamp(5rem,24vh,16rem)]" />
+    <Wave levels={levels} at={voice} moving={live} className="h-14 lg:h-[clamp(5rem,18vh,11rem)]" />
     <div className="relative mt-2 h-1 rounded-full bg-[#5d665a]"><div className="absolute inset-y-0 right-0 rounded-full bg-voice" style={{ left: `${min / max * 100}%` }} /></div>
     <div className="relative mt-1.5 h-4 font-dial text-xs"><span>0</span>
       <span className="absolute -translate-x-1/2" style={{ left: `${min / max * 100}%` }}>{min}</span><span className="absolute right-0">{max}</span></div>

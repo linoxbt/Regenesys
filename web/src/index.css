@@ -81,20 +81,20 @@
 
   /* A computer: the whole width, with the pictures on one side and the keys on the other */
   @media (min-width: 64rem) {
-    .shell h1 { font-size: clamp(1.6rem, 1rem + 1.1vw, 2.2rem); }
+    .shell h1 { font-size: 1.6rem; }
     .shell main { gap: 1.5rem; padding-bottom: 2rem; }
     .shell main > .key { max-width: 27rem; }
     .shell main > p, .halves li { max-width: 44rem; }
     .door { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(3rem, 7vw, 9rem); align-items: center; min-height: calc(100vh - 12rem); }
     .door > svg { justify-self: center; } .door .key { max-width: 32rem; } .door p { max-width: 36rem; }
-    .work { --tall: max(18rem, 100vh - 12.5rem); display: grid; gap: 1.25rem clamp(2rem, 3.5vw, 4.5rem); grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr); }
+    .work { --tall: clamp(18rem, 100vh - 12.5rem, 36rem); display: grid; gap: 1.25rem clamp(2rem, 3.5vw, 4.5rem); grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr); }
     .work-speak { --side: min(56%, var(--tall)); }
     .work-listen { --side: min(68%, var(--tall) * 1.5); }
     .work > h1 { grid-column: 1 / -1; }
     .work .fit-speak, .work .fit-listen, .work .fit-one, .work .fit-pick { width: 100%; max-width: none; align-self: start; }
     .side-by { display: flex; justify-content: center; gap: 1.25rem; }
     .side-by .deck { position: static; margin: 0; padding: 0; gap: 1.25rem; box-shadow: none; }
-    .side-by .key { min-height: 5.5rem; font-size: 1.2rem; border-radius: 1.5rem; }
+    .side-by .key { min-height: 4.4rem; font-size: 1.05rem; border-radius: 1.5rem; }
     .display { padding: 1.25rem; border-radius: 1.5rem; }
     .halves { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 7rem); align-items: start; }
   }
@@ -118,3 +118,5 @@
 .side { animation: side .3s cubic-bezier(.2, .8, .2, 1); }
 .side::backdrop { background: rgb(6 8 5 / .6); }
 @keyframes side { from { transform: translateX(100%); } }
+/* On a computer everything is a tenth smaller than on a phone held in the hand. Sizes are in rem, so this one line does it */
+@media (min-width: 64rem) { html { font-size: 90%; } }
