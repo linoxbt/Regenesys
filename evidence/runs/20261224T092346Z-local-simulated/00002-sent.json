@@ -1,0 +1,16 @@
+{
+ "at": "2026-12-24T09:25:18Z",
+ "block_hash": "0xe8af59d4cee48f171f9ffc25853960939a5fb392f1cec36195b1057e977057ab",
+ "epoch": 1,
+ "extrinsic": "6903-0002",
+ "hotkeys": {
+  "0": "5Gb9u6j2QM6918Zhs5wuQRA44Xhrh9rtGY8bsPcE5HM7UYHt"
+ },
+ "kind": "sent",
+ "n": 2,
+ "previous": "d4bcf0dbb934fe5792165eb6ac27e769f93af9aeb21612811058cc5f726000d9",
+ "reveal_round": null,
+ "uids": {
+  "0": 1.0
+ }
+}
