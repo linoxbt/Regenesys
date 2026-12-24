@@ -1,0 +1,48 @@
+# Plan
+
+About 6 hours a day, which is a guess until the owner confirms it. That makes roughly 150 hours from 24 December to 17 January. All times are Lagos.
+
+| Dates | Phase | Hours | Done when |
+|---|---|---|---|
+| 24-25 Dec | **0. Setup.** Facts, scoring, attack simulation, recording page | 10 | Tests pass in CI |
+| 25-27 Dec | **1. The 20-clip test** | 14 | **Gate 1:** the result is in and the owner decides |
+| 28-31 Dec | **2. Core.** Protocol, station, validator, local chain | 24 | **Gate 2:** a full round on a local chain with scripted clients |
+| 1-3 Jan | **3a. Phone app,** consent, audio checks | 18 | **Gate 3:** real people finish a round on their own phones |
+| 4-6 Jan | **3b. Testnet,** two languages, weights | 18 | **Gate 4:** weights that trace back to real votes |
+| 7-10 Jan | **4. Bigger test and every attack** | 24 | **Gate 5:** all results published, bad ones included |
+| 11-14 Jan | **5-6. Public site, verify command, docs** | 24 | **Gate 6:** a stranger checks our claims in 3 minutes |
+| 15-16 Jan | **7-8. Video, pitch, clean-copy test** | 12 | Ready to send |
+| 17 Jan | **Submit** | 3 | Sent |
+| 18-19 Jan | Spare | | Closes 19 Jan 08:59 |
+
+Targets by 10 January: 100 Eggon clips, 8 speakers, 10 listeners, 40 Hausa clips. If we get fewer, we publish the real number.
+
+## Dates that can't move
+
+- **25 Dec 08:59:** Checkpoint #2 closes. We send an honest early prototype only if the organizers accept it.
+- **1 Jan:** Gemini 3.8 Flash doubles in price.
+- **By 4 Jan:** register the testnet subnet. Only one can register every 2.4 hours, network-wide.
+- **23 Jan:** results. The subnet stays up until then.
+
+## If we fall behind, cut in this order
+
+1. Separate reward mechanisms
+2. The fake-voice detector
+3. Extra languages
+4. Animations
+5. The installable app
+
+Never cut consent, gold rounds, the AI baselines, the attacks or the verify command.
+
+## Biggest risks
+
+| Risk | Plan |
+|---|---|
+| AI already does well on Eggon | Try Eloyi, then Migili or Gwandara. If two fail, stop |
+| Not enough speakers over the holidays | The test needs at least 4 Eggon speakers and 3 listeners. Start calling on 24 December |
+| Speakers have no word for a picture | Two speakers review the pictures before anyone records |
+| Test TAO doesn't arrive | Ask in the hackathon Telegram this week |
+
+## Money
+
+$50 in total, with at most $10 on AI. The AI runner refuses to go past its cap.
