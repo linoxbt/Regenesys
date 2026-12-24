@@ -2,6 +2,41 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: the app, started early
+
+The owner asked for the app now and kept the 20-clip rule. So there's no chain code, visual design or public site here.
+
+**Built**
+
+- The app: invite link, consent, hold to record, listen back, send, choose a picture, delete everything
+- A station that looks after people and their recordings, and never learns whether an answer was right
+- A scheduler that makes rounds, picks listeners at random, slips in known-answer clips, decides clips and has 15% checked by a second panel
+- A check for the same recording sent twice
+
+**Checked, with simulated people and synthetic sounds only**
+
+- `pytest`, and a phone-sized browser run: record, lose signal, close the page, come back, and the clip sends itself once
+- Deleting removes all seven copies of a voice in the middle of a panel
+- Known-answer and real rounds look the same to a listener
+
+**Went wrong**
+
+- Recognising that a clip *wasn't* Hausa counted as proof of understanding Hausa. Now it only costs trust when missed.
+- If a whole panel ran out of time, the clip was stuck forever. Fixed.
+- The record button moved while held, so letting go was missed. Fixed.
+- If the connection dropped just after sending, the page sat on "Sending…". Fixed.
+- Measuring loudness took 0.15 seconds a clip, done the slow way. It now takes almost none and gives the same numbers.
+
+**Decided**
+
+- Newcomers hear only known-answer clips until they've done 10. Otherwise about 50 of their answers would be wasted
+- Speakers wait when nobody is free to listen
+- Clips are 5 to 20 seconds, because the copy check is unreliable below 5
+- The link key sits after a `#`, so it never reaches a server log, and only its hash is stored
+- Installing the app on a home screen is skipped. It's on the cut list
+
+**Not done:** no real phone, no real people, not online. Signed requests between station and scheduler come with the subnet.
+
 ## 24 December 2026: phase 0
 
 **Built**

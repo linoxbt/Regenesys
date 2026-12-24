@@ -104,3 +104,14 @@ The build spec wins on dates, gates and pass rules. The execution prompt wins on
 | The share of clips to re-check isn't given | The simulation assumes 15%. To settle in phase 2 |
 | Section 0 of the spec is blank: people, server, domain | Asked at Gate 1 |
 | The repo is private, but must be public to submit | The owner switches it in January |
+
+## Our own measurement: spotting a copied recording
+
+Measured 24 December 2026 on Meta's public Eggon speech, with Chromaprint through ffmpeg. The score is the share of bits that differ at the best time shift.
+
+| Clip length | Copies, worst score | Different clips, lowest score |
+|---|---|---|
+| 7 s | 0.213 | 0.276 (1,200 pairs) |
+| 5 s | 0.265 for noisy copies | 0.243 (1,500 pairs) |
+
+Copies were re-encoded, made quieter, sped up by 4%, given added noise or cut by 1.3 seconds. The app calls anything under 0.22 a copy. A 5-second clip cut by 1.3 seconds has too little left to compare, so it isn't caught.

@@ -12,6 +12,8 @@ It's being built for the 2026 Bittensor Global Hackathon, Track 1. Testnet rewar
 |---|---|
 | Scoring and picture rounds | `packages/core` |
 | Simulated attacks, using assumed listener accuracy | [Results](evidence/attacks/simulation.md) |
+| The app: record, listen, consent, delete. Tested with simulated people only | `web`, `station` |
+| Sending out rounds, filling panels and deciding clips. No chain yet | `validator` |
 | Recording and listening page for the first test | `benchmark/gate1.py` |
 | AI comparison and report, not yet run on real clips | `benchmark/run_ai.py`, `benchmark/report.py` |
 
@@ -35,6 +37,16 @@ python benchmark/gate1.py setup
 python benchmark/gate1.py links --base http://localhost:8000
 python benchmark/gate1.py serve
 ```
+
+To try the app itself (Node 22 builds the page):
+
+```bash
+npm ci --prefix web && npm run build --prefix web
+python -m station invite "Me" --speak --listen --languages ego
+python -m station serve
+```
+
+Listeners get nothing until known-answer clips exist. Someone who records beside you makes those, with a link from `--speak --gold`.
 
 Phones need HTTPS to use the microphone. The `Dockerfile` runs the same page on a server, with voices kept on a private volume.
 

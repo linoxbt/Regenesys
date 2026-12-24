@@ -5,6 +5,8 @@
 - **The simulation rests on guesses,** mainly that an honest listener is right 90% of the time. Gate 1 will give us a real number.
 - **Six pictures vary in two ways, not five.** Someone who catches a single word can guess right up to half the time. The panel of listeners is what guards against that.
 - **AI could be used to speak or listen.** A good enough text-to-speech voice or speech model could pass as a person. As AI improves on a language, its pay falls.
+- **A replayed recording can slip past the copy check.** At 7 seconds it caught every copy we made, including trimmed and noisy ones. At 5 seconds some noisy copies get through, and a heavily trimmed one isn't compared at all. New pictures every round are the main defence.
+- **The first known-answer clips need trust.** They come from someone who records beside the owner. If that person is careless, honest listeners look wrong.
 - **One person can hold many accounts.** Invite links slow this down. They don't stop it.
 - **Dishonest validators.** The plan is to publish the votes so anyone can redo the scores. That isn't built yet.
 - **Picture descriptions are narrow.** Animals, tools, counts, colours and positions aren't a whole language.

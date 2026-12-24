@@ -19,7 +19,7 @@ RULES = {
     "OpenAI or Anthropic key": rb"\bsk-[A-Za-z0-9_\-]{20,}",
     "GitHub token": rb"\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})",
     "AWS key": rb"\bAKIA[0-9A-Z]{16}\b",
-    "participant link": rb"/(p|op)/[A-Za-z0-9_\-]{22}\b",
+    "participant link": rb"/((p|op)/[A-Za-z0-9_\-]{22}|#[A-Za-z0-9_\-]{24})(?![A-Za-z0-9_\-])",
     "phone number": rb"(?<![\w.])(\+?234[ -]?|0)[789][01]\d[ -]?\d{3}[ -]?\d{4}(?!\w)",
 }
 COMPILED = {k: re.compile(v) for k, v in RULES.items()}

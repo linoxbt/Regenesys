@@ -9,6 +9,7 @@ BAD = {
     "wallet": '"secret' + 'Phrase": "one two three four five six"', "seed": "seed = 0x" + "a" * 64,
     "words": "mnemonic: " + "word " * 11 + "word", "phone": "call 0" + "8031234567", "intl": "+23" + "4 803 123 4567",
     "link": "https://x.y/p/" + "A" * 22,
+    "app link": "https://x.y/#" + "A" * 24,
 }
 
 

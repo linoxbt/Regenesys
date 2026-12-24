@@ -98,25 +98,30 @@ def world(tmp_path):
     return World(tmp_path)
 
 
-def finish(w, listeners, dishonest=(), rounds=30):
+def finish(w, listeners, dishonest=(), pending="status='waiting'", rounds=40):
+    """Keep listening until nothing is pending."""
     for _ in range(rounds):
         w.s.tick()
+        if pending and not w.rows(f"SELECT 1 FROM clips WHERE {pending}"):
+            return
         for x in listeners:
             w.listen(x, honest=x not in dishonest)
+    assert not pending, "clips were never decided"
 
 
 # ------------------------------------------------------------ whole rounds
 
-def test_a_clip_five_strangers_understand_passes_and_one_they_dont_fails(world):
+def test_a_clip_five_strangers_understand_passes_and_one_they_dont_fails(world, monkeypatch):
+    monkeypatch.setattr(sched, "GOLD_SHARE", 0.0)
     ears = [world.join(f"l{i}", roles=("listen",)) for i in range(6)]
-    world.qualify(ears)
+    world.qualify(ears), world.drain(ears)
     a = world.join("speaker")
     world.s.tick()
     world.speak(a)
-    finish(world, ears, rounds=4)
+    finish(world, ears)
     assert [c["status"] for c in world.rows("SELECT * FROM clips WHERE status<>'gold'")] == ["passed"]
     world.speak(a)
-    finish(world, ears, dishonest=ears[:3], rounds=4)
+    finish(world, ears, dishonest=ears[:3])
     assert sorted(c["status"] for c in world.rows("SELECT * FROM clips WHERE status<>'gold'")) == ["failed", "passed"]
 
 
@@ -125,7 +130,7 @@ def test_speaker_never_judges_their_own_clip_and_nobody_hears_one_twice(world):
     world.qualify(both)
     for x in both:
         world.speak(x)
-    finish(world, both, rounds=12)
+    finish(world, both, pending=None, rounds=12)
     seats = world.rows("SELECT s.*, r.speaker FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r ON r.task_id=c.round "
                        "WHERE s.state<>'closed'")
     assert len(seats) > 100 and all(s["listener"] != s["speaker"] for s in seats)
@@ -205,7 +210,7 @@ def test_audited_clips_get_a_second_panel_of_different_people(world, monkeypatch
     world.qualify(ears)
     a = world.join("speaker")
     world.s.tick(), world.speak(a)
-    finish(world, ears, rounds=6)
+    finish(world, ears, pending="status='waiting' OR (status='passed' AND audit_passed IS NULL)")
     c, = world.rows("SELECT * FROM clips WHERE status='passed'")
     by = {p: {s["listener"] for s in world.rows("SELECT * FROM seats WHERE clip=? AND purpose=? AND state='answered'", c["id"], p)}
           for p in ("panel", "audit")}
@@ -325,7 +330,7 @@ def test_a_listener_can_leave_without_changing_finished_results(world):
     world.qualify(ears)
     a = world.join("speaker")
     world.s.tick(), world.speak(a)
-    finish(world, ears, rounds=3)
+    finish(world, ears)
     who = world.station.id_of(ears[0])
     world.call(ears[0], "POST", "leave")
     world.s.tick()
@@ -383,7 +388,7 @@ def test_late_answer_is_ignored_and_the_seat_goes_to_someone_else(world, monkeyp
     world.s.tick()
     assert world.rows("SELECT * FROM seats WHERE task_id=?", seat["task_id"])[0]["state"] == "closed"
     assert not world.station.to_hear(seat["task_id"]).exists()
-    finish(world, [x for x in ears if x != slow], rounds=4)
+    finish(world, [x for x in ears if x != slow])
     assert world.rows("SELECT status FROM clips WHERE id=?", seat["clip"])[0]["status"] == "passed"
 
 
@@ -396,7 +401,7 @@ def test_a_whole_panel_timing_out_does_not_strand_the_clip(world, monkeypatch):
     world.t += sched.LISTEN_S + sched.GRACE_S + 1
     for x in ears:
         world.state(x)
-    finish(world, ears, rounds=3)
+    finish(world, ears)
     assert world.rows("SELECT status FROM clips WHERE status<>'gold'")[0]["status"] == "passed"
 
 

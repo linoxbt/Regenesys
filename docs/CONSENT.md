@@ -30,3 +30,21 @@ This isn't legal advice. Have it checked before collecting at scale.
 | Paid Google tier only | `benchmark/run_ai.py`. [Google's terms](https://ai.google.dev/gemini-api/terms#data-use-paid) say paid content isn't used to improve products and is logged for a limited time |
 
 If the wording changes, change the version here, in `CONSENT_VERSION` and on the page.
+
+## The app's version, 2.0
+
+The app shows its own consent screen, in `web/src/App.tsx`. The promises are the same, with these differences:
+
+- People choose to speak, listen or both, and only see the parts that apply to them.
+- Spoken versions go in the private folder as `station/spoken/consent_ego.mp3` and so on. Until a real speaker records them, no button shows.
+- When a listener deletes their data, answers they'd already finished stay under a random label that points to nobody. Without that, other people's results would change.
+- An unsent recording stays on the person's own phone until we have it. It's removed once it's sent, the round ends or they delete everything.
+
+| Promise | Test in `tests/test_app.py` |
+|---|---|
+| Nothing before consent, adults only | `test_no_task_before_consent` |
+| Every copy of a voice is deleted | `test_deleting_removes_every_copy_of_the_voice` |
+| Deleting mid-upload keeps nothing | `test_leaving_between_recording_and_collection_keeps_nothing` |
+| A listener can leave without changing results | `test_a_listener_can_leave_without_changing_finished_results` |
+
+Nobody has read version 2.0 aloud or had it checked yet.
