@@ -31,7 +31,7 @@ This isn't legal advice. Have it checked before collecting at scale.
 
 If the wording changes, change the version here, in `CONSENT_VERSION` and on the page.
 
-## The app's version, 2.0
+## The app's version, 2.1
 
 The app shows its own consent screen, in `web/src/App.tsx`. The promises are the same, with these differences:
 
@@ -50,4 +50,6 @@ The app shows its own consent screen, in `web/src/App.tsx`. The promises are the
 
 The app also has a Hausa version. It's a draft, so real people can't see it or agree to it until a Hausa speaker has checked `docs/HAUSA_CHECK.md` and `hau` is added to `CHECKED_SCREENS`. We record which language each person read (`test_unchecked_hausa_is_never_offered_or_agreed_to`).
 
-Nobody has read version 2.0 aloud or had it checked yet.
+Version 2.1 says the same as 2.0 in fewer words. Nobody agreed to 2.0 before it changed.
+
+Nobody has read version 2.1 aloud or had it checked yet.

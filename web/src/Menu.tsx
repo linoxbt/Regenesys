@@ -29,7 +29,7 @@ export function Menu({ name, at, go, both, work }: { name: string; at: Place; go
       </div>
       <nav>
         {work && pages.map(([to, label]) => <button key={to} type="button" className={ROW} aria-current={at === to ? 'page' : undefined} onClick={() => { close(); go(to) }}>{label}</button>)}
-        {[['/how', t('How it works')], ['/privacy', t('Your voice and privacy')]].map(([to, label]) => <a key={to} className={ROW} href={to} target="_blank" rel="noopener" hrefLang="en">{label}</a>)}
+        {[['/how', t('How it works')], ['/privacy', t('Privacy')]].map(([to, label]) => <a key={to} className={ROW} href={to} target="_blank" rel="noopener" hrefLang="en">{label}</a>)}
         {work && <button type="button" className={ROW + ' text-stop'} aria-current={at === 'delete' ? 'page' : undefined} onClick={() => { close(); go('delete') }}>{t('Delete everything I gave')}</button>}
       </nav>
     </dialog>}

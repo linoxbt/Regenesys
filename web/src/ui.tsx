@@ -45,6 +45,13 @@ export function Title({ children }: { children: ReactNode }) {
 export const Problem = ({ children }: { children: ReactNode }) =>
   children ? <p role="alert" className="enter rounded-xl border-2 border-stop bg-panel p-3 font-medium text-stop-edge">{typeof children === 'string' ? t(children) : children}</p> : null
 
+/** The recorder's dark display. A problem shows here, so the keys below never move from under a finger. */
+export const Display = ({ problem, children }: { problem?: string; children: ReactNode }) =>
+  <div className="display grid items-center">
+    {problem && <p role="alert" className="enter z-1 col-start-1 row-start-1 font-medium">{t(problem)}</p>}
+    <div className={`col-start-1 row-start-1 ${problem ? 'invisible' : ''}`}>{children}</div>
+  </div>
+
 /** Nothing to press: loading, waiting, sending. */
 export const Quiet = ({ still, children }: { still?: boolean; children: ReactNode }) =>
   <div className="enter flex flex-col gap-4 pt-10"><Mark waiting={!still} className="mb-2 h-20 self-start" />{children}</div>
@@ -69,11 +76,10 @@ export function Pictures({ svgs, target, onPick }: { svgs: string[]; target?: nu
 }
 
 /** The recorder's display with the voice on it, and the key that plays it. `beside` is a second key next to it. */
-export function Player({ sound, label, onPlayed, beside }: { sound: Blob | null; label: string; onPlayed?: () => void; beside?: ReactNode }) {
+export function Player({ sound, label, problem, onPlayed, beside }: { sound: Blob | null; label: string; problem?: string; onPlayed?: () => void; beside?: ReactNode }) {
   const p = usePlayer(sound, onPlayed)
   return <>
-    <Problem>{p.broken && t('This phone couldn\'t play the sound. Please try Chrome or Safari.')}</Problem>
-    <div className="display"><Wave levels={p.levels} at={p.at} moving={p.on} className="h-12" /></div>
+    <Display problem={p.broken ? t('This phone couldn\'t play the sound. Please try Chrome or Safari.') : problem}><Wave levels={p.levels} at={p.at} moving={p.on} className="h-12" /></Display>
     <div className="grid auto-cols-fr grid-flow-col gap-3">
       <Big look={p.played ? 'plain' : 'main'} disabled={!sound} onClick={p.toggle}>
         <Icon is={p.on ? 'stop' : 'play'} />{p.on ? t('Stop') : p.played ? t('Play again') : label}</Big>

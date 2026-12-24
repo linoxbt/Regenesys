@@ -2,6 +2,27 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, fewer words
+
+The owner found the site and app too wordy: "a professional app, not some documentations frontend".
+
+**Changed**
+
+- Every page and app screen says less. Detail on the site sits in fold-outs. What people agree to stays in full view
+- The menu shows names only, behind an icon
+- The app's footer is gone, because the menu already had both links
+- The app's consent text makes the same promises in fewer words, so it's now version 2.1. Its Hausa draft changed too
+
+**Fixed**
+
+- The home page jumped while loading (layout shift 0.333, now 0)
+- On a small phone, a practice listener couldn't see all six pictures and the play key together
+- After an answer, the practice round stopped partway down
+- A message in the app's listening page covered some pictures
+- Opening the menu left a practice recording running
+
+**Seen, not a fault in our code:** Vercel's bot check sometimes challenged our automated browser on the live site. We haven't seen it happen to a person.
+
 ## 24 December 2026: the public site, and going live
 
 The owner took the public site off hold and asked for separate pages, a menu, Vercel for the pages and Railway for the server only.

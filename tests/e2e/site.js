@@ -48,7 +48,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       const page = await visit({viewport: {width: 390, height: 800}});
       await page.goto(BASE); await page.focus('.top .burger'); await page.keyboard.press('Enter');
       await page.waitForSelector('#menu[open]'); await page.waitForTimeout(400); await shot(page, 'menu-390', false);
-      assert(await page.locator('#menu li a').count() === PAGES.length && await page.getAttribute('.top .burger', 'aria-expanded') === 'true', 'the menu opens from the keyboard and lists every page');
+      assert(await page.locator('#menu nav a').count() === PAGES.length + 1 && await page.getAttribute('.top .burger', 'aria-expanded') === 'true', 'the menu opens from the keyboard and lists every page');
       for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); if (!await page.evaluate(() => !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('#menu'))) throw new Error('focus left the open menu'); }
       await page.keyboard.press('Escape');
       assert(!await page.locator('#menu[open]').count() && await page.evaluate(() => document.activeElement.classList.contains('burger')), 'Escape closes it and focus goes back');
@@ -64,16 +64,19 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       const page = await visit({viewport: {width: 360, height: 740}});
       await slow(page, 4); await page.goto(BASE + '/play'); await page.click('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
       const target = (await page.getAttribute('.recorder .glow', 'src'));
+      await page.click('.rec'); await page.waitForSelector('text=Let go to finish'); await page.evaluate(() => document.querySelector('.top .burger').click()); await page.waitForTimeout(600); await page.keyboard.press('Escape');
+      await page.waitForSelector('text=Pass the phone'); assert(true, 'opening the menu stops a recording'); await page.click('text=I\'m ready'); await page.reload(); await page.click('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
       const b = page.locator('.rec'); await b.scrollIntoViewIfNeeded(); const at = async () => { const {x, y, width, height} = await b.boundingBox(); await page.mouse.move(x + width / 2, y + height / 2); };
-      await page.waitForTimeout(500); const y1 = (await b.boundingBox()).y; await at(); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); await page.waitForSelector('text=too short'); const moved = Math.abs((await b.boundingBox()).y - y1); assert(moved < 5, 'the button stays under the finger when a press is too short');
+      await page.waitForTimeout(500); const y1 = (await b.boundingBox()).y; await at(); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); await page.waitForSelector('text=Too short'); const moved = Math.abs((await b.boundingBox()).y - y1); assert(moved < 5, 'the button stays under the finger when a press is too short');
       await at(); await page.mouse.down(); await page.waitForTimeout(2600); await shot(page, 'play-recording', false); await page.mouse.up();
-      await page.click('text=I\'m the listener'); await page.click('.choose button >> nth=0');
-      assert(/play the recording/.test(await page.textContent('.oops')), 'the listener has to play it first');
-      assert(!/describe/.test(await page.locator('.recorder').innerHTML()), 'nothing tells the listener which picture it was');
+      await page.click('text=I\'m ready'); await page.click('.choose button >> nth=0');
+      const seen = await page.evaluate(() => { const top = document.querySelector('.choose').getBoundingClientRect().top, end = document.querySelector('.hear').getBoundingClientRect().bottom; return top >= 0 && end <= innerHeight; }); assert(seen, 'all six pictures and the play key fit on a small phone together');
+      assert(/Play the recording/.test(await page.textContent('.oops')), 'the listener has to play it first');
+      assert(!/describe/i.test(await page.locator('.recorder').innerHTML()), 'nothing tells the listener which picture it was');
       await page.click('.hear'); await page.waitForSelector('text=/Stop|Play again/'); await shot(page, 'play-listen', false);
-      await page.click(`.choose button:has(img[src="${target}"])`); await page.waitForSelector('text=That\'s the one'); await shot(page, 'play-result', false);
-      assert(/1 of 1 right/.test(await page.textContent('.recorder')), 'a whole practice round works, and is counted');
-      await page.click('text=Swap and go again'); await page.click('text=No microphone'); await page.click('text=I\'m the listener'); await page.click('text=I can\'t tell'); await page.waitForSelector('text=1 of 2 right');
+      await page.click(`.choose button:has(img[src="${target}"])`); await page.waitForSelector('text=That\'s the one'); await page.waitForTimeout(400); assert((await page.locator('.recorder h2').boundingBox()).y >= 0, 'the answer shows from its top'); await shot(page, 'play-result', false);
+      assert(/1 of 1/.test(await page.textContent('.recorder')), 'a whole practice round works, and is counted');
+      await page.click('text=Next round'); await page.click('text=No microphone'); await page.click('text=I\'m ready'); await page.click('text=I can\'t tell'); await page.waitForSelector('text=1 of 2');
       assert(page.away.length === 0, 'the voice never left the page: ' + page.away);
     };
     const doors = async links => {

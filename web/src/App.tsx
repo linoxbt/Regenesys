@@ -47,7 +47,7 @@ export function App() {
   useEffect(() => { if (kind !== 'speak' || leaving) micOff() }, [kind, leaving])
 
   function page() {
-    if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Each person gets a personal link. Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/how">{t('How it works')}</a></p></>
+    if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/how">{t('How it works')}</a></p></>
     if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p></>
     if (leaving) return <Leave back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
@@ -58,13 +58,11 @@ export function App() {
         <circle cx="0" cy="60" r="26" /><g fill="none" stroke="currentColor" strokeWidth="13" strokeLinecap="round"><path d="M38 28A50 50 0 0 1 38 92M62 4A84 84 0 0 1 62 116" /></g></Choice>
       <Choice look="plain" title={t('Listen')} about={t('Find the picture')} onClick={() => go('listen')}>
         {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i % 2 * 48 + 8} y={(i >> 1) * 42 - 1} width="40" height="34" rx="8" className={i === 3 ? 'fill-voice' : 'fill-line'} />)}</Choice>
-      <p className="text-base">{t('You\'ve sent {0} and answered {1}.', s.speak!.done, s.listen!.done)}</p>
     </>
     if (moving) return <Quiet><Title>{t('Getting the next one…')}</Title><Problem>{problem}</Problem></Quiet>
     if (!task) return <Quiet>
       <Title>{t('Nothing for you right now')}</Title>
       <p role="status">{t('Keep this page open. The next one will appear by itself.')}</p>
-      <p className="text-base">{t('You\'ve finished {0}.', s[kind]!.done)}</p>
       <Problem>{problem}</Problem>
     </Quiet>
     const props = { language: s.language_names[task.language], done: s[kind]!.done, next }
@@ -76,17 +74,13 @@ export function App() {
 
   return <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3">
     <header className="flex min-h-11 flex-wrap items-center gap-x-4">
-      <span className="mr-auto flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" />{s?.name}</span>
+      <span className="mr-auto flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" />{s?.name ?? 'Regenesys'}</span>
       {s && s.screens.length > 1 && <Small lang={shown === 'hau' ? 'en' : 'ha'} onClick={() => { const to = shown === 'hau' ? 'en' : 'hau'; show(to, true); setScreen(to) }}>
         {shown === 'hau' ? 'English' : 'Hausa'}</Small>}
       {s && <Menu name={s.name} at={at} go={go} both={s.step === 'work' && s.roles.length > 1} work={s.step === 'work'} />}
       {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{'Draft Hausa. Not checked by a Hausa speaker yet.'}</span>}
     </header>
     <main className="flex flex-col gap-4 pb-6">{page()}</main>
-    {s?.step === 'work' && !leaving && <footer className="mt-auto flex flex-wrap justify-between gap-x-6 pb-3">
-      {kind && s.roles.length > 1 ? <Small onClick={() => { go(''); refresh() }}>{t('Do something else')}</Small> : <span />}
-      <Small onClick={() => go('delete')}>{t('Delete everything I gave')}</Small>
-    </footer>}
   </div>
 }
 
@@ -111,13 +105,13 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => vo
     <Title>{t('Before you start')}</Title>
     <Spoken name="consent" languages={s.languages} names={s.language_names} have={s.spoken} />
     <ul className="flex list-disc flex-col gap-3 pl-5 marker:text-voice-edge">
-      {speaks && <li>{t('You describe pictures aloud. We record your voice.')}</li>}
-      {listens && <li>{speaks ? t('You also hear short recordings and choose the picture that matches. We save your choices.') : t('You hear short recordings and choose the picture that matches. We save your choices.')}</li>}
-      {speaks && <li>{t('Other people taking part will hear your recordings. We keep them on a private server we rent.')}</li>}
-      {speaks && <li>{t('AI may process your recordings: Google\'s paid AI service, and Meta\'s speech software on a computer we rent. Google may keep a copy for a short time for safety checks. It says it doesn\'t use paid recordings to improve its products.')}</li>}
+      {speaks && <li>{t('We record your voice. Others taking part will hear it.')}</li>}
+      {listens && <li>{t('We save the pictures you choose.')}</li>}
+      {speaks && <li>{t('We keep recordings on a private server we rent.')}</li>}
+      {speaks && <li>{t('AI may process them: Google\'s paid service, and Meta\'s software on a computer we rent. Google may keep a copy for a short time for safety checks. It says it doesn\'t use paid recordings to improve its products.')}</li>}
       <li>{t('We don\'t put your name next to what you give us.')}</li>
-      <li>{t('You can stop at any time and delete everything with one button.')} {speaks && t('We then remove every copy of your voice that we hold.')} {t('Finished results stay as anonymous counts, and a file fingerprint we\'ve already published can\'t be pulled back.')}</li>
-      <li>{s.pay_note || t('Agree any pay with the person who invited you before you start.')}</li>
+      <li>{t('Stop any time. "Delete everything I gave" is in the menu.')} {speaks && t('It removes every copy of your voice that we hold.')} {t('Anonymous results and file fingerprints we\'ve published stay.')}</li>
+      <li>{s.pay_note || t('Before you start, agree any pay with the person who invited you.')}</li>
     </ul>
     <Tick on={adult} set={setAdult}>{t('I am 18 or older.')}</Tick>
     <Tick on={testing} set={setTesting}>{t('I agree to take part.')}</Tick>

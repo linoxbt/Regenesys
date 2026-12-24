@@ -12,7 +12,7 @@ export function Listen({ task, language, done, next }: { task: Task; language: s
     getSound('sound/' + task.task_id).then(x => { setSound(x); setProblem('') }, e => setProblem(e.message))
   }, [turn])
 
-  const choose = (i: number | null) => heard ? smoothly(() => { setProblem(''); setPick(i) }) : setProblem(m('Please play the recording first.'))
+  const choose = (i: number | null) => heard ? smoothly(() => { setProblem(''); setPick(i) }) : setProblem(m('Play the recording first.'))
 
   async function answer(language_ok: string) {
     setBusy(true); setProblem('')
@@ -32,14 +32,13 @@ export function Listen({ task, language, done, next }: { task: Task; language: s
     <Small disabled={busy} onClick={() => smoothly(() => { setPick(undefined); setProblem('') })}>{t('Go back to the pictures')}</Small>
   </>
   return <>
-    <Title>{t('Which picture do they mean?')}</Title>
+    <Title>{t('Which picture?')}</Title>
     <Pictures svgs={task.pictures} onPick={choose} />
     <div className="deck">
-      <Problem>{problem}</Problem>
-      {!sound && problem ? <Big onClick={() => { setProblem(''); setTurn(turn + 1) }}>{t('Try again')}</Big>
-        : <Player sound={sound} label={sound ? t('Play') : t('Loading…')} onPlayed={() => { setHeard(true); setProblem('') }}
+      {!sound && problem ? <><Problem>{problem}</Problem><Big onClick={() => { setProblem(''); setTurn(turn + 1) }}>{t('Try again')}</Big></>
+        : <Player sound={sound} problem={problem} label={sound ? t('Play') : t('Loading…')} onPlayed={() => { setHeard(true); setProblem('') }}
             beside={<Big onClick={() => choose(null)}>{t('I can\'t tell')}</Big>} />}
     </div>
-    <p className="text-base text-soft">{t('"I can\'t tell" is a good answer when you\'re not sure. {0} finished.', done)}</p>
+    <p className="text-base text-soft">{t('{0} finished', done)}</p>
   </>
 }

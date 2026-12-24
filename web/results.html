@@ -1,29 +1,26 @@
 <!doctype html>
 <html lang="en">
-  <head><!--head Results | What we have measured, what we haven't, and the pass rule we fixed before recording anything.--></head>
+  <head><!--head Results | People against the best AI, on the same 20 clips.--></head>
   <body class="site">
     <!--top-->
     <main id="main" class="wrap">
-      <div class="open"><h1>Results</h1><p class="lead">We have no results from real people yet. This page shows what we'll measure and the rule we'll hold ourselves to.</p></div>
-      <section class="split top-line">
-        <div><h2>The first test: 20 clips</h2><p>Real Eggon speakers describe 20 pictures. Three other Eggon speakers hear each clip and pick the picture. Then the strongest AI we can use hears the same clips and picks too.</p><p>Hausa gets the same test with 10 clips. AI knows Hausa much better, so it should do well there. If it doesn't, our test is broken.</p></div>
-        <div class="display empty">
-          <p class="state">Not recorded yet</p>
-          <div class="goal"><p><span>Eggon speakers</span><b>need 48 of 60</b></p><svg class="goal-bar" aria-hidden="true"><rect class="track" width="100%" height="10" y="5" rx="5"/><rect class="zone" x="80%" width="20%" height="10" y="5" rx="5"/><rect class="line" x="80%" width="2" height="20"/></svg></div>
-          <div class="goal"><p><span>Best AI</span><b>at most 8 of 20</b></p><svg class="goal-bar" aria-hidden="true"><rect class="track" width="100%" height="10" y="5" rx="5"/><rect class="zone" width="40%" height="10" y="5" rx="5"/><rect class="line" x="40%" width="2" height="20"/></svg></div>
-          <p class="source">The gold part is what each needs for a pass. Guessing gets about 3 of 20.</p>
-        </div>
+      <div class="open"><h1>Results</h1><p class="lead">People against the best AI, on the same 20 clips.</p></div>
+      <div class="display empty">
+        <p class="state">Not recorded yet</p>
+        <div class="goal"><p><span>Eggon speakers</span><b>need 48 of 60</b></p><svg class="goal-bar" aria-hidden="true"><rect class="track" width="100%" height="10" y="5" rx="5"/><rect class="zone" x="80%" width="20%" height="10" y="5" rx="5"/><rect class="line" x="80%" width="2" height="20"/></svg></div>
+        <div class="goal"><p><span>Best AI</span><b>at most 8 of 20</b></p><svg class="goal-bar" aria-hidden="true"><rect class="track" width="100%" height="10" y="5" rx="5"/><rect class="zone" width="40%" height="10" y="5" rx="5"/><rect class="line" x="40%" width="2" height="20"/></svg></div>
+        <p class="source">Gold is a pass. No results from real people yet.</p>
+      </div>
+      <section><!--languages--><p class="source"><a href="https://github.com/facebookresearch/omnilingual-asr">Published by Meta</a>, not measured by us</p></section>
+      <section class="folds">
+        <details><summary>The pass rule</summary>
+          <table class="stack"><thead><tr><th scope="col">Result</th><th scope="col">Eggon speakers</th><th scope="col">Best AI</th><th scope="col">Then</th></tr></thead><tbody>
+            <tr><th scope="row">Pass</th><td data-of="Eggon speakers">48 of 60 or more</td><td data-of="Best AI">and 8 of 20 or fewer</td><td data-of="Then">Build the rest</td></tr>
+            <tr><th scope="row">Fail</th><td data-of="Eggon speakers">under 42 of 60</td><td data-of="Best AI">or 12 of 20 or more</td><td data-of="Then">Try another language</td></tr>
+            <tr><th scope="row">Unclear</th><td data-of="Eggon speakers">anything else</td><td data-of="Best AI">anything else</td><td data-of="Then">Add 40 clips, once</td></tr></tbody></table>
+          <p class="source">Fixed before the first recording. AI answers each clip three times, so 8 of 20 means 24 of 60.</p></details>
+        <details><summary>Which AI?</summary><p>Gemini 3.8 Flash and Gemini 3.1 Pro, listening directly and reading what Meta's Omnilingual model wrote down. The best score counts.</p></details>
       </section>
-      <section><h2>The rule, fixed before the first recording</h2>
-        <table class="stack"><thead><tr><th scope="col">Result</th><th scope="col">Eggon speakers</th><th scope="col">Best AI</th><th scope="col">What we do</th></tr></thead><tbody>
-          <tr><th scope="row">Pass</th><td data-of="Eggon speakers">48 of 60 or more</td><td data-of="Best AI">and 8 of 20 or fewer</td><td data-of="Then">Build the rest</td></tr>
-          <tr><th scope="row">Fail</th><td data-of="Eggon speakers">under 42 of 60</td><td data-of="Best AI">or 12 of 20 or more</td><td data-of="Then">Try another language. If two fail, stop</td></tr>
-          <tr><th scope="row">Unclear</th><td data-of="Eggon speakers">anything else</td><td data-of="Best AI">anything else</td><td data-of="Then">Add 40 clips once, then decide</td></tr></tbody></table>
-        <p class="note">AI answers each clip three times with the pictures in different orders, so 8 of 20 means 24 of 60 answers. We'll publish the result whichever way it goes.</p></section>
-      <section class="split"><div><h2>Which AI?</h2></div><div><p>Two of Google's models, Gemini 3.8 Flash and Gemini 3.1 Pro. Each one hears the clip and picks a picture. Each also picks from text, after Meta's Omnilingual speech model has written down what was said. Then they do both again with a list of Eggon words to help.</p><p>Whichever does best counts as "best AI". That's harder on us, on purpose. We fixed the list before recording anything, so we can't swap in a weaker one.</p></div></section>
-      <section class="split"><div><h2>What others have measured</h2><p>AI does know some Eggon. Meta trained its speech model on 6.5 hours of it, and still gets about a third of the letters wrong when it writes down what it hears.</p><p>Wrong letters aren't the same as lost meaning. That's why we test meaning ourselves.</p></div>
-        <div><!--languages--><p class="source">Published by Meta for its <a href="https://github.com/facebookresearch/omnilingual-asr">7B speech model</a>. Not measured by us.</p></div></section>
-      <section class="split"><div><h2>On the test network</h2></div><div><p>Nothing is running yet. When it is, the subnet's number, recent rounds and rewards will be listed here with links, so anyone can check them.</p></div></section>
     </main>
     <!--foot-->
   </body>

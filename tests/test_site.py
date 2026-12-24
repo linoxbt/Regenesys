@@ -47,9 +47,9 @@ def test_the_site_never_sends_a_voice_anywhere():
 
 def test_the_site_says_what_the_money_is_worth_and_that_it_is_not_live():
     foot = SITE[SITE.index("const foot"):SITE.index("const head")]
-    assert "no cash value" in foot and "It isn't live" in foot
-    assert "no results from real people yet" in PAGES["results"]
-    assert "simulations, with no real people" in PAGES["cheat"] and "Simulated, with no real people" in PAGES["index"]
+    assert "Prototype" in foot and "no cash value" in foot
+    assert "No results from real people yet" in PAGES["results"]
+    assert "Simulated, with no real people" in PAGES["cheat"] and "Simulated, with no real people" in PAGES["index"]
 
 
 def test_the_pass_rule_on_the_site_is_the_fixed_one():

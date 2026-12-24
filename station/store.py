@@ -19,7 +19,7 @@ from pydantic import TypeAdapter
 from core.protocol import Left, ListenResult, ListenTask, Result, SpeakResult, SpeakTask, Task, new_id
 
 ROOT = Path(__file__).resolve().parents[1]
-CONSENT_VERSION = "2.0"
+CONSENT_VERSION = "2.1"
 SCHEMA = """
 CREATE TABLE people(id TEXT PRIMARY KEY, link_hash TEXT UNIQUE NOT NULL, label TEXT NOT NULL, roles TEXT NOT NULL,
   languages TEXT NOT NULL, last_seen REAL NOT NULL DEFAULT 0, left_at REAL);

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Offline, pause, post, sendClip, type SpeakTask } from './api'
 import { drop, keep, kept } from './outbox'
 import { BARS, level, unwatch, watch } from './sound'
-import { Big, Icon, picture, Pictures, Player, Problem, Quiet, Small, smoothly, Title } from './ui'
+import { Big, Display, Icon, picture, Pictures, Player, Problem, Quiet, Small, smoothly, Title } from './ui'
 import { Wave } from './wave'
 import { m, t } from './words'
 
@@ -56,7 +56,7 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
       clearInterval(clock)
       if (!alive.current) return
       if (Date.now() - from < (task.min_s + SPARE_S) * 1000) {
-        setProblem(m('That was too short. Keep going for at least {0} seconds.').replace('{0}', String(task.min_s)))
+        setProblem(m('Too short. Speak for at least {0} seconds.').replace('{0}', String(task.min_s)))
         setStep({ is: 'ready' })
         return
       }
@@ -105,13 +105,13 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
   if (step.is === 'loading') return <Quiet><p>{t('Loading…')}</p></Quiet>
   if (step.is === 'mic') return <>
     <Title>{t('Turn on the microphone')}</Title>
-    <p>{t('Your browser will ask. Choose "Allow".')}</p>
+    <p>{t('Choose "Allow" when your browser asks.')}</p>
     <Problem>{problem}</Problem>
     <Big look="main" onClick={() => micOn().then(() => { setProblem(''); setStep({ is: 'ready' }) }, e => setProblem(e.message))}>{t('Turn on')}</Big>
   </>
   if (step.is === 'sending') return <Quiet still={step.offline}>
     <Title>{step.offline ? t('Saved on this phone') : t('Sending…')}</Title>
-    <p role="status">{step.offline ? t('There\'s no connection. It will send by itself when you\'re back online. You can close this page and open your link again later.') : t('This takes a few seconds.')}</p>
+    {step.offline && <p role="status">{t('It sends by itself when you\'re online with this page open.')}</p>}
   </Quiet>
   if (step.is === 'review') return <>
     <Title>{t('Listen, then send it')}</Title>
@@ -120,8 +120,8 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
       <Player sound={step.sound} label={t('Play my recording')} onPlayed={() => setHeard(true)} />
       <Big look={heard ? 'main' : 'plain'} onClick={() => step.sound.arrayBuffer().then(send)}>{t('Send')}</Big>
     </div>
-    <p>{t('Something wrong with it?')}</p>
-    <div className="grid grid-cols-3 gap-2">
+    <p id="again" className="font-medium">{t('Record again')}</p>
+    <div role="group" aria-labelledby="again" className="grid grid-cols-3 gap-2">
       {([['noise', t('Noise')], ['interrupted', t('Interrupted')], ['mistake', t('Mistake')]]).map(([r, label]) =>
         <button key={r} type="button" onClick={() => again(r)} className="min-h-14 rounded-xl border-2 border-line px-1 text-base font-medium active:bg-panel">{label}</button>)}
     </div>
@@ -137,25 +137,20 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
         onContextMenu={e => e.preventDefault()}
         onKeyDown={e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); live ? stop() : begin() } }}>
         <Icon is={live ? 'stop' : 'record'} />
-        {!live ? t('Hold and speak') : secs < task.min_s + SPARE_S ? t('{0} seconds. Keep going', Math.floor(secs)) : t('{0} seconds. Let go to finish', Math.floor(secs))}
+        {!live ? t('Hold and speak') : secs < task.min_s + SPARE_S ? t('{0} s. Keep going', Math.floor(secs)) : t('{0} s. Let go to finish', Math.floor(secs))}
       </Big>
     </div>
-    <p className="text-base text-soft">{t('Speak for {0} to {1} seconds. Say enough that a stranger could find it. You can also tap once to start and once to stop.', task.min_s, task.max_s)}</p>
     {!live && <div className="flex items-center justify-between gap-4 text-base"><span className="whitespace-nowrap font-medium">{t('{0} sent', done)}</span>
-      <Small className="text-right" onClick={() => post('skip', { task_id: task.task_id }).then(next, e => setProblem(e.message))}>{t('I don\'t have a word for this')}</Small></div>}
+      <Small className="text-right" onClick={() => post('skip', { task_id: task.task_id }).then(next, e => setProblem(e.message))}>{t('No word for this')}</Small></div>}
   </div>
 }
 
 /** The voice fills the dial from left to right. Once it reaches the gold line it's long enough to send. */
 function Dial({ problem, min, max, levels, voice, live }: { problem: string; min: number; max: number; levels: number[]; voice: () => number | null; live: boolean }) {
-  // A problem shows on this screen, so the button below never moves from under a finger
-  return <div className="display grid items-center">
-    {problem && <p role="alert" className="enter z-1 col-start-1 row-start-1 font-medium">{t(problem)}</p>}
-    <div aria-hidden="true" className={`col-start-1 row-start-1 ${problem ? 'invisible' : ''}`}>
+  return <Display problem={problem}><div aria-hidden="true">
     <Wave levels={levels} at={voice} moving={live} />
     <div className="relative mt-2 h-1 rounded-full bg-[#5d665a]"><div className="absolute inset-y-0 right-0 rounded-full bg-voice" style={{ left: `${min / max * 100}%` }} /></div>
     <div className="relative mt-1.5 h-4 font-dial text-xs"><span>0</span>
       <span className="absolute -translate-x-1/2" style={{ left: `${min / max * 100}%` }}>{min}</span><span className="absolute right-0">{max}</span></div>
-    </div>
-  </div>
+  </div></Display>
 }

@@ -41,11 +41,11 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       assert(await page.locator('img[alt$="the one to describe"]').count() === 1 && await page.locator('img').count() === 6, 'six pictures, one glowing');
       assert(await fits(page), 'speaking page fits a phone'); await shot(page, '2-speak');
       const keyWas = (await page.locator('text=Hold and speak').boundingBox()).y; await (await hold(page, 1200))();
-      await page.waitForSelector('text=too short'); assert(true, 'short recording is refused'); await page.waitForTimeout(300); await shot(page, '2b-short');
+      await page.waitForSelector('text=Too short'); assert(true, 'short recording is refused'); await page.waitForTimeout(300); await shot(page, '2b-short');
       const problem = await page.locator('[role=alert]').boundingBox(), key = await page.locator('text=Hold and speak').boundingBox(); assert(problem.y + problem.height < key.y && problem.y > 0 && Math.abs(key.y - keyWas) < 5, 'the reason shows on the recorder, and the button stays where it was');
       const letGo = await hold(page, 5700); await shot(page, '3-recording'); await letGo();
       await page.waitForSelector('text=Listen, then send it'); await shot(page, '4-review');
-      await page.click('text=mistake'); await page.waitForSelector('text=Hold and speak'); assert(true, 'a mistake can be recorded again');
+      await page.click('text=Mistake'); await page.waitForSelector('text=Hold and speak'); assert(true, 'a mistake can be recorded again');
       const b = page.locator('button:has-text("Hold and speak")'); await b.click(); await page.waitForTimeout(5700);
       await page.click('text=Let go to finish'); await page.waitForSelector('text=Listen, then send it'); assert(true, 'one tap to start, one to stop');
       await ctx.setOffline(true); await page.click('button:has-text("Send")');
@@ -56,7 +56,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       let mine = [];
       for (let i = 0; i < 60 && !mine.some(c => c.status === 'passed'); i++) { await page.waitForTimeout(500); mine = (await (await fetch(BASE + '/test/clips')).json()).filter(c => c.theirs); }
       assert(mine.length === 1 && mine[0].status === 'passed', 'saved clip sent itself after reopening, once, and a synthetic panel passed it: ' + JSON.stringify(mine)); firstPassed();
-      await page.click('text=Delete everything I gave'); await shot(page, '6-delete'); await page.click('text=Yes, delete it');
+      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Delete everything I gave")'); await shot(page, '6-delete'); await page.click('text=Yes, delete it');
       await page.waitForSelector('h1:has-text("Deleted")');
       await page.waitForTimeout(1000);
       assert(!(await (await fetch(BASE + '/test/clips')).json()).some(c => c.theirs), 'one-tap delete drops the clip');
@@ -68,7 +68,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       for (let i = 0; i < 4; i++) {
         await page.waitForSelector(`text=${i} finished`);
         if (i === 0) {
-          await page.click('main img >> nth=0'); assert(/play the recording/.test(await page.textContent('[role=alert]')), 'must listen before choosing');
+          await page.click('main img >> nth=0'); assert(/Play the recording/.test(await page.textContent('[role=alert]')), 'must listen before choosing');
           assert(await page.locator('img[alt*="describe"]').count() === 0 && await fits(page), 'listener sees no hint, and the page fits'); await shot(page, '7-listen');
         }
         await page.click('button:has-text("Play")'); await page.waitForSelector('text=/Stop|Play again/');
@@ -80,16 +80,16 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     };
     const both = async () => {
       const page = await open(await person(), links.both);
-      await agree(page); await page.click('button:has-text("Listen")'); await page.waitForSelector('text=Which picture do they mean?');
-      await page.click('text=Do something else'); await page.click('button:has-text("Speak")'); await page.click('button:text-is("Turn on")');
-      await page.waitForSelector('text=Describe the glowing'); const first = await page.locator('img').first().getAttribute('src');
-      await page.click('text=I don\'t have a word for this');
+      await agree(page); await page.click('button:has-text("Listen")'); await page.waitForSelector('text=Which picture?');
+      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Start page")'); await page.click('button:has-text("Speak")'); await page.click('button:text-is("Turn on")');
+      await page.waitForSelector('text=Describe the glowing'); const first = await page.locator('main img').first().getAttribute('src');
+      await page.click('text=No word for this');
       await page.waitForFunction(old => { const i = document.querySelector('img'); return i && i.src !== old; }, first);
       assert(true, 'someone who does both can switch, and can skip a picture');
       await page.click('[aria-label="Open the menu"]'); await page.waitForTimeout(400); await shot(page, '13-menu');
       assert(await page.locator('dialog nav > *').count() === 6 && await page.locator('dialog [aria-current=page]').textContent() === 'Speak', 'the menu lists every page and marks this one');
       await page.keyboard.press('Escape'); await page.waitForSelector('dialog', {state: 'detached'});
-      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Listen")'); await page.waitForSelector('text=Which picture do they mean?');
+      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Listen")'); await page.waitForSelector('text=Which picture?');
       assert(new URL(page.url()).pathname === '/app/listen' && page.url().endsWith('#' + links.both), 'each page has its own address, and the link key stays');
       await page.goBack(); await page.waitForSelector('button:text-is("Turn on")'); await page.goBack(); await page.waitForSelector('text=What would you like to do?'); assert(true, 'the Back button works');
     };
@@ -107,14 +107,14 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.check(`text=${said['I am 18 or older.']}`); await page.check(`text=${said['I agree to take part.']}`); await tap('Start');
       await page.click(`button:has-text("${said['Speak']}")`); await clean('microphone page'); await tap('Turn on');
       await page.waitForSelector(`text=${said['Hold and speak']}`); await clean('speaking page');
-      await (await hold(page, 900, said['Hold and speak']))(); await page.waitForSelector(`text=${said['That was too short. Keep going for at least {0} seconds.'].replace('{0}', 5)}`);
+      await (await hold(page, 900, said['Hold and speak']))(); await page.waitForSelector(`text=${said['Too short. Speak for at least {0} seconds.'].replace('{0}', 5)}`);
       await shot(page, '10-hausa-speak');
       await (await hold(page, 5700, said['Hold and speak']))(); await page.waitForSelector(`text=${said['Listen, then send it']}`); await clean('review page');
       await first; await tap('Send'); await page.waitForSelector(`text=${said['{0} sent'].replace('{0}', 1)}`);
       await page.reload(); await page.waitForSelector('main h1'); await clean('page after closing and reopening'); assert(new URL(page.url()).pathname === '/app/speak', 'Hausa and the page are remembered');
       await page.click(`[aria-label="${said['Open the menu']}"]`); await page.waitForTimeout(400); await shot(page, '12-hausa-menu');
       await page.click(`dialog button:text-is("${said['Start page']}")`); await page.waitForSelector(`text=${said['What would you like to do?']}`);
-      await page.click(`button:has-text("${said['Listen']}")`); await page.waitForSelector(`text=${said['Which picture do they mean?']}`); await clean('listening page');
+      await page.click(`button:has-text("${said['Listen']}")`); await page.waitForSelector(`text=${said['Which picture?']}`); await clean('listening page');
       await page.click(`button:has-text("${said['Play']}")`); await page.waitForSelector(`text=/${said['Stop']}|${said['Play again']}/`); await tap('I can\'t tell');
       await page.waitForSelector(`text=${said['Mixed with another language']}`); await clean('language question'); await shot(page, '11-hausa-listen');
     };
