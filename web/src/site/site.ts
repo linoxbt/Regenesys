@@ -29,6 +29,22 @@ tabs.forEach((t, i) => {
 })
 if (tabs.length) choose(0)
 
+// A run: pick a clip to read what happened to it
+const board = [...document.querySelectorAll<HTMLButtonElement>('.board [role=radio]')], picked = document.querySelector('.picked')
+function show(n: number, focus = false) {
+  board.forEach((b, i) => { b.setAttribute('aria-checked', String(i === n)); b.tabIndex = i === n ? 0 : -1 })
+  const [name, why, more] = picked!.children, { dataset } = board[n]
+  name.textContent = dataset.name!; why.textContent = dataset.why!; more.textContent = dataset.more!
+  if (focus) board[n].focus()
+}
+board.forEach((b, i) => {
+  b.onclick = () => show(i)
+  b.onkeydown = e => {
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: board.length - 1 }[e.key]
+    if (to !== undefined) { e.preventDefault(); show((to + board.length) % board.length, true) }
+  }
+})
+
 const wide = document.querySelector<HTMLCanvasElement>('.tape')
 const recorder = document.querySelector<HTMLElement>('[data-game]')
 if (recorder) game(recorder, wide ? tape(wide) : undefined)

@@ -124,7 +124,19 @@ def test_a_link_is_checked_before_its_upload_is_read(server):
 
 
 def test_attack_numbers_on_the_site_come_from_the_results():
-    rows = {a["attack"] for a in json.loads((ROOT / "evidence/attacks/simulation.json").read_text())["attacks"]}
-    for name in re.findall(r"^  \['((?:[^'\\]|\\.)+)', '", SITE, re.M):
-        assert name.replace("\\'", "'") in rows
+    rows = {a["attack"]: a for a in json.loads((ROOT / "evidence/attacks/system.json").read_text())["attacks"]}
+    picks = [n.replace("\\'", "'") for n in re.findall(r"^  \['((?:[^'\\]|\\.)+)', '", SITE[SITE.index("const PICKS"):SITE.index("const row")], re.M)]
+    assert len(picks) == 8 and set(picks) <= set(rows)
     assert not re.search(r"\d+(\.\d+)?% of honest", PAGES["cheat"] + PAGES["index"])
+    # what beats us can't be left off the page people try first
+    assert {n for n, a in rows.items() if a["within_limit"] is False} <= set(picks)
+    assert "A machine voice that says the right thing" in picks
+
+
+def test_the_run_on_the_site_is_a_published_one_and_never_looks_real():
+    run = ROOT / "evidence/runs" / re.search(r"const RUN = '(.+)'", SITE)[1]
+    start = json.loads((run / "00000-start.json").read_text())
+    assert start["simulated"] and start["network"] == "local"
+    assert "Simulated. Scripted people on a private chain." in PAGES["run"] and "no cash value" in PAGES["run"]
+    assert "Simulated, with no real people" in PAGES["index"].split("<!--small-->")[1].split("</section>")[0]
+    assert not re.search(r"\b\d{2,}\b", re.sub(r"<[^>]+>", "", PAGES["run"]))      # numbers are filled in from the run

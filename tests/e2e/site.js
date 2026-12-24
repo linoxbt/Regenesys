@@ -3,7 +3,7 @@
 const {chromium} = require('playwright'), {spawn} = require('child_process'), path = require('path'), fs = require('fs');
 const PORT = 8125, LIVE = process.env.BASE, BASE = LIVE || `http://localhost:${PORT}`, shots = process.argv[2];
 const axe = fs.readFileSync(require.resolve('../../web/node_modules/axe-core/axe.min.js'), 'utf8');
-const PAGES = ['/', '/how', '/play', '/cheat', '/results', '/limits', '/privacy'];
+const PAGES = ['/', '/how', '/play', '/cheat', '/run', '/results', '/limits', '/privacy'];
 const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); console.log('ok  ', why); };
 (async () => {
   const py = process.env.PYTHON || path.join(__dirname, '../../.venv/bin/python');
@@ -59,6 +59,11 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       assert(true, 'every page opens from the menu');
       await page.goto(BASE + '/cheat'); await page.focus('[role=tab] >> nth=0'); await page.keyboard.press('ArrowDown');
       assert(await page.locator('[role=tabpanel]:visible').count() === 1 && /wrong language/.test(await page.locator('[role=tabpanel]:visible').textContent()), 'attacks can be chosen with the arrow keys');
+      await page.goto(BASE + '/run'); await page.focus('.board [role=radio] >> nth=0'); const before = await page.textContent('.picked');
+      await page.keyboard.press('ArrowRight'); const after = await page.textContent('.picked');
+      assert(before !== after && /Clip 2/.test(after) && await page.locator('.board [aria-checked=true]').count() === 1, 'clips in a run can be read with the arrow keys');
+      await page.locator('.board').evaluate(e => e.scrollIntoView({block: 'end'})); await page.click('.board [role=radio] >> nth=-1');
+      const top = (await page.locator('.picked h2').boundingBox()).y; assert(top >= 0 && top < 800, 'tapping the last clip on a phone shows what happened to it without scrolling');
     };
     const play = async () => {
       const page = await visit({viewport: {width: 360, height: 740}});
@@ -84,7 +89,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.goto(BASE + '/#' + 'x'.repeat(24)); await page.waitForURL(/\/app#x+$/); assert(true, 'an old personal link still reaches the app');
       assert((await page.goto(BASE + '/nothing-here')).status() === 404 && /Page not found/.test(await page.textContent('h1')), 'a wrong address says so');
       const plain = await visit({javaScriptEnabled: false}); await plain.goto(BASE + '/cheat');
-      assert(await plain.locator('[role=tabpanel]:visible').count() === 6, 'the pages can be read without JavaScript');
+      assert(await plain.locator('[role=tabpanel]:visible').count() === 8, 'the pages can be read without JavaScript');
       const mine = [...links].filter(l => l.startsWith(BASE)), out = [...links].filter(l => !l.startsWith(BASE));
       for (const l of mine) if ((await fetch(l)).status !== 200) throw new Error('dead link ' + l);
       assert(out.length >= 4, `${mine.length} links inside the site work. Outside links: ${out.join(' ')}`);

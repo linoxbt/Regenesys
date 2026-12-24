@@ -154,6 +154,26 @@
   .site .drawn { height: 8.5rem; width: 100%; max-width: 27rem; }
   .play { display: grid; gap: 2rem 4rem; padding-bottom: 5rem; align-items: center; }
 
+  /* A run: each clip is a column of its five votes, like a level meter */
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.55rem, 1fr)); gap: .9rem .3rem; }
+  .board > * { display: grid; gap: .28rem; align-content: end; justify-items: center; padding: .4rem .1rem .55rem; border-radius: .6rem; position: relative; }
+  .board i, .legend i, .lies i { display: block; width: 1rem; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 .16rem #7b8674; }
+  .board .yes, .legend .yes, .lies .yes { background: var(--color-voice); box-shadow: none; }
+  .board .none, .legend .none { height: .2rem; aspect-ratio: auto; border-radius: 1rem; background: #7b8674; box-shadow: none; }
+  .board button { transition: background-color .15s; min-height: 6.9rem; }
+  .board button:hover { background: #262c23; }
+  .board [aria-checked='true'] { background: #363e32; }
+  .picked + .board { margin-top: 1rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: 1rem; font-size: 1rem; color: #b3bcad; }
+  .legend span { display: inline-flex; align-items: center; gap: .5rem; }
+  .picked { margin-top: 1rem; min-height: 7.4rem; }
+  .site .picked h2 { font-size: 1.4rem; }
+  .site .picked h2 + p { margin-top: .4rem; }
+  .site .picked .source { margin-top: .3rem; }
+  .works { display: inline-block; border-radius: .6rem; padding: .3rem .75rem; margin-top: 1rem; background: #f6f8f3; color: var(--color-ink); font-weight: 700; font-size: 1rem; }
+  .lies li { display: grid; grid-template-columns: 1rem 1fr auto; gap: .9rem; align-items: center; padding-block: .7rem; border-top: 1px solid #333b30; max-width: none; line-height: 1.35; }
+  .site code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: .95em; }
+
   /* Bars and tables */
   .bar { display: block; width: 100%; height: 1.05rem; }
   .bar rect { fill: var(--color-voice); }
@@ -216,7 +236,7 @@
     .claim .wrap { grid-template-columns: 1.25fr 1fr; gap: 5rem; align-items: center; }
     .steps > li { grid-template-columns: 1fr 1fr; }
     .play { grid-template-columns: minmax(0, 1fr) 27rem; }
-    .cheats { grid-template-columns: 15rem minmax(0, 1fr); gap: 2.4rem; }
+    .cheats { grid-template-columns: 15rem minmax(0, 1fr); gap: 2.4rem; align-items: start; } .cheats .display { min-height: 21rem; position: sticky; top: 1.5rem; }
     .cheat-keys { grid-template-columns: 1fr; align-content: start; }
   }
 }

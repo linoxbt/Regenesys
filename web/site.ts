@@ -1,6 +1,7 @@
 // Fills the public pages at build time: the shared top, menu and footer, and every number that has a source in the repo.
 // Pages hold <!--name--> marks. A mark nothing fills stops the build.
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
 import { describing, FIRST, MARK, stage } from './src/site/stage.ts'
 
@@ -10,7 +11,7 @@ const HOME = process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.en
 
 const PAGES = [
   { path: '/', name: 'Home' }, { path: '/how', name: 'How it works' }, { path: '/play', name: 'Play' },
-  { path: '/cheat', name: 'Try to cheat' }, { path: '/results', name: 'Results' },
+  { path: '/cheat', name: 'Try to cheat' }, { path: '/run', name: 'See a run' }, { path: '/results', name: 'Results' },
 ]
 const SMALL = [{ path: '/limits', name: 'Limits' }, { path: '/privacy', name: 'Privacy' }, { path: '/app', name: 'I have an invite' }]
 
@@ -51,28 +52,33 @@ ${HOME ? `<link rel="canonical" href="${HOME}${at === '/' ? '/' : at}" /><meta p
 <script type="module" src="/src/site/site.ts"></script>`
 }
 
-/** What each simulated attack earned next to an honest speaker, straight from evidence/attacks. */
-type Attack = { attack: string; share_of_honest_pay: number; limit: number | null; pass_rate?: number }
-const sim = JSON.parse(read('evidence/attacks/simulation.json')) as { clips_per_row: number; attacks: Attack[] }
+/** What each scripted cheat earned next to honest work, against the real code. Straight from evidence/attacks. */
+type Attack = { attack: string; share_of_honest_pay: number; limit: number | null; within_limit: boolean | null; clips?: { passed: number; of: number } }
+const sim = JSON.parse(read('evidence/attacks/system.json')) as { attacks: Attack[] }
+const formula = JSON.parse(read('evidence/attacks/simulation.json')) as { attacks: Attack[] }
 const pct = (x: number) => (x * 100).toFixed(x > 0 && x < .1 ? 1 : 0).replace(/\.0$/, '') + '%'
-const PICKS: [string, string, string][] = [       // the row in the results, its key, why it fails
-  ['Secret code, 30% friends, others always guess', 'A secret code', 'Listeners are random. Your friends rarely land together.'],
-  ['Hausa for the Eggon rate, no friends', 'The wrong language', 'Every listener says which language they heard.'],
-  ['Old clip sent again, caught by hash or fingerprint', 'An old recording', 'Every round has new pictures.'],
+const PICKS: [string, string, string][] = [       // the row in the results, its key, why it fails or doesn't
+  ['Secret code, 30% friends, everyone else always guesses', 'A secret code', 'Listeners are random. Your friends rarely land together.'],
+  ['Speaking Hausa for the Eggon rate', 'The wrong language', 'Every listener says which language they heard.'],
+  ['Sending an old clip again', 'An old recording', 'Copies are caught, and every round has new pictures.'],
   ['Saying "picture two"', 'Saying "picture two"', 'Everyone sees a different order.'],
   ['Mumbling to confuse AI', 'Mumbling', 'Only people judge, and they can\'t follow it.'],
   ['Listener clicking at random', 'Clicking at random', 'Some clips have known answers. Guessers stop counting.'],
+  ['Secret code that strangers all take for the same picture, 30% friends', 'A lucky code word', 'Sometimes the code fits the right picture, and everyone agrees.'],
+  ['A machine voice that says the right thing', 'A machine voice', 'If strangers understand it, it counts. We have no detector.'],
 ]
 const row = (name: string) => { const r = sim.attacks.find(a => a.attack === name); if (!r) throw new Error('No such attack: ' + name); return r }
 const bar = (share: number, kind: string) => `<svg class="bar ${kind}" aria-hidden="true"><rect width="${Math.max(share * 100, .6)}%" height="100%" rx="4"/></svg>`
 const meter = (name: string, cheat = 'You') => { const a = row(name).share_of_honest_pay; return `<div class="meter">
-  <p><span>Honest speaker</span><b>100%</b></p>${bar(1, 'true')}<p><span>${cheat}</span><b>${pct(a)}</b></p>${bar(a, 'false')}</div>` }
+  <p><span>Honest work</span><b>100%</b></p>${bar(1 / Math.max(1, a), 'true')}<p><span>${cheat}</span><b>${pct(a)}</b></p>${bar(a / Math.max(1, a), 'false')}</div>` }
+/** What to say about a trick that still pays. */
+const verdict = (a: Attack) => a.within_limit === false ? `Over our ${pct(a.limit!)} limit` : a.limit === null && a.share_of_honest_pay > .5 ? 'Not solved' : ''
 const attacks = () => `<div class="cheats"><div class="cheat-keys" role="tablist" aria-label="Attacks">${PICKS.map(([, key], i) =>
   `<button type="button" role="tab" id="t${i}" aria-controls="c${i}" aria-selected="${i === 0}" class="key key-plain">${key}</button>`).join('')}</div>
 <div class="display">${PICKS.map(([name, key, why], i) => `<section role="tabpanel" id="c${i}" aria-labelledby="t${i}"${i ? ' data-later' : ''}>
-  <h2>${key}</h2>${meter(name)}<p>${why}</p></section>`).join('')}</div></div>`
-const allAttacks = () => `<table class="stack"><thead><tr><th scope="col">Attack</th><th scope="col">Clip passes</th><th scope="col">Earns, next to honest</th><th scope="col">Our limit</th></tr></thead><tbody>${
-  sim.attacks.map(a => `<tr><th scope="row">${a.attack}</th><td data-of="Clip passes">${a.pass_rate == null ? 'no clip' : pct(a.pass_rate)}</td><td data-of="Earns, next to honest">${pct(a.share_of_honest_pay)}</td><td data-of="Our limit">${a.limit === null ? 'none set' : a.limit >= .005 ? 'under ' + pct(a.limit) : 'nothing'}</td></tr>`).join('')}</tbody></table>`
+  <h2>${key}</h2>${verdict(row(name)) && `<p class="works">${verdict(row(name))}</p>`}${meter(name)}<p>${why}</p></section>`).join('')}</div></div>`
+const allAttacks = () => `<table class="stack"><thead><tr><th scope="col">Attack</th><th scope="col">Clips passed</th><th scope="col">Earns, next to honest</th><th scope="col">Our limit</th></tr></thead><tbody>${
+  sim.attacks.map(a => `<tr><th scope="row">${a.attack}</th><td data-of="Clips passed">${a.clips ? `${a.clips.passed} of ${a.clips.of}` : 'listener'}</td><td data-of="Earns, next to honest">${pct(a.share_of_honest_pay)}</td><td data-of="Our limit">${a.limit === null ? 'none set' : a.limit >= .005 ? 'under ' + pct(a.limit) : 'nothing'}${a.within_limit === false ? '. <b>Over</b>' : ''}</td></tr>`).join('')}</tbody></table>`
 
 /** Meta's own published figures, as copied and checked in FACTS.md. */
 const META = [...read('FACTS.md').matchAll(/^\| (\w+) \| (afo|ego|mgi|ala|mda|hau) \| ([\d.]+) \| ([\d.]+)% \|$/gm)].map(m => ({ name: m[1], hours: +m[3], wrong: +m[4] })).sort((a, b) => b.wrong - a.wrong)
@@ -94,8 +100,55 @@ const speaker = () => `<div class="shown">${[0, 1, 2, 3, 4, 5].map(i => `<img sr
 const votes = () => `<div class="votes" aria-hidden="true">${CHOSE.map(c => `<i${c === TARGET ? ' class="yes"' : ''}></i>`).join('')}</div>`
 const recorder = () => `<div class="recorder" data-game>${stage(describing(FIRST.round, FIRST.target, false))}<noscript>Turn on JavaScript to play.</noscript></div>`
 
-const BLOCKS: Record<string, () => string> = { attacks, 'all-attacks': allAttacks, languages, limits, listeners, speaker, votes, gap, recorder,
-  faking: () => meter(PICKS[0][0], 'Cheat'), 'half-pct': () => pct(row('Secret code, 50% of listeners are friends, others press can\'t tell').share_of_honest_pay) + ' of honest pay' }
+/** One published run: every clip and its votes, what they earned, and what the chain paid. */
+type Vote = { pick: number | null; language_ok: string }
+type Clip = { id: string; language: string; outcome: string; target: number; panel: Vote[]; audit: Vote[] | null; duration_ms: number; sha256: string }
+type Entry = { kind: string; epoch: number; simulated?: boolean; network: string; at: string; uids: Record<string, number>; hotkeys: Record<string, string>
+  facts: { clips: Clip[]; burn: string; registered: string[] }; result: { clips: Record<string, string>; weights: Record<string, number>; speakers: Record<string, number>; listeners: Record<string, number> } }
+const RUN = '20261224T111234Z-local-simulated-hard'
+const files = readdirSync(new URL(`../evidence/runs/${RUN}/`, import.meta.url)).filter(f => f.endsWith('.json')).sort()
+const entries = files.map(f => JSON.parse(read(`evidence/runs/${RUN}/${f}`)) as Entry), start = entries[0]
+if (!start.simulated || start.network !== 'local') throw new Error('The page about the run says it was simulated on a private chain. Change its words first.')
+const epochs = entries.filter(e => e.kind === 'epoch'), final = epochs[epochs.length - 1]
+const LANGUAGE: Record<string, string> = { ego: 'Eggon', hau: 'Hausa' }
+const counts = (c: Clip, v: Vote) => v.pick === c.target && v.language_ok === 'yes'
+const clips = epochs.flatMap(e => e.facts.clips.map(c => {
+  const passed = e.result.clips[c.id].startsWith('passed'), found = c.panel.filter(v => v.pick === c.target).length, right = c.panel.filter(v => counts(c, v)).length
+  const why = c.outcome === 'duplicate' ? 'A copy of an older clip. Nobody had to listen.'
+    : passed ? `${right} of ${c.panel.length} found it.${c.audit ? ` In a second group, ${c.audit.filter(v => counts(c, v)).length} of ${c.audit.length} did.` : ''}`
+    : found > right && found >= 4 ? `${found} of ${c.panel.length} found it, but they didn't hear ${LANGUAGE[c.language]}.` : right ? `Only ${right} of ${c.panel.length} found it.` : 'Nobody found it.'
+  return { c, passed, why, name: c.outcome === 'duplicate' ? 'Copy' : passed ? 'Passed' : 'Failed' }
+}))
+const passes = clips.filter(x => x.passed).length
+const column = (x: typeof clips[0]) => x.c.panel.length ? x.c.panel.map(v => `<i${counts(x.c, v) ? ' class="yes"' : ''}></i>`).join('') : '<i class="none"></i>'
+const legend = () => `<p class="legend"><span><i class="yes"></i>Yes vote</span><span><i></i>No vote</span><span><i class="none"></i>Copy, not played</span></p>`
+const small = () => `<div class="board" role="img" aria-label="${clips.length} clips from scripted people, with five votes each. ${passes} passed.">${clips.map(x => `<span>${column(x)}</span>`).join('')}</div>${legend()}`
+const board = () => `<p class="state">${clips.length} clips, ${passes} passed</p>
+<div class="picked" aria-live="polite"><h2>Clip 1. ${clips[0].name}</h2><p>${clips[0].why}</p><p class="source">Said to be ${LANGUAGE[clips[0].c.language]}, ${Math.round(clips[0].c.duration_ms / 1000)} seconds</p></div>
+<div class="board" role="radiogroup" aria-label="Clips">${clips.map((x, n) => `<button type="button" role="radio" aria-checked="${n === 0}" tabindex="${n ? -1 : 0}" aria-label="Clip ${n + 1}, ${x.name.toLowerCase()}" data-name="Clip ${n + 1}. ${x.name}" data-why="${x.why}" data-more="Said to be ${LANGUAGE[x.c.language]}, ${Math.round(x.c.duration_ms / 1000)} seconds">${column(x)}</button>`).join('')}</div>${legend()}`
+const allClips = () => `<table class="stack"><thead><tr><th scope="col">Clip</th><th scope="col">Said to be</th><th scope="col">Result</th><th scope="col">Fingerprint</th></tr></thead><tbody>${clips.map((x, n) =>
+  `<tr><th scope="row">${n + 1}</th><td data-of="Said to be">${LANGUAGE[x.c.language]}</td><td data-of="Result">${x.name}. ${x.why}</td><td data-of="Fingerprint"><code>${x.c.sha256.slice(0, 10)}</code></td></tr>`).join('')}</tbody></table>`
+
+/** The last pay round. A hotkey can only be a speaker or a listener in this run. */
+const shares = final.result.weights, sum = (who: Record<string, number>) => Object.keys(who).reduce((n, w) => n + (shares[w] ?? 0), 0)
+const split = () => { const parts: [string, number][] = [['Speakers', sum(final.result.speakers)], ['Listeners', sum(final.result.listeners)], ['Not earned, not paid', shares[final.facts.burn]]]
+  if (Math.abs(parts.reduce((n, [, x]) => n + x, 0) - 1) > 1e-6) throw new Error('The pay split doesn\'t add up to 1')
+  return `<div class="meter">${parts.map(([name, x], n) => `<p><span>${name}</span><b>${pct(x)}</b></p>${bar(x, n < 2 ? 'true' : 'false')}`).join('')}</div>` }
+const accounts = () => { const sent = entries.find(e => e.kind === 'sent' && e.epoch === final.epoch)!, paid = entries.find(e => e.kind === 'paid' && e.epoch === final.epoch)!
+  return `<table class="stack"><thead><tr><th scope="col">Account</th><th scope="col">Did</th><th scope="col">Votes say</th><th scope="col">Chain paid</th></tr></thead><tbody>${
+  Object.entries(paid.uids).map(([uid, x]) => [sent.hotkeys[uid], x] as const).sort((a, b) => b[1] - a[1]).map(([who, x]) => `<tr><th scope="row"><code>${who.slice(0, 8)}</code></th><td data-of="Did">${
+    who === final.facts.burn ? 'Not earned' : who in final.result.speakers ? 'Spoke' : 'Listened'}</td><td data-of="Votes say">${(shares[who] * 100).toFixed(2)}%</td><td data-of="Chain paid">${(x * 100).toFixed(2)}%</td></tr>`).join('')}</tbody></table>` }
+const about = () => `<table class="stack"><tbody>${[['When', start.at.slice(0, 10)], ['Where', 'A private chain on our own machine. It no longer exists'], ['Accounts', `${final.facts.registered.length}, all made and held by us`],
+  ['Voices', 'Tones made by software'], ['Language rates', 'Made up'], ['Broken on purpose', 'Two of three servers and the validator were killed mid-run'], ['Last fingerprint', `<code>${createHash('sha256').update(read(`evidence/runs/${RUN}/${files[files.length - 1]}`)).digest('hex').slice(0, 12)}</code>`]]
+  .map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>`
+
+/** Lies told on a copy of a published run, and whether the check caught them. */
+const lies = (JSON.parse(read('evidence/attacks/validator.json')) as { lies: { lie: string; caught: boolean }[] }).lies
+const caught = () => `${lies.filter(l => l.caught).length} of ${lies.length}`
+const lieList = () => `<ul class="lies">${[...lies].sort((a, b) => +a.caught - +b.caught).map(l => `<li><i${l.caught ? ' class="yes"' : ''} aria-hidden="true"></i><span>${l.lie}</span><b>${l.caught ? 'Caught' : 'Missed'}</b></li>`).join('')}</ul>`
+
+const BLOCKS: Record<string, () => string> = { attacks, 'all-attacks': allAttacks, languages, limits, listeners, speaker, votes, gap, recorder, small, board, 'all-clips': allClips, split, accounts, about, caught, lies: lieList, 'how-many': () => String(sim.attacks.length),
+  faking: () => meter(PICKS[0][0], 'Cheat'), 'half-pct': () => pct(row('Secret code, 50% of listeners are friends').share_of_honest_pay) + ' to ' + pct(formula.attacks.find(a => a.attack === 'Secret code, 50% of listeners are friends, others press can\'t tell')!.share_of_honest_pay) + ' of honest pay' }
 
 export const site = (): Plugin => ({
   name: 'public-pages',
