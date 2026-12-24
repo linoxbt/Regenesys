@@ -92,6 +92,23 @@ jobs:
       - run: python scripts/local_round.py --open --hard
       - run: scripts/localnet.sh stop
         if: always()
+  image:        # the server as it's hosted: starts on an empty volume, answers, and holds no powers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -q -t server . && docker build -q --build-arg 'EXTRAS=[chain]' -t chain .
+      - run: |
+          docker run -d --name server -p 8000:8000 -v data:/data -e SITE_URL=https://pages.example server
+          for i in $(seq 30); do curl -sf localhost:8000/healthz && break; sleep 1; done
+          docker logs server
+          curl -sf localhost:8000/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/state)" = 403
+          docker exec server grep -E '^(Uid|CapEff|NoNewPrivs)' /proc/1/status
+          docker exec server sh -c '! grep -qP "^Uid:\t0" /proc/1/status && grep -qP "^CapEff:\t0+$" /proc/1/status'
+          docker exec server stat -c '%U %n' /data/app /data/gate1/gate1.sqlite
+          docker restart server && sleep 5 && curl -sf localhost:8000/healthz     # and again on a volume that's in use
+          docker run --rm chain python -c 'import bittensor, chain.seal; import validator.run'
   private:
     runs-on: ubuntu-latest
     timeout-minutes: 5

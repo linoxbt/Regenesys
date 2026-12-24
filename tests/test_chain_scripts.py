@@ -56,3 +56,10 @@ def test_operator_script_asks_before_it_spends(monkeypatch):
 def test_server_does_not_run_as_root():
     text = (SCRIPTS.parent / "Dockerfile").read_text()
     assert "setpriv --reuid=app" in text and "useradd" in text
+
+
+def test_every_test_the_audit_names_exists():
+    audit = (SCRIPTS.parent / "docs" / "AUDIT.md").read_text()
+    here = "".join(p.read_text() for p in (SCRIPTS.parent / "tests").glob("test_*.py"))
+    named = set(re.findall(r"`(test_\w+)`", audit))
+    assert len(named) > 20 and not {n for n in named if f"def {n}(" not in here}

@@ -126,7 +126,9 @@ def test_a_link_is_checked_before_its_upload_is_read(server):
 def test_attack_numbers_on_the_site_come_from_the_results():
     rows = {a["attack"]: a for a in json.loads((ROOT / "evidence/attacks/system.json").read_text())["attacks"]}
     picks = [n.replace("\\'", "'") for n in re.findall(r"^  \['((?:[^'\\]|\\.)+)', '", SITE[SITE.index("const PICKS"):SITE.index("const row")], re.M)]
-    assert len(picks) == 8 and set(picks) <= set(rows)
+    assert set(picks) <= set(rows)
+    # the ones that pay best can't be left out, whichever they turn out to be
+    assert {n for n, a in rows.items() if a["share_of_honest_pay"] > 0.5} <= set(picks)
     assert not re.search(r"\d+(\.\d+)?% of honest", PAGES["cheat"] + PAGES["index"])
     # what beats us can't be left off the page people try first
     assert {n for n, a in rows.items() if a["within_limit"] is False} <= set(picks)

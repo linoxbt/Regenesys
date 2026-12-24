@@ -27,6 +27,8 @@ This isn't legal advice. Have it checked before collecting at scale.
 | Delete removes the voice file | `test_delete_removes_the_voice_and_drops_the_clip` |
 | No names, links or voices in Git | `scripts/check_private.py`, `test_export_holds_no_links_labels_or_voices` |
 | Private storage | A Railway volume only our server can read. Recordings pass through Vercel, which hosts the pages, on the way there. We don't store them on Vercel. The finished session can be downloaded with the operator key, and is deleted from our computers too when someone withdraws |
+| Sealed on the way | On the subnet, everything between our programs is encrypted with keys the chain publishes (`packages/chain/seal.py`) |
+| Not kept for ever | A validator deletes its copy when the person does. If it hears nothing from the person's server for 30 days, it deletes the copy anyway (`VOICE_KEEP_S`) |
 | Paid Google tier only | `benchmark/run_ai.py`. [Google's terms](https://ai.google.dev/gemini-api/terms#data-use-paid) say paid content isn't used to improve products and is logged for a limited time |
 
 If the wording changes, change the version here, in `CONSENT_VERSION` and on the page.
@@ -36,7 +38,7 @@ If the wording changes, change the version here, in `CONSENT_VERSION` and on the
 The app shows its own consent screen, in `web/src/App.tsx`. The promises are the same, with these differences:
 
 - People choose to speak, listen or both, and only see the parts that apply to them.
-- Spoken versions go in the private folder as `station/spoken/consent_ego.mp3` and so on. Until a real speaker records them, no button shows.
+- Spoken versions go in the private folder as `station/spoken/consent_ego.mp3` and so on. Until a real speaker records them, no button shows, and an invitation is refused unless the owner adds `--read-aloud`, which means they will read the words to that person themselves.
 - When a listener deletes their data, answers they'd already finished stay under a random label that points to nobody. Without that, other people's results would change.
 - An unsent recording stays on the person's own phone until we have it. It's removed once it's sent, the round ends or they delete everything.
 
