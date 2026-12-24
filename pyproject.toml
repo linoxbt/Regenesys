@@ -24,7 +24,7 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["core"]
+packages = ["core", "chain"]
 package-dir = { "" = "packages" }
 
 [tool.pytest.ini_options]

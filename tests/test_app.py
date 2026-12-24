@@ -32,6 +32,8 @@ class World:
         self.web = TestClient(make_app(self.station))
         self.folder = folder
 
+    def person(self, token): return self.station.id_of(token)
+
     def call(self, token, method, path, **k):
         return self.web.request(method, "/api/" + path, headers={"Authorization": "Bearer " + token}, **k)
 
@@ -77,7 +79,7 @@ class World:
         for language, n in (("ego", gold), (extra, 8 if extra else 0)):
             if n:
                 g = self.join("recorder", languages=(language,))
-                self.s.trust_as_gold(self.station.id_of(g))
+                self.s.trust_as_gold(self.person(g))
             for _ in range(n):
                 self.s.tick()
                 assert self.speak(g)[1].status_code == 200
@@ -175,7 +177,7 @@ def test_yes_to_everything_loses_trust_even_with_every_picture_right(world, monk
         world.listen(honest), world.listen(yes, says="yes")
     planted = world.rows("SELECT * FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r ON r.task_id=c.round "
                          "WHERE r.language<>s.asked AND s.state='answered' AND s.listener=?", world.station.id_of(yes))
-    assert len(planted) >= sched.MIN_PLANTED
+    assert len(planted) >= scoring.MIN_PLANTED
     with world.s.db() as con:
         gold = world.s.gold(con, "ego")
     assert scoring.trusted(gold[world.station.id_of(honest)]) and not scoring.trusted(gold[world.station.id_of(yes)])

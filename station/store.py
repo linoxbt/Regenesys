@@ -1,7 +1,9 @@
 """A station looks after people: their invite links, consent, tasks and recordings.
 
-It never learns whether an answer was right. The validator gives it tasks and collects results. On a real
-subnet those two talk over signed requests; for now they share a process.
+It never learns whether an answer was right. Validators give it tasks and collect results, over signed requests
+(station/miner_api.py) or, for the hosted app that has no subnet yet, inside one process.
+
+`validator` is the hotkey of whoever gave a task, and "" inside one process. Each sees only its own.
 """
 from __future__ import annotations
 
@@ -16,7 +18,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from core.protocol import Left, ListenResult, ListenTask, Result, SpeakResult, SpeakTask, Task, new_id
+from core.protocol import Hotkey, Left, ListenResult, ListenTask, Result, SpeakResult, SpeakTask, Task, new_id
 
 ROOT = Path(__file__).resolve().parents[1]
 CONSENT_VERSION = "2.1"
@@ -32,6 +34,13 @@ CREATE TABLE clips(id TEXT PRIMARY KEY, task_id TEXT UNIQUE NOT NULL REFERENCES 
 CREATE TABLE redos(task_id TEXT NOT NULL REFERENCES tasks(id), reason TEXT NOT NULL, at REAL NOT NULL);
 CREATE TABLE results(n INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL);
 """
+ADDED = {"people": {"hotkey": "TEXT"}, "tasks": {"validator": "TEXT NOT NULL DEFAULT ''"},
+         "results": {"person": "TEXT", "validator": "TEXT"}}      # a result with no validator is for all of them
+INDEXES = """
+CREATE UNIQUE INDEX IF NOT EXISTS one_hotkey_each ON people(hotkey) WHERE hotkey IS NOT NULL;
+CREATE INDEX IF NOT EXISTS results_for ON results(person, n);
+"""
+MAX_OPEN = 4            # tasks of one kind a validator may have waiting for one person
 
 
 class NotAllowed(Exception):
@@ -73,6 +82,18 @@ def open_database(path: Path, schema: str) -> None:
         con.close()
 
 
+def add_columns(path: Path, added: dict[str, dict[str, str]], more: str = "") -> None:
+    """Bring a database made by an older version up to date. Safe to repeat."""
+    con = sqlite3.connect(path, timeout=20)
+    for table, columns in added.items():
+        have = {c[1] for c in con.execute(f"PRAGMA table_info({table})")}
+        for name, kind in columns.items():
+            if name not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+    con.executescript(more)
+    con.close()
+
+
 def link_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -84,21 +105,27 @@ class Station:
         for name in ("recorded", "to_hear"):
             (self.folder / name).mkdir(exist_ok=True)
         open_database(self.path, SCHEMA)
+        add_columns(self.path, ADDED, INDEXES)
 
     def db(self):
         return transaction(self.path)
 
     # ------------------------------------------------------- the owner's side
 
-    def invite(self, label: str, roles: list[str], languages: list[str]) -> str:
-        """Make a personal link key. Only its hash is kept, so a stolen database opens nobody's page."""
+    def invite(self, label: str, roles: list[str], languages: list[str], hotkey: str | None = None) -> str:
+        """Make a personal link key. Only its hash is kept, so a stolen database opens nobody's page.
+        `hotkey` is their public address on the subnet. The station never holds its private half."""
         if not roles or set(roles) - {"speak", "listen"} or not languages:
             raise ValueError("Roles are speak and listen, with at least one language.")
+        if hotkey is not None:
+            TypeAdapter(Hotkey).validate_python(hotkey)
         token = secrets.token_urlsafe(18)
         with self.db() as con:
-            con.execute("INSERT INTO people(id,link_hash,label,roles,languages) VALUES(?,?,?,?,?)",
+            if hotkey and con.execute("SELECT 1 FROM people WHERE hotkey=?", (hotkey,)).fetchone():
+                raise ValueError("That hotkey already belongs to someone. Each person needs their own.")
+            con.execute("INSERT INTO people(id,link_hash,label,roles,languages,hotkey) VALUES(?,?,?,?,?,?)",
                         (new_id(), link_hash(token), label, json.dumps(sorted(set(roles))),
-                         json.dumps(sorted(set(languages)))))
+                         json.dumps(sorted(set(languages))), hotkey))
         return token
 
     def id_of(self, token: str) -> str:
@@ -106,6 +133,15 @@ class Station:
             return self.person(con, token, agreed=False)["id"]
 
     # --------------------------------------------------- the validator's side
+
+    def by_hotkey(self, hotkey: str) -> str | None:
+        with self.db() as con:
+            p = con.execute("SELECT id FROM people WHERE hotkey=?", (hotkey,)).fetchone()
+            return p and p["id"]
+
+    def sources(self) -> list[str]:
+        """Where results come from. Inside one process it's just here."""
+        return [""]
 
     def roster(self) -> list[dict]:
         """Who has agreed and is still here. No labels."""
@@ -115,7 +151,7 @@ class Station:
                     for p in con.execute("SELECT * FROM people WHERE left_at IS NULL AND id IN "
                                          "(SELECT person FROM consents)")]
 
-    def give(self, task: Task, sound: bytes | None = None) -> bool:
+    def give(self, task: Task, sound: bytes | None = None, validator: str = "") -> bool:
         """Repeating a task is safe. False means that person can't take it."""
         if isinstance(task, ListenTask) and (sound is None or hashlib.sha256(sound).hexdigest() != task.audio_sha256):
             raise ValueError("The recording doesn't match its hash.")
@@ -125,31 +161,40 @@ class Station:
             if p is None or role not in json.loads(p["roles"]) or not con.execute(
                     "SELECT 1 FROM consents WHERE person=?", (task.person,)).fetchone():
                 return False
-            if con.execute("SELECT 1 FROM tasks WHERE id=?", (task.task_id,)).fetchone():
-                return True
+            if old := con.execute("SELECT person, validator FROM tasks WHERE id=?", (task.task_id,)).fetchone():
+                return (old["person"], old["validator"]) == (task.person, validator)
+            if con.execute("SELECT count(*) FROM tasks WHERE person=? AND kind=? AND validator=? AND status='open' AND "
+                           "expires_at>?", (task.person, task.kind, validator, self.now())).fetchone()[0] >= MAX_OPEN:
+                return False
             if sound is not None:
                 self.to_hear(task.task_id).write_bytes(sound)
-            con.execute("INSERT INTO tasks(id,person,kind,body,given_at,expires_at) VALUES(?,?,?,?,?,?)",
-                        (task.task_id, task.person, task.kind, task.model_dump_json(), self.now(), task.expires_at))
+            con.execute("INSERT INTO tasks(id,person,kind,body,given_at,expires_at,validator) VALUES(?,?,?,?,?,?,?)",
+                        (task.task_id, task.person, task.kind, task.model_dump_json(), self.now(), task.expires_at, validator))
             return True
 
-    def results(self, after: int = 0, limit: int = 200) -> list[tuple[int, SpeakResult | ListenResult | Left]]:
+    def results(self, source: str = "", after: int = 0, limit: int = 50,
+                validator: str = "") -> list[tuple[int, SpeakResult | ListenResult | Left]]:
+        """`source` is one person, or "" for everyone here."""
         read = TypeAdapter(Result).validate_json
         with self.db() as con:
-            return [(r["n"], read(r["body"])) for r in
-                    con.execute("SELECT * FROM results WHERE n>? ORDER BY n LIMIT ?", (after, limit))]
+            return [(r["n"], read(r["body"])) for r in con.execute(
+                "SELECT n, body FROM results WHERE n>? AND (?='' OR person=?) AND (validator IS NULL OR validator=?) "
+                "ORDER BY n LIMIT ?", (after, source, source, validator, limit))]
 
-    def clip(self, clip_id: str) -> bytes | None:
+    def clip(self, source: str, clip_id: str, validator: str = "") -> bytes | None:
+        """None means it's gone, or was never theirs to have."""
         with self.db() as con:
-            if not con.execute("SELECT 1 FROM clips WHERE id=?", (clip_id,)).fetchone():
+            if not con.execute("SELECT 1 FROM clips c JOIN tasks t ON t.id=c.task_id WHERE c.id=? AND (?='' OR t.person=?) "
+                               "AND t.validator=?", (clip_id, source, source, validator)).fetchone():
                 return None
         path = self.recorded(clip_id)
         return path.read_bytes() if path.exists() else None
 
-    def cancel(self, task_id: str) -> None:
+    def cancel(self, person: str, task_id: str, validator: str = "") -> None:
         """A clip was withdrawn or a seat was filled. The listener's copy goes at once."""
         with self.db() as con:
-            if con.execute("UPDATE tasks SET status='cancelled' WHERE id=? AND status='open'", (task_id,)).rowcount:
+            if con.execute("UPDATE tasks SET status='cancelled' WHERE id=? AND person=? AND validator=? AND status='open'",
+                           (task_id, person, validator)).rowcount:
                 self.to_hear(task_id).unlink(missing_ok=True)
 
     # ------------------------------------------------------ the person's side
@@ -210,7 +255,8 @@ class Station:
 
     def _finish(self, con, task_id: str, status: str, result: SpeakResult | ListenResult) -> None:
         con.execute("UPDATE tasks SET status=? WHERE id=?", (status, task_id))
-        con.execute("INSERT INTO results(body) VALUES(?)", (result.model_dump_json(),))
+        con.execute("INSERT INTO results(body,person,validator) SELECT ?, person, validator FROM tasks WHERE id=?",
+                    (result.model_dump_json(), task_id))
 
     def speak_task(self, token: str, task_id: str) -> SpeakTask | None:
         """None means it was already answered or ran out of time, so there's nothing to store."""
@@ -281,6 +327,6 @@ class Station:
             con.execute("DELETE FROM consents WHERE person=?", (p["id"],))
             con.execute("UPDATE people SET left_at=?, label='deleted', last_seen=0 WHERE id=?", (self.now(), p["id"]))
             if told:
-                con.execute("INSERT INTO results(body) VALUES(?)", (Left(person=p["id"]).model_dump_json(),))
+                con.execute("INSERT INTO results(body,person) VALUES(?,?)", (Left(person=p["id"]).model_dump_json(), p["id"]))
         for f in files:
             f.unlink(missing_ok=True)
