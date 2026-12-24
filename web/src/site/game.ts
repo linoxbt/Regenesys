@@ -65,7 +65,7 @@ export function game(root: HTMLElement, tape?: Tape) {
         const s = (Date.now() - from) / 1000, far = Math.min(1, s / MAX_S), loud = level(), i = Math.min(BARS - 1, Math.floor(far * BARS))
         levels[i] = Math.max(levels[i] ?? .04, loud); paint(canvas, levels, far); tape?.voice(far, Math.max(.04, loud))
         root.style.setProperty('--level', loud.toFixed(2))
-        key.querySelector('span')!.textContent = `${Math.floor(s)} s. Let go to finish`
+        key.querySelector('span')!.textContent = `${Math.floor(s)} s. ${s < MIN_S ? 'Keep going' : 'Let go to finish'}`
         s >= MAX_S ? stop() : requestAnimationFrame(frame)
       }
       frame()
