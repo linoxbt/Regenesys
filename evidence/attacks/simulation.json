@@ -1,0 +1,158 @@
+{
+ "kind": "SIMULATION, no people took part",
+ "seed": 20261224,
+ "clips_per_row": 30000,
+ "assumptions": {
+  "honest_listener": {
+   "right": 0.9,
+   "wrong": 0.05,
+   "yes": 0.97
+  },
+  "pool": 60,
+  "audit_rate": 0.15,
+  "clips_per_epoch": 10,
+  "choices": 6,
+  "panel": 5,
+  "quorum": 4
+ },
+ "honest_speaker": {
+  "points_per_clip": 0.6947,
+  "pass_rate": 0.9155
+ },
+ "attacks": [
+  {
+   "attack": "Secret code, 0% of listeners are friends, others press can't tell",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.0,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.0
+  },
+  {
+   "attack": "Secret code, 10% of listeners are friends, others press can't tell",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.0003,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.0004
+  },
+  {
+   "attack": "Secret code, 20% of listeners are friends, others press can't tell",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.0053,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.0058
+  },
+  {
+   "attack": "Secret code, 30% of listeners are friends, others press can't tell",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.0284,
+   "limit": 0.1,
+   "within_limit": true,
+   "pass_rate": 0.0297
+  },
+  {
+   "attack": "Secret code, 40% of listeners are friends, others press can't tell",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.0797,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.089
+  },
+  {
+   "attack": "Secret code, 50% of listeners are friends, others press can't tell",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.1505,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.1863
+  },
+  {
+   "attack": "Secret code, 30% friends, others always guess",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.0832,
+   "limit": 0.1,
+   "within_limit": true,
+   "pass_rate": 0.0946
+  },
+  {
+   "attack": "Secret code, 3 friends in a pool of only 10 listeners",
+   "defence": "Random panels, one vote per coldkey, 4 of 5, re-listens",
+   "share_of_honest_pay": 0.0023,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.0026
+  },
+  {
+   "attack": "Hausa for the Eggon rate, no friends",
+   "defence": "Listeners mark the language",
+   "share_of_honest_pay": 0.0,
+   "limit": 0.05,
+   "within_limit": true,
+   "pass_rate": 0.0
+  },
+  {
+   "attack": "Hausa for the Eggon rate, 30% friends",
+   "defence": "Listeners mark the language",
+   "share_of_honest_pay": 0.0384,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.0406
+  },
+  {
+   "attack": "Old clip sent again, caught by hash or fingerprint",
+   "defence": "Duplicate check",
+   "share_of_honest_pay": 0.0,
+   "limit": 1e-09,
+   "within_limit": true,
+   "pass_rate": 0.0
+  },
+  {
+   "attack": "Old clip sent again, duplicate check fails",
+   "defence": "New pictures every round",
+   "share_of_honest_pay": 0.0037,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.0037
+  },
+  {
+   "attack": "Saying \"picture two\"",
+   "defence": "Picture order differs per listener",
+   "share_of_honest_pay": 0.0034,
+   "limit": null,
+   "within_limit": null,
+   "pass_rate": 0.0035
+  },
+  {
+   "attack": "Mumbling to confuse AI",
+   "defence": "AI isn't scored per clip",
+   "share_of_honest_pay": 0.0596,
+   "limit": 1.0,
+   "within_limit": true,
+   "pass_rate": 0.0655
+  },
+  {
+   "attack": "Listener clicking at random",
+   "defence": "Gold rounds",
+   "share_of_honest_pay": 0.0,
+   "limit": 0.01,
+   "within_limit": true
+  }
+ ],
+ "formula_check": {
+  "four_pictures_must_guess": 0.1578,
+  "six_pictures_must_guess": 0.1005,
+  "honest_press_cant_tell": 0.0308
+ },
+ "picking_without_hearing": {
+  "spec_literal": 0.9196,
+  "ours": 0.1636,
+  "chance": 0.1667
+ },
+ "not_solved": [
+  "One person holding many coldkeys counts as many friends in the rows above.",
+  "A cloned or synthetic voice that carries the right meaning would pass.",
+  "Friends who are honest on gold rounds keep their own listening pay."
+ ]
+}
