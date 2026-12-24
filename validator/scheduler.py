@@ -35,10 +35,14 @@ GOLD_DELAY_S = 300          # a known-answer clip comes at some moment up to thi
 CLIP_WAIT_S = 7 * 24 * 3600 # a clip too few people came to hear is let go. Those who did are paid
 VOICE_KEEP_S = 30 * 24 * 3600   # without word from someone's station for this long, their voice goes. They may have asked it to
 # In the open app anyone can start speaking before there's anyone to listen, or any known answer to check listeners with.
-OWN_WAITING = 10            # someone's recordings in one language that nobody has judged yet. Then they wait for listeners
-ALL_WAITING = 1000          # and everybody's together, so strangers can't fill the disk
+# These hold back only people who joined by themselves. Someone invited can always go on, unless the disk is nearly full.
+OWN_WAITING = 10            # someone's recordings in one language still short of listeners. Then they wait
+CROWDED, FEW = 500, 2       # with this many waiting over everybody, each may have only a few, so a crowd of fake accounts
+ALL_WAITING = 1500          # can't use up everyone's room. At this many it stops
+A_DAY, COPIES = 60, 5       # recordings, and copies of old ones, somebody may send in a day
 OPEN_WAIT_S = 30 * 24 * 3600
-FREE_BYTES = 500 * 1024 * 1024
+MB = 1024 * 1024
+FREE, FREE_JOINED = (0.05, 200 * MB), (0.25, 1000 * MB)     # share of the disk kept clear, and never more than this. The 20-clip test is on it too
 MAX_REPORTS = 5             # a day from one person. Past that their reports stop hiding clips until the owner looks
 MAX_SKIPS = 40              # rounds an hour someone may skip, so nobody shops for easy pictures
 
@@ -69,6 +73,7 @@ CREATE TABLE IF NOT EXISTS heard_from(person TEXT PRIMARY KEY, at REAL NOT NULL)
 CREATE INDEX IF NOT EXISTS seats_of ON seats(listener, asked, purpose, state);
 CREATE INDEX IF NOT EXISTS seats_open ON seats(state) WHERE state='open';
 CREATE INDEX IF NOT EXISTS clips_by ON clips(status);
+CREATE INDEX IF NOT EXISTS rounds_of ON rounds(speaker, state);
 """
 ADDED = {"clips": {"held": "INTEGER NOT NULL DEFAULT 0",      # 1: reported, nobody hears it. 2: the owner said it's fine
                    "audit_at": "REAL", "retired": "INTEGER NOT NULL DEFAULT 0", "retired_epoch": "INTEGER"}}
@@ -96,7 +101,7 @@ class Scheduler:
         self.bin = Bin(self.path, self.folder)
         with self.db() as con:
             con.execute("INSERT OR IGNORE INTO heard_from SELECT DISTINCT speaker, ? FROM rounds", (self.now(),))
-        self.tidied = float("-inf")
+        self.tidied = self.warned = float("-inf")
         self.stopped: dict[str, int] = {}       # times our decoder was stopped on a clip. After a few, the clip is to blame
 
     def db(self):
@@ -302,7 +307,7 @@ class Scheduler:
         con.execute("DELETE FROM gold_speakers WHERE person=?", (person,))
         con.execute("DELETE FROM owners WHERE person=?", (person,))
         con.execute("DELETE FROM heard_from WHERE person=?", (person,))
-        con.execute("DELETE FROM reports WHERE person=?", (person,))
+        con.execute("UPDATE reports SET person=? WHERE person=?", (nobody, person))      # the owner still has to hear it
 
     def _let_go(self, con) -> None:
         """Voices we have no more reason to hold: too few people came to hear them, or their station has gone quiet."""
@@ -395,7 +400,7 @@ class Scheduler:
             ears = sum("listen" in x["roles"] and language in x["languages"] for x in here)
             unheard = con.execute("SELECT count(*) FROM clips c JOIN rounds r ON r.task_id=c.round WHERE status='waiting' "
                                   "AND language=?", (language,)).fetchone()[0]
-            if not is_gold and (self._full(con, p["person"], language) if self.open_doors else unheard >= max(PANEL, 3 * ears)):
+            if not is_gold and (self._full(con, p, language) if self.open_doors else unheard >= max(PANEL, 3 * ears)):
                 continue        # don't ask for speech nobody is free to check
             while True:
                 r = scenes.make_round(self.rng)
@@ -406,10 +411,26 @@ class Scheduler:
                         (new_id(), language, json.dumps([vars(s) for s in r.scenes]), r.target, p["person"],
                          self.now(), self.now() + SPEAK_S))
 
-    def _full(self, con, person: str, language: str) -> bool:
-        waiting = con.execute("SELECT count(*) AS n, coalesce(sum(speaker=? AND language=?),0) AS own FROM clips c JOIN rounds r "
-                              "ON r.task_id=c.round WHERE status='waiting'", (person, language)).fetchone()
-        return waiting["own"] >= OWN_WAITING or waiting["n"] >= ALL_WAITING or shutil.disk_usage(self.folder).free < FREE_BYTES
+    def _full(self, con, p: dict, language: str) -> bool:
+        disk = shutil.disk_usage(self.folder)
+        joined = p.get("joined", False)
+        share, most = FREE_JOINED if joined else FREE
+        if disk.free < min(disk.total * share, most):
+            if self.now() - self.warned > 3600:
+                logging.error("The disk is nearly full, so some or all speakers get no new pictures. Make it bigger")
+                self.warned = self.now()
+            return True
+        if not joined:
+            return False
+        day = con.execute("SELECT count(*) AS n, coalesce(sum(status='duplicate'),0) AS copies FROM rounds r JOIN clips c ON c.round=r.task_id "
+                          "WHERE speaker=? AND c.at>?", (p["person"], self.now() - 86400)).fetchone()
+        if day["n"] >= A_DAY or day["copies"] >= COPIES:
+            return True
+        # A clip that as many strangers have heard as ever will isn't holding anybody up
+        own = con.execute(f"SELECT count(*) FROM rounds r JOIN clips c ON c.round=r.task_id WHERE speaker=? AND language=? AND "
+                          f"c.status='waiting' AND {self.EARS}<?", (p["person"], language, PANEL)).fetchone()[0]
+        everyone = con.execute("SELECT count(*) FROM clips WHERE status='waiting'").fetchone()[0]
+        return everyone >= ALL_WAITING or own >= (FEW if everyone >= CROWDED else OWN_WAITING)
 
     def _teach(self, con, p: dict) -> None:
         """Known-answer clips for anyone who hasn't earned trust in a language yet, has lost it, or hasn't been checked for a
@@ -454,12 +475,14 @@ class Scheduler:
         owners = {r["person"]: r["owner"] for r in con.execute("SELECT * FROM owners")}
         for c in con.execute(self.OPEN + " ORDER BY c.at, c.rowid").fetchall():
             purpose, gold = "panel" if c["status"] == "waiting" else "audit", self.gold(con, c["language"])
+            able = [p["person"] for p in here if c["language"] in p["languages"] and self._ready(con, p["person"], c["language"])]
+            if not able:
+                continue
             seats = con.execute("SELECT * FROM seats WHERE clip=?", (c["id"],)).fetchall()
             held = sum(s["state"] == "open" and s["purpose"] == purpose for s in seats)
             need = PANEL - held - len(counted_votes(c["owner"], self.votes(con, c["id"], purpose), gold))
             used = {owners.get(s["listener"], s["listener"]) for s in seats if s["state"] != "closed"} | {c["owner"]} | self._came_back(con, c["id"])
             lapsed = {s["listener"] for s in seats if s["state"] == "closed"}
-            able = [p["person"] for p in here if c["language"] in p["languages"] and self._ready(con, p["person"], c["language"])]
             self.rng.shuffle(able)
             able.sort(key=lambda x: x in lapsed)        # someone who already let this one run out goes last
             for person in able:
@@ -590,12 +613,13 @@ class Scheduler:
                 "FROM clips c JOIN rounds r ON r.task_id=c.round LEFT JOIN seats s ON s.clip=c.id AND s.state='answered' "
                 "WHERE r.speaker=? GROUP BY c.id", (person,))}
 
-    def report(self, person: str, task_id: str) -> None:
-        """A listener says a recording shouldn't be here. Nobody else hears it until the owner has."""
+    def report(self, person: str, task_id: str) -> bool:
+        """A listener says a recording shouldn't be here. True if nobody else hears it until the owner has. One person's sixth
+        report in a day only goes on the owner's list, or anyone could hide everything."""
         with self.db() as con:
             s = con.execute("SELECT clip FROM seats WHERE task_id=? AND listener=?", (task_id, person)).fetchone()
             if s is None:
-                return
+                return False
             con.execute("INSERT OR IGNORE INTO reports VALUES(?,?,?)", (s["clip"], person, self.now()))
             self._close(con, task_id)
             con.execute("DELETE FROM seats WHERE task_id=?", (task_id,))
@@ -603,10 +627,11 @@ class Scheduler:
                         "SELECT ?, ?, ?, 'reported', language, '[]', ?, ?, 1, 'answered' FROM clips c JOIN rounds r ON r.task_id=c.round "
                         "WHERE c.id=?", (new_id(), s["clip"], person, self.now(), self.now(), s["clip"]))    # so it never comes back to them
             if con.execute("SELECT count(*) FROM reports WHERE person=? AND at>?", (person, self.now() - 86400)).fetchone()[0] > MAX_REPORTS:
-                return
+                return con.execute("SELECT held FROM clips WHERE id=?", (s["clip"],)).fetchone()["held"] == 1
             if con.execute("UPDATE clips SET held=1 WHERE id=? AND held=0", (s["clip"],)).rowcount:
                 for other in con.execute("SELECT task_id FROM seats WHERE clip=? AND state='open'", (s["clip"],)).fetchall():
                     self._close(con, other["task_id"])
+            return con.execute("SELECT held FROM clips WHERE id=?", (s["clip"],)).fetchone()["held"] == 1
 
     def reported(self) -> list[dict]:
         """For the owner: what's hidden and waiting for a decision, oldest first."""

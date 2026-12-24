@@ -77,7 +77,7 @@ def join_subnet(station: Station, network: str, netuid: int, host: str, port: in
     chain = connect(network, netuid)
     subnet = Watcher(lambda: read(chain, netuid), every=5 if network == "local" else 60)
     app = make_miner_app(station, subnet, Nonces(station.folder / "nonces.sqlite"), set(validators), station_key(station))
-    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, access_log=False, server_header=False, limit_concurrency=64))
+    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, access_log=False, server_header=False, limit_concurrency=128))
     threading.Thread(target=server.run, daemon=True).start()
     return lambda hotkey: earned_by(subnet, hotkey)
 

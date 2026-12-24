@@ -5,7 +5,8 @@ import { m, type Screen } from './words'
 const saved = () => { try { return localStorage.getItem('me') ?? '' } catch { return '' } }
 export const key = location.hash.slice(1) || saved()
 export const cameBack = !location.hash && !!key
-export function forget() { try { localStorage.removeItem('me') } catch { /* nothing was kept */ } }
+/** Only if it's this person's. Somebody else on the same phone may have theirs here, and it's their only way back. */
+export function forget() { try { if (saved() === key) localStorage.removeItem('me') } catch { /* nothing was kept */ } }
 /** Opens the app again from the top, as this person, or as nobody yet. */
 export function enter(place: string, who = '') {
   try { if (who) localStorage.setItem('me', who) } catch { /* private window: the address still holds the key */ }
@@ -84,7 +85,7 @@ async function call<T>(path: string, init: RequestInit, ms: number, read: (r: Re
 }
 
 const json = (r: Response) => r.json()
-type Done = { ok: true; counted?: boolean }
+type Done = { ok: true; counted?: boolean; hidden?: boolean }
 
 /** `seen` is the mark on the last state we got. Null means nothing has changed, so the pictures aren't sent again. */
 export const getState = async (seen = ''): Promise<State | null> => {

@@ -143,13 +143,14 @@ The most important part. It has to mean the same as the English.
 | Report this recording? | 要举报这段录音吗？ | |
 | Start again | 重新开始 | |
 | Thank you. Nobody else will hear it until we've checked it. | 谢谢。在我们检查之前，不会再有人听到它。 | |
+| Thank you. We'll listen to it. | 谢谢。我们会听一下。 | |
 | That's plenty for now | 现在已经足够了 | |
 | Too many people are joining right now. Please try again in an hour. | 现在加入的人太多。请一小时后再试。 | |
 | Waiting for listeners | 正在等待听众 | |
 | We couldn't use this one. | 这段录音我们无法使用。 | |
 | Which language do you speak? | 您说哪种语言？ | |
 | Yes, report it | 是，举报 | |
-| You get more pictures once people have listened to these. | 等大家听过这些之后，您会得到更多图片。 | |
+| You can record more later. | 您稍后可以继续录音。 | |
 | You need an invitation to take part. | 您需要邀请才能参加。 | |
 
 ## 3. The website

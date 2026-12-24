@@ -19,8 +19,16 @@ The owner said it plainly: they had asked for languages people can speak, and go
 - Leaving and coming back gave a second vote on a clip
 - The rest is in `docs/AUDIT.md`
 
+**Fixed, from a third review of the open app only**
+
+- 70 half-sent recordings took the server from 64 MB to 456 MB, near its 500 MB limit. The same attack now ends at 78 MB
+- Small sounds that are slow to decode held up every page, the 20-clip test included. Other pages now answer at once
+- Speakers would have been stuck for 30 days after ten recordings, however many strangers had heard them
+- Nine more, all in `docs/AUDIT.md`
+
 **Decided**
 
+- People who join by themselves are held back when it's crowded. Invited people aren't
 - Early listens, before a language has known answers, never count. Speakers still see how they did
 - The doors stay shut on the server until the owner sets `OPEN=yes`
 - No pay in the open app, and it says so before anyone starts

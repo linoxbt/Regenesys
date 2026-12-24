@@ -5,12 +5,15 @@ import asyncio
 import re
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 
 SMALL = 16 * 1024           # every request but a recording fits in this many times over
 DECODING = 2                # recordings being decoded at once, over everybody
 PER_HOUR = 60               # recordings that arrive from one link. Honest work is a few a minute at most
 QUIET_S = 20                # an upload that sends nothing for this long is dropped, so the phone can start again
+UPLOAD_S = 110              # and the whole of it may take this long. The phone gives up at two minutes
+ROOM = 32 * 1024 * 1024     # half-arrived recordings held in memory, over everybody. A real one is about 120 KB
+WORK_S = 60                 # decoding time one link may use in an hour. An honest recording takes well under a second
 
 
 # The only addresses a big body may go to: the 20-clip test's, and the app's. Matching any path with "clip" in it let a
@@ -65,7 +68,7 @@ class Busy(Exception):
 class Arrivals:
     """How many people may start by themselves in an hour: from one network, and in all. Many phones share one address on
     mobile data, so the first is generous. Kept in memory only, so no address is ever written down."""
-    def __init__(self, now=time.monotonic, network: int = 40, everyone: int = 300):
+    def __init__(self, now=time.monotonic, network: int = 40, everyone: int = 2000):
         self.now, self.lock, self.most, self.everyone = now, threading.Lock(), network, everyone
         self.at: list[tuple[float, str]] = []
 
@@ -82,15 +85,19 @@ class Uploads:
     def __init__(self, now=time.monotonic):
         self.now, self.lock, self.decoding = now, threading.Lock(), threading.BoundedSemaphore(DECODING)
         self.at: dict[str, list[float]] = {}
+        self.work: dict[str, list[tuple[float, float]]] = {}
         self.busy: set[str] = set()
+        self.held = 0
 
     @contextmanager
     def one(self, who: str):
         """Held from the first byte, so one link can't fill memory with half-sent recordings either."""
         with self.lock:
             recent = [t for t in self.at.get(who, []) if t > self.now() - 3600]
-            if who in self.busy or len(recent) >= PER_HOUR:
+            work = [(t, s) for t, s in self.work.get(who, []) if t > self.now() - 3600]
+            if who in self.busy or len(recent) >= PER_HOUR or sum(s for _, s in work) > WORK_S:
                 raise Busy
+            self.work[who] = work
             self.at[who] = recent
             self.busy.add(who)
         try:
@@ -102,25 +109,41 @@ class Uploads:
     async def read(self, who: str, request, most: int) -> bytes | None:
         """The whole recording, or None if it's too big. One that broke off halfway doesn't count towards the hour, because
         a bad signal used to lock people out."""
-        raw, chunks = bytearray(), request.stream().__aiter__()
-        while True:
-            try:
-                raw += await asyncio.wait_for(chunks.__anext__(), QUIET_S)
-            except StopAsyncIteration:
-                break
-            except asyncio.TimeoutError:
-                raise Busy from None
-            if len(raw) > most:
-                return None
-        with self.lock:
-            self.at[who].append(self.now())
-        return bytes(raw)
+        raw, chunks, end = bytearray(), request.stream().__aiter__(), time.monotonic() + UPLOAD_S
+        try:
+            while True:
+                try:
+                    chunk = await asyncio.wait_for(chunks.__anext__(), min(QUIET_S, max(0.01, end - time.monotonic())))
+                except StopAsyncIteration:
+                    break
+                except asyncio.TimeoutError:
+                    raise Busy from None
+                if len(raw) + len(chunk) > most:
+                    return None
+                with self.lock:
+                    if self.held + len(chunk) > ROOM:
+                        raise Busy
+                    self.held += len(chunk)
+                raw += chunk
+            with self.lock:
+                self.at[who].append(self.now())
+            return bytes(raw)
+        finally:
+            with self.lock:
+                self.held -= len(raw)
 
-    @contextmanager
-    def decode(self):
-        if not self.decoding.acquire(timeout=20):
-            raise Busy
+    @asynccontextmanager
+    async def turn(self, who: str):
+        """Wait to be decoded without holding a thread. Every request shares those, so a queue here used to stop them all."""
+        end = time.monotonic() + QUIET_S
+        while not self.decoding.acquire(blocking=False):
+            if time.monotonic() > end:
+                raise Busy
+            await asyncio.sleep(0.05)
+        began = time.monotonic()
         try:
             yield
         finally:
             self.decoding.release()
+            with self.lock:
+                self.work.setdefault(who, []).append((self.now(), time.monotonic() - began))

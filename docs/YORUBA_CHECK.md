@@ -143,13 +143,14 @@ The most important part. It has to mean the same as the English.
 | Report this recording? | Ṣé ẹ fẹ́ fi ẹjọ́ ohùn yìí sùn? | |
 | Start again | Bẹ̀rẹ̀ lẹ́ẹ̀kan sí i | |
 | Thank you. Nobody else will hear it until we've checked it. | Ẹ ṣé. Kò sí ẹlòmíràn tó máa gbọ́ ọ títí a ó fi yẹ̀ ẹ́ wò. | |
+| Thank you. We'll listen to it. | Ẹ ṣé. A óò gbọ́ ọ. | |
 | That's plenty for now | Èyí tó fún báyìí | |
 | Too many people are joining right now. Please try again in an hour. | Àwọn ènìyàn tó ń wọlé báyìí ti pọ̀ jù. Ẹ jọ̀ọ́ ẹ tún gbìyànjú ní wákàtí kan sí i. | |
 | Waiting for listeners | Ó ń dúró de àwọn olùgbọ́ | |
 | We couldn't use this one. | A kò lè lo èyí. | |
 | Which language do you speak? | Èdè wo ni ẹ ń sọ? | |
 | Yes, report it | Bẹ́ẹ̀ ni, fi ẹjọ́ sùn | |
-| You get more pictures once people have listened to these. | Ẹ óò rí àwòrán sí i lẹ́yìn tí àwọn ènìyàn bá ti gbọ́ ìwọ̀nyí. | |
+| You can record more later. | Ẹ lè gba ohùn sílẹ̀ sí i nígbà tó bá yá. | |
 | You need an invitation to take part. | Ẹ nílò ìpè láti kópa. | |
 
 ## 3. The website

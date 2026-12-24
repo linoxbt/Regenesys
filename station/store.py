@@ -43,6 +43,7 @@ INDEXES = """
 CREATE TABLE IF NOT EXISTS to_delete(name TEXT PRIMARY KEY);
 CREATE UNIQUE INDEX IF NOT EXISTS one_hotkey_each ON people(hotkey) WHERE hotkey IS NOT NULL;
 CREATE INDEX IF NOT EXISTS results_for ON results(person, n);
+CREATE INDEX IF NOT EXISTS consents_of ON consents(person);
 UPDATE people SET label='' WHERE label NOT IN ('', 'deleted');
 """
 # Somebody with a hotkey is on the subnet, and must have agreed to the words that say their results are published.
@@ -249,8 +250,9 @@ class Station:
         """Change the two answers about sharing. What they agreed to, and in which words, stays as it was."""
         with self.db() as con:
             p = self.person(con, token)
-            con.execute("INSERT INTO consents SELECT person, version, ?, ?, screen, ? FROM consents WHERE person=? "
-                        "ORDER BY at DESC, rowid DESC LIMIT 1", (public_demo, research, self.now(), p["id"]))
+            now = con.execute("SELECT * FROM consents WHERE person=? ORDER BY at DESC, rowid DESC", (p["id"],)).fetchone()
+            if (now["public_demo"], now["research"]) != (public_demo, research):
+                con.execute("INSERT INTO consents VALUES(?,?,?,?,?,?)", (p["id"], now["version"], public_demo, research, now["screen"], self.now()))
 
     def mine(self, token: str, limit: int = 100) -> list[dict]:
         """This person's own recordings, newest first."""
@@ -323,7 +325,7 @@ class Station:
         """Who has agreed and is still here. No labels."""
         with self.look() as con:
             return [{"person": p["id"], "roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
-                     "last_seen": p["last_seen"]}
+                     "last_seen": p["last_seen"], "joined": p["joined_at"] is not None}
                     for p in con.execute("SELECT * FROM people WHERE left_at IS NULL AND " + AGREED)]
 
     def give(self, task: Task, sound: bytes | None = None, validator: str = "") -> bool:
@@ -400,8 +402,11 @@ class Station:
             p = self.person(con, token, agreed=False)
             if p["left_at"] is not None:
                 raise NotAllowed("You deleted your data. Ask for a new link to start again.")
-            con.execute("INSERT INTO consents VALUES(?,?,?,?,?,?)",
-                        (p["id"], SUBNET_CONSENT_VERSION if p["hotkey"] else CONSENT_VERSION, public_demo, research, screen, self.now()))
+            said = SUBNET_CONSENT_VERSION if p["hotkey"] else CONSENT_VERSION, public_demo, research, screen
+            last = con.execute("SELECT version, public_demo, research, screen FROM consents WHERE person=? ORDER BY at DESC, rowid DESC",
+                               (p["id"],)).fetchone()
+            if last is None or tuple(last) != said:         # saying the same again changes nothing, however often
+                con.execute("INSERT INTO consents VALUES(?,?,?,?,?,?)", (p["id"], *said, self.now()))
             con.execute("UPDATE people SET last_seen=? WHERE id=?", (self.now(), p["id"]))
 
     def state(self, token: str) -> dict:
@@ -431,7 +436,7 @@ class Station:
                 "SELECT kind, count(*) AS n FROM tasks WHERE person=? AND status='done' GROUP BY kind", (p["id"],))}
             for kind in out["roles"]:
                 t = con.execute("SELECT body FROM tasks WHERE person=? AND kind=? AND status='open' AND expires_at>? AND "
-                                "json_extract(body,'$.language') IN (SELECT value FROM json_each(?)) ORDER BY given_at, rowid LIMIT 1", (p["id"], kind, now, p["languages"])).fetchone()
+                                "(kind='listen' OR json_extract(body,'$.language') IN (SELECT value FROM json_each(?))) ORDER BY given_at, rowid LIMIT 1", (p["id"], kind, now, p["languages"])).fetchone()
                 out[kind] = {"done": done.get(kind, 0), "task": json.loads(t["body"]) if t else None}
             return out
 

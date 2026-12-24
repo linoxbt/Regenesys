@@ -3,7 +3,7 @@ import { getSound, post, Refused, type Task } from './api'
 import { Big, picture, Pictures, Player, Problem, Small, smoothly, Title } from './ui'
 import { m, t } from './words'
 
-export function Listen({ task, language, done, next, reported }: { task: Task; language: string; done: number; next: (late?: boolean) => void; reported?: () => void }) {
+export function Listen({ task, language, done, next, reported }: { task: Task; language: string; done: number; next: (late?: boolean) => void; reported?: (hidden: boolean) => void }) {
   const [sound, setSound] = useState<Blob | null>(null), [heard, setHeard] = useState(false), [problem, setProblem] = useState('')
   const [pick, setPick] = useState<number | null | undefined>(undefined), [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false), from = useRef(Date.now()), [turn, setTurn] = useState(0)
@@ -27,7 +27,7 @@ export function Listen({ task, language, done, next, reported }: { task: Task; l
 
   function report() {
     setBusy(true); setProblem('')
-    post('report', { task_id: task.task_id }).then(reported, failed)
+    post('report', { task_id: task.task_id }).then(r => reported?.(!!r.hidden), failed)
   }
 
   if (asking) return <>

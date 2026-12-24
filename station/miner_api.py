@@ -24,13 +24,13 @@ from core.protocol import MAX_REQUEST, MAX_RESULTS, GiveTask, Health, Id, Left, 
 from station.store import Station
 
 
-UNPROVEN = 8            # bodies being read at once from callers who haven't proved who they are
+UNPROVEN, EACH = 64, 16 # bodies being read at once from callers who haven't proved who they are, and from one address
 BODY_S = 15             # and how long each may take
 
 
 def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, validators: set[str], key: seal.StationKey) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    reading = asyncio.Semaphore(UNPROVEN)
+    reading: dict[str, int] = {}
 
     @app.middleware("http")
     async def sealed(request: Request, call_next):
@@ -65,13 +65,20 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, valid
         if person is None:
             raise HTTPException(401, "Not signed for anyone here.")
         # Anyone can write a trusted validator's address in a header, so only a few of these are held in memory at a time
-        if reading.locked():
-            raise HTTPException(503, "Busy. Try again shortly.")
-        async with reading:
+        body = bytearray()
+        if request.method != "GET":         # asking for news has no body, so nobody can crowd that out
+            where = request.client.host if request.client else ""
+            if sum(reading.values()) >= UNPROVEN or reading.get(where, 0) >= EACH:
+                raise HTTPException(503, "Busy. Try again shortly.")
+            reading[where] = reading.get(where, 0) + 1
             try:
                 body = await asyncio.wait_for(whole(request), BODY_S)
             except asyncio.TimeoutError:
                 raise HTTPException(408, "Too slow.") from None
+            finally:
+                reading[where] -= 1
+                if not reading[where]:
+                    del reading[where]
         path = request.scope["raw_path"].decode("ascii", "replace")     # as sent, before anything decodes it
         if request.scope["query_string"]:
             path += "?" + request.scope["query_string"].decode("ascii", "replace")

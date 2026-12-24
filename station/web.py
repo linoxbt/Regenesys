@@ -221,20 +221,23 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     @app.post("/api/report")
     def report(token: Token, body: TaskOnly):
         """A listener says a recording shouldn't be here."""
+        hidden = False
         if scheduler:
             person, task = station.id_of(token), station.listen_task(token, body.task_id)
-            scheduler.report(person, task)
+            hidden = scheduler.report(person, task)
             station.cancel(person, task)
-        return {"ok": True}
+        return {"ok": True, "hidden": hidden}
 
     @app.post("/api/clip/{task_id}")
     async def clip(token: Token, task_id: Id, request: Request):
-        await run_in_threadpool(station.state, token)       # no valid link, no upload
+        await run_in_threadpool(station.state, token)       # they're here
+        await run_in_threadpool(station.speak_task, token, task_id)     # only for a picture they agreed to describe
         with uploads.one(token):
-            raw = await uploads.read(token, request, audio.MAX_UPLOAD)
+            raw = await uploads.read(token, request, audio.MAX_APP_UPLOAD)
             if raw is None:
                 return JSONResponse({"detail": "That recording is too big. Please keep it short.", "record_again": True}, 413)
-            return await run_in_threadpool(save, token, task_id, raw)
+            async with uploads.turn(token):
+                return await run_in_threadpool(save, token, task_id, raw)
 
     def save(token: str, task_id: str, raw: bytes):
         task = station.speak_task(token, task_id)
@@ -242,8 +245,7 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
             # Already have it, or its time ran out. Either way the phone can let go of its copy, but it's told which.
             return {"ok": True, "counted": station.has_clip(token, task_id)}
         try:
-            with uploads.decode():
-                a = audio.process(raw)
+            a = audio.process(raw)
             problem = a.problem(task.min_s, task.max_s)
         except audio.Unwell:
             raise Busy from None

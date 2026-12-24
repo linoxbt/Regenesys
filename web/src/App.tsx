@@ -95,7 +95,7 @@ export function App() {
     if (moving || (!task && quiet.current < 2 && !problem)) return <Quiet><Title>{t('Getting the next one…')}</Title><Problem>{problem}</Problem></Quiet>
     if (!task && kind === 'speak' && s.joined && s.speak!.done > 0) return <>
       <Title>{t('That\'s plenty for now')}</Title>
-      <p role="status">{t('You get more pictures once people have listened to these.')}</p>
+      <p role="status">{t('You can record more later.')}</p>
       <Problem>{problem}</Problem>
       <Big look="main" onClick={() => go('mine')}>{t('My recordings')}</Big><Invite language={s.languages[0]} />
     </>
@@ -113,7 +113,7 @@ export function App() {
     const props = { language: nameOf(task.language, s.language_names[task.language]), done: s[kind]!.done, next }
     return <>
       {s[kind]!.done === 0 && <Spoken name={kind} languages={s.languages} names={s.language_names} have={s.spoken} />}
-      {kind === 'speak' ? <Speak key={task.task_id} task={s.speak!.task!} {...props} /> : <Listen key={task.task_id} task={task} {...props} reported={s.tells ? () => { next(); setNotice(m('Thank you. Nobody else will hear it until we\'ve checked it.')) } : undefined} />}
+      {kind === 'speak' ? <Speak key={task.task_id} task={s.speak!.task!} {...props} /> : <Listen key={task.task_id} task={task} {...props} reported={s.tells ? hidden => { next(); setNotice(hidden ? m('Thank you. Nobody else will hear it until we\'ve checked it.') : m('Thank you. We\'ll listen to it.')) } : undefined} />}
     </>
   }
 

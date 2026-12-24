@@ -143,13 +143,14 @@ The most important part. It has to mean the same as the English.
 | Report this recording? | 이 녹음을 신고할까요? | |
 | Start again | 다시 시작 | |
 | Thank you. Nobody else will hear it until we've checked it. | 감사합니다. 저희가 확인할 때까지 아무도 듣지 못합니다. | |
+| Thank you. We'll listen to it. | 감사합니다. 저희가 들어 보겠습니다. | |
 | That's plenty for now | 지금은 충분합니다 | |
 | Too many people are joining right now. Please try again in an hour. | 지금 참여하는 사람이 너무 많습니다. 한 시간 뒤에 다시 시도해 주세요. | |
 | Waiting for listeners | 들어 줄 사람을 기다리는 중 | |
 | We couldn't use this one. | 이 녹음은 사용할 수 없었습니다. | |
 | Which language do you speak? | 어떤 언어를 하시나요? | |
 | Yes, report it | 네, 신고합니다 | |
-| You get more pictures once people have listened to these. | 사람들이 이 녹음을 들으면 그림을 더 받게 됩니다. | |
+| You can record more later. | 나중에 더 녹음할 수 있습니다. | |
 | You need an invitation to take part. | 참여하려면 초대가 필요합니다. | |
 
 ## 3. The website

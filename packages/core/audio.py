@@ -9,6 +9,7 @@ import numpy as np
 
 RATE = 16000
 MAX_UPLOAD = 5 * 1024 * 1024
+MAX_APP_UPLOAD = 1024 * 1024     # in the open app. 20 seconds from a phone is 120 to 350 KB
 QUIET_DBFS = -45.0      # below this the loudest half second is as good as silence
 CLIPPED_SHARE = 0.01
 
@@ -45,7 +46,7 @@ class Audio:
 def ffmpeg(args: list[str], data: bytes) -> bytes:
     try:
         p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "pipe", *args],
-                           input=data, capture_output=True, timeout=30)
+                           input=data, capture_output=True, timeout=15)
     except subprocess.TimeoutExpired:
         raise Unwell from None
     if p.returncode < 0:            # killed, for example when memory ran out
@@ -62,7 +63,7 @@ def process(upload: bytes, limit_s: int = 40) -> Audio:
     if len(upload) > MAX_UPLOAD:
         raise BadAudio("That recording is too big. Please keep it short.")
     # Pipe only: an uploaded playlist can't make ffmpeg open files or web addresses.
-    pcm = ffmpeg(["-i", "pipe:0", "-t", str(limit_s), "-map_metadata", "-1", "-vn", "-ac", "1",
+    pcm = ffmpeg(["-t", str(limit_s), "-i", "pipe:0", "-t", str(limit_s), "-map_metadata", "-1", "-vn", "-ac", "1",
                   "-ar", str(RATE), "-f", "s16le", "pipe:1"], upload)
     flac = ffmpeg(["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1",
                    "-f", "flac", "pipe:1"], pcm)

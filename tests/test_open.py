@@ -92,10 +92,155 @@ def test_one_person_or_a_crowd_cannot_fill_the_disk(w, monkeypatch):
     monkeypatch.setattr(sched, "ALL_WAITING", 1000)
     w.s.tick()
     assert w.state(b)["speak"]["task"]
-    monkeypatch.setattr(sched, "FREE_BYTES", 1 << 62)
-    c = w.start("fra")
+    monkeypatch.setattr(sched, "FREE_JOINED", (1.1, 1 << 62))
+    c, invited = w.start("fra"), w.join("invited", languages=("fra",))
     w.s.tick()
-    assert w.state(c)["speak"]["task"] is None
+    assert w.state(c)["speak"]["task"] is None and w.state(invited)["speak"]["task"]
+
+
+def test_a_crowd_of_fake_accounts_does_not_stop_everyone_else(w, monkeypatch):
+    monkeypatch.setattr(sched, "CROWDED", 3), monkeypatch.setattr(sched, "ALL_WAITING", 4)
+    a = w.start("yor")
+    for _ in range(2):
+        w.s.tick(), w.speak(a)
+    b = w.start("yor")
+    w.s.tick(), w.speak(b), w.s.tick()
+    assert w.state(b)["speak"]["task"]              # crowded, and somebody new can still speak
+    w.speak(b), w.s.tick()
+    late, invited = w.start("yor"), w.join("invited", languages=("yor",))
+    w.s.tick()
+    assert w.state(late)["speak"]["task"] is None and w.state(invited)["speak"]["task"]
+
+
+def test_a_speaker_can_go_on_once_strangers_have_heard_them(w, monkeypatch):
+    """Early listens never decide a clip, so ten recordings used to be the end of it for 30 days."""
+    monkeypatch.setattr(sched, "OWN_WAITING", 2)
+    a = w.start("yor")
+    for _ in range(6):
+        w.s.tick()
+        if w.state(a)["speak"]["task"]:
+            w.speak(a)
+    w.s.tick()
+    assert w.state(a)["speak"]["task"] is None
+    ears = [w.start("yor") for _ in range(5)]
+    for _ in range(14):
+        w.s.tick()
+        for x in ears:
+            w.listen(x)
+    assert all(c["heard"] == 5 for c in w.mine(a)) and w.state(a)["speak"]["task"]
+
+
+def test_sending_the_same_sound_again_and_again_stops(w):
+    a, sent = w.start("yor"), 0
+    for _ in range(20):
+        w.s.tick()
+        if task := w.state(a)["speak"]["task"]:
+            assert w.call(a, "POST", "clip/" + task["task_id"], content=synthetic_tune(3)).status_code == 200
+            sent += 1
+    assert sent <= 1 + sched.COPIES + sched.AHEAD
+
+
+def test_a_report_outlives_the_person_who_made_it(w):
+    a, b = w.start("yor"), w.start("yor")
+    w.s.tick(), w.speak(a), w.s.tick()
+    assert w.call(b, "POST", "report", json={"task_id": w.state(b)["listen"]["task"]["task_id"]}).json()["hidden"] is True
+    w.call(b, "POST", "leave"), w.s.tick()
+    assert len(w.web.get("/api/owner/reports", headers={"Authorization": "Bearer " + KEY}).json()["reports"]) == 1
+
+
+def test_saying_the_same_again_writes_nothing_down(w):
+    a = w.start("yor")
+    for _ in range(5):
+        w.call(a, "POST", "choices", json={"public_demo": False, "research": True})
+        w.call(a, "POST", "agree", json={"adult": True, "testing": True, "research": True})
+    with w.station.look() as con:
+        assert con.execute("SELECT count(*) FROM consents").fetchone()[0] == 2
+        assert "consents_of" in str([tuple(r) for r in con.execute("EXPLAIN QUERY PLAN SELECT 1 FROM consents WHERE person='x'")])
+
+
+def test_changing_language_does_not_strand_a_listener(w):
+    a, b = w.start("yor"), w.start("yor", "fra")
+    w.s.tick(), w.speak(a), w.s.tick()
+    held = w.state(b)["listen"]["task"]
+    w.call(b, "POST", "languages", json={"languages": ["fra"]})
+    assert w.state(b)["listen"]["task"] == held
+
+
+class Dripping:
+    """Sends some of a recording and then stops."""
+    def __init__(self, size):
+        self.size = size
+
+    async def stream(self):
+        import asyncio
+        yield b"x" * self.size
+        await asyncio.sleep(9)
+
+
+def test_many_half_sent_recordings_cannot_fill_the_memory(monkeypatch):
+    import asyncio
+    monkeypatch.setattr(limits, "QUIET_S", 0.3)
+    up, most = limits.Uploads(), []
+
+    async def one(n):
+        with up.one(str(n)):
+            try:
+                await up.read(str(n), Dripping(900_000), 1 << 20)
+            except limits.Busy:
+                return "busy"
+
+    async def look():
+        for _ in range(10):
+            most.append(up.held)
+            await asyncio.sleep(0.02)
+
+    async def everyone():
+        await asyncio.gather(look(), *(one(n) for n in range(100)))
+    asyncio.run(everyone())
+    assert 0 < max(most) <= limits.ROOM and up.held == 0
+
+
+def test_no_upload_is_read_before_someone_agrees(w):
+    a, b = w.web.post("/api/join", json={"languages": ["yor"]}).json()["key"], w.start("yor")
+    w.s.tick()
+    task = w.state(b)["speak"]["task"]["task_id"]
+    read = []
+    real = limits.Uploads.read
+
+    async def seen(self, who, *rest):
+        read.append(who)
+        return await real(self, who, *rest)
+    limits.Uploads.read = seen
+    try:
+        assert w.call(a, "POST", "clip/" + task, content=b"x" * 1000).status_code == 403
+    finally:
+        limits.Uploads.read = real
+    assert not read
+
+
+def test_a_queue_for_the_decoder_holds_up_nobody_else(monkeypatch):
+    """Waiting used to hold one of the threads every request needs."""
+    import asyncio
+    import time
+    from starlette.concurrency import run_in_threadpool
+    up = limits.Uploads()
+
+    async def one(n):
+        async with up.turn(str(n)):
+            await run_in_threadpool(time.sleep, 0.1)
+
+    async def other():
+        await asyncio.sleep(0.05)
+        began = time.monotonic()
+        await run_in_threadpool(lambda: None)
+        return time.monotonic() - began
+
+    async def everyone():
+        return (await asyncio.gather(other(), *(one(n) for n in range(12))))[0]
+    assert asyncio.run(everyone()) < 0.1
+    up.work["a"] = [(up.now(), limits.WORK_S + 1)]
+    with pytest.raises(limits.Busy), up.one("a"):
+        pass
 
 
 def test_joining_is_limited_and_no_address_is_written_down(w, tmp_path):

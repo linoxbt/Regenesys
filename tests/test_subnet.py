@@ -587,9 +587,14 @@ def test_strangers_cannot_fill_the_miner_ports_memory(net, monkeypatch):
         return said[0]["status"]
 
     async def everyone():
-        return await asyncio.gather(*(one() for _ in range(40)))
+        crowd = asyncio.gather(*(one() for _ in range(40)))
+        await asyncio.sleep(0.3)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://x") as c:     # the real one still gets through
+            _, sent, _ = net.sealed("/v1/health")
+            assert (await c.get(sent, headers=auth.sign(VALI, "GET", sent, b"", a))).status_code == 200
+        return await crowd
     said = asyncio.run(everyone())
-    assert len(taken) <= miner_api.UNPROVEN and set(said) == {408, 503}
+    assert len(taken) <= miner_api.EACH and set(said) == {408, 503}
 
 
 @pytest.mark.parametrize("reply", [b"", b"nonsense", b'{"results":[{"n":-1}]}', b"x" * 300_000, b'{"results":[],"extra":1}'])

@@ -143,13 +143,14 @@ The most important part. It has to mean the same as the English.
 | Report this recording? | Ị chọrọ ikpesa ndekọ a? | |
 | Start again | Malite ọzọ | |
 | Thank you. Nobody else will hear it until we've checked it. | Daalụ. Onye ọzọ agaghị anụ ya ruo mgbe anyị lebara ya anya. | |
+| Thank you. We'll listen to it. | Daalụ. Anyị ga-ege ya ntị. | |
 | That's plenty for now | Nke a zuru ugbu a | |
 | Too many people are joining right now. Please try again in an hour. | Ọtụtụ mmadụ na-abanye ugbu a. Biko nwaa ọzọ n'otu awa. | |
 | Waiting for listeners | Na-eche ndị ga-ege ntị | |
 | We couldn't use this one. | Anyị enweghị ike iji nke a. | |
 | Which language do you speak? | Kedu asụsụ ị na-asụ? | |
 | Yes, report it | Ee, kpesaa ya | |
-| You get more pictures once people have listened to these. | Ị ga-enweta foto ndị ọzọ mgbe ndị mmadụ gechara ndị a. | |
+| You can record more later. | Ị ga-enwe ike ịdekọkwu olu ma emechaa. | |
 | You need an invitation to take part. | Ị chọrọ ọkpụkpọ òkù iji sonye. | |
 
 ## 3. The website

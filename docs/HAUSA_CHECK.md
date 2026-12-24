@@ -145,13 +145,14 @@ The most important part. It has to mean the same as the English.
 | Report this recording? | A kai ƙarar wannan sautin? | |
 | Start again | Sake farawa | |
 | Thank you. Nobody else will hear it until we've checked it. | Mun gode. Babu wanda zai ƙara jin sa sai mun duba. | |
+| Thank you. We'll listen to it. | Mun gode. Za mu saurare ta. | |
 | That's plenty for now | Wannan ya isa a yanzu | |
 | Too many people are joining right now. Please try again in an hour. | Mutane da yawa suna shiga yanzu. Ku sake gwadawa bayan awa guda. | |
 | Waiting for listeners | Ana jiran masu sauraro | |
 | We couldn't use this one. | Ba mu iya amfani da wannan ba. | |
 | Which language do you speak? | Wane harshe kuke magana? | |
 | Yes, report it | Eh, a kai ƙara | |
-| You get more pictures once people have listened to these. | Za ku sami ƙarin hotuna bayan mutane sun saurari waɗannan. | |
+| You can record more later. | Za ku iya ƙara yin rikodi daga baya. | |
 | You need an invitation to take part. | Sai da gayyata za ku iya shiga. | |
 
 ## 3. The website

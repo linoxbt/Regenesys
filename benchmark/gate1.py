@@ -310,7 +310,8 @@ async def upload(token: str, round_id: str, request: Request):
         raw = await uploads.read(token, request, audio.MAX_UPLOAD)
         if raw is None:
             raise HTTPException(413, "That recording is too big. Please keep it short.")
-        return await _in_thread(_store_clip, token, round_id, raw)
+        async with uploads.turn(token):
+            return await _in_thread(_store_clip, token, round_id, raw)
 
 
 def _known(token: str) -> None:
@@ -332,8 +333,7 @@ def _store_clip(token: str, round_id: str, raw: bytes):
         if con.execute("SELECT 1 FROM clips WHERE round_id=?", (round_id,)).fetchone():
             return {"ok": True}         # the phone retried after a dropped connection
     try:
-        with uploads.decode():
-            a = audio.process(raw)
+        a = audio.process(raw)
         problem = a.problem(MIN_S, MAX_S)
     except audio.Unwell:
         raise Busy from None

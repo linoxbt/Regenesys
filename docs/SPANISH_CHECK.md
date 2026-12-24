@@ -143,13 +143,14 @@ The most important part. It has to mean the same as the English.
 | Report this recording? | ¿Denunciar esta grabación? | |
 | Start again | Empezar de nuevo | |
 | Thank you. Nobody else will hear it until we've checked it. | Gracias. Nadie más la oirá hasta que la revisemos. | |
+| Thank you. We'll listen to it. | Gracias. La escucharemos. | |
 | That's plenty for now | Es suficiente por ahora | |
 | Too many people are joining right now. Please try again in an hour. | Ahora mismo se está uniendo demasiada gente. Inténtelo de nuevo en una hora. | |
 | Waiting for listeners | Esperando a quienes escuchen | |
 | We couldn't use this one. | No pudimos usar esta. | |
 | Which language do you speak? | ¿Qué idioma habla? | |
 | Yes, report it | Sí, denunciar | |
-| You get more pictures once people have listened to these. | Tendrá más imágenes cuando la gente haya escuchado estas. | |
+| You can record more later. | Podrá grabar más después. | |
 | You need an invitation to take part. | Necesita una invitación para participar. | |
 
 ## 3. The website

@@ -1,6 +1,6 @@
 # Audit, and what was done about it
 
-The audit was made on commit `93dc42a`, 24 December 2026, by us and three independent reviewers who hadn't seen the code. After the fixes, two more reviewers looked at the whole project afresh, and what they found is here too. This page lists every issue. **Fixed** means the code changed and the named test fails without the change. **Waiting** means no code can close it: it needs people, money or the owner's yes. **Accepted** means we chose to live with it, and says why.
+The audit was made on commit `93dc42a`, 24 December 2026, by us and three independent reviewers who hadn't seen the code. After the fixes, two more reviewers looked at the whole project afresh, and a third at the open app. What they found is here too. This page lists every issue. **Fixed** means the code changed and the named test fails without the change. **Waiting** means no code can close it: it needs people, money or the owner's yes. **Accepted** means we chose to live with it, and says why.
 
 The live server still runs the version from before the audit. The fixes reach it only when the owner approves an update.
 
@@ -48,8 +48,14 @@ The live server still runs the version from before the audit. The fixes reach it
 | Medium | Friends could spot known-answer clips by the file or the timing | They come from many voices, at random moments | `test_known_answer_never_arrives_as_a_pair_with_a_real_clip` |
 | Medium | One link could flood audio processing, which ran as root | One upload at a time per link, a few decoded at once, and the server gives up root before it starts | `test_one_link_sends_one_recording_at_a_time`, `test_server_does_not_run_as_root`, the `image` job on GitHub |
 | High | A listener's copy of a voice stayed if they never answered | It goes when their time runs out | `tests/test_open.py` |
+| High | Many half-sent recordings together could still fill the memory, before anyone had agreed to anything | 32 MB over everybody, and nothing is read before someone agrees and has a picture to describe. The reviewer's own attack took 456 MB before and 78 MB after | `test_many_half_sent_recordings_cannot_fill_the_memory`, `test_no_upload_is_read_before_someone_agrees` |
+| High | Tiny sounds that are slow to decode froze the whole server, the 20-clip test included | Waiting for the decoder no longer holds up other requests, and each link has a limit on decoding time. A check that took 17 seconds under attack now takes none | `test_a_queue_for_the_decoder_holds_up_nobody_else` |
+| High | Sending the same sound over and over filled the disk | Five copies a day, 60 recordings a day, and a quarter of the disk is kept clear of people who joined by themselves | `test_sending_the_same_sound_again_and_again_stops`, `test_one_person_or_a_crowd_cannot_fill_the_disk` |
+| Medium | One link could slow every round by saving its choices thousands of times | Only a change is written down, and the lookups are indexed | `test_saying_the_same_again_writes_nothing_down` |
+| Medium | A reported recording dropped off the owner's list if the reporter left | The report stays, under nobody's name | `test_a_report_outlives_the_person_who_made_it` |
+| Medium | One stranger could stop everybody from joining for an hour | The shared limit is far higher, now that what each account can do is capped | `test_joining_is_limited_and_no_address_is_written_down` |
 | High | A second way past the size limit, through the 20-clip page | Only a real recording address may send a large body | `test_a_stranger_cannot_fill_the_servers_memory` |
-| Medium | The miner's port held big requests in memory before checking who sent them | A few at a time, 15 seconds each | `test_strangers_cannot_fill_the_miner_ports_memory` |
+| Medium | The miner's port held big requests in memory before checking who sent them | A few at a time from each address, 15 seconds each. The real validator still gets through | `test_strangers_cannot_fill_the_miner_ports_memory` |
 | Medium | A stalled upload locked a link, and a busy decoder threw good recordings away | Stalled uploads end after 20 seconds, and a busy decoder means "try again" | `tests/test_open.py` |
 | Medium | Notes the owner typed about people were stored on the server | They stay on the owner's computer | `tests/test_open.py` |
 | Low | Package versions weren't locked | `requirements.lock`, used by the server and by every check | |
@@ -61,6 +67,10 @@ All of these are played out in a real browser by `tests/e2e/app.js` and `tests/e
 | Severity | What went wrong | What changed |
 |---|---|---|
 | High | **Nobody could start.** The app opened only from a private link, so visitors found tests and results but no way to speak | Anyone picks a language, speaks or listens, sees their recordings and invites a friend |
+| High | Speakers got stuck after ten recordings, even once strangers had heard them all, and a crowd of fake accounts could stop everyone | Heard recordings no longer count against anyone, crowding shrinks everybody's share instead of closing the door, and invited people are never held back (`test_a_speaker_can_go_on_once_strangers_have_heard_them`, `test_a_crowd_of_fake_accounts_does_not_stop_everyone_else`) |
+| Medium | After five reports in a day, the phone still said the clip was hidden | It says what really happened |
+| Medium | Changing language could leave a listener with nothing for 15 minutes | The clip they already had stays (`test_changing_language_does_not_strand_a_listener`) |
+| Low | Deleting from one link could erase another person's way back on a shared phone | Only that person's own is removed |
 | High | A recording saved without signal went out only from the Speak page | It goes from any page, once |
 | Medium | The microphone stayed on while people listened back or left the page | It's on only while they can record |
 | Medium | A silent microphone fault left people with nothing | Each one says what to do |
@@ -77,7 +87,7 @@ All of these are played out in a real browser by `tests/e2e/app.js` and `tests/e
 
 | Severity | What | Why |
 |---|---|---|
-| Medium | Anyone can join the open app many times, and some clips may be rude | It's how strangers can start at all. Joins are limited per network, unheard clips are limited per person, clips can be reported, and nothing in the open app pays |
+| Medium | Anyone can join the open app many times, and some clips may be rude | It's how strangers can start at all. Joins are limited per network, though someone determined can get round it. Each account's recordings are limited, clips can be reported, and nothing in the open app pays |
 | Medium | Code words that strangers all take for the same picture earn more than our limit | Paying nothing to speakers who mostly fail would stop it, but could hurt people with a less common dialect. It changes the pay rules, so the owner decides |
 | Medium | A machine voice, invented votes, and friends who are half of all listeners | Not solved. [Said plainly](LIMITS.md) |
 | Low | The private pages of the 20-clip test keep their links readable in its own database | The owner has to be able to read them out again. The volume is private and the session is short |
