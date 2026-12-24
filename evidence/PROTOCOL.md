@@ -32,7 +32,7 @@ All of them get the same clips. Each clip is asked in three picture orders.
 | C-text | B, plus the same help | the same two |
 | deaf | A with silence instead of the clip | the same two |
 
-- Prompts are the ones in `benchmark/run_ai.py` at the commit that adds this file. Temperature 0. Every raw answer is saved.
+- Prompts are the ones in `benchmark/run_ai.py` at commit `d6e0b4f`, made before any recording. If they must change, the change and its reason go here first, and never after the AI has seen a real clip. Temperature 0. Every raw answer is saved.
 - An unreadable or missing answer counts as wrong.
 - **Best AI** is the single model and baseline with the most right answers, C included. Taking the best of eight favours AI, on purpose.
 - The AI runs after the last listen is in.
