@@ -13,6 +13,8 @@
     python -m station serve --open            anyone can start without an invitation
     python -m station reports                 recordings that listeners reported. Nobody hears them until you decide
     python -m station review CLIP keep        or `remove`, which deletes every copy. Add --server for the hosted app
+    python -m station team "Team name" --languages yor      lets an AI team learn from speakers who said yes. The name is public
+    python -m station teams [--stop "Team name"]            who's in. Add --server to both for the hosted app
     python -m station status
     python -m station shareable public_demo   recordings whose speakers said yes to the website and video, or `research`
 
@@ -32,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "packages")]
 
 from core.config import LANGUAGES  # noqa: E402
+from station.learn import Learning  # noqa: E402
 from station.store import Station, private_folder  # noqa: E402
 from station.web import READ_IT, decide, make_app  # noqa: E402
 from validator.scheduler import Scheduler  # noqa: E402
@@ -82,6 +85,14 @@ def join_subnet(station: Station, network: str, netuid: int, host: str, port: in
     return lambda hotkey: earned_by(subnet, hotkey)
 
 
+TEAM_KEY = "{}: {}\nSend it to this team only. It opens recordings of people's voices, and it can't be shown again."
+
+
+def show_teams(teams: list[dict]) -> None:
+    for x in teams:
+        print(f"{x['name']}  {' '.join(x['languages'])}  lessons: {x['lessons']}{'  stopped' if x['stopped'] else ''}")
+
+
 def on_the_server(p, a) -> None:
     """The same commands, asked of the hosted app."""
     import httpx
@@ -94,6 +105,12 @@ def on_the_server(p, a) -> None:
     if a.cmd == "invite":
         body = {k: getattr(a, k) for k in ("label", "speak", "listen", "languages", "gold")} | ({"read_aloud": True} if a.read_aloud else {})
         print(f"{a.label}: {a.base}/app#{ask('POST', 'invite', json=body).json()['key']}\nSend it to this person only. It can't be shown again.")
+    elif a.cmd == "team":
+        print(TEAM_KEY.format(a.name, ask("POST", "team", json={"name": a.name, "languages": a.languages}).json()["key"]))
+    elif a.cmd == "teams":
+        if a.stop:
+            ask("POST", "team/stop", json={"name": a.stop})
+        show_teams(ask("GET", "teams").json()["teams"])
     elif a.cmd == "review":
         ask("POST", "review", json={"clip": a.clip, "keep": a.then == "keep"})
     else:
@@ -131,7 +148,11 @@ def main() -> None:
     r, w = sub.add_parser("reports"), sub.add_parser("review")
     w.add_argument("clip")
     w.add_argument("then", choices=["keep", "remove"])
-    for x in (r, w):
+    g, gs = sub.add_parser("team"), sub.add_parser("teams")
+    g.add_argument("name", help="shown to everyone on the public chart")
+    g.add_argument("--languages", nargs="+", required=True, choices=sorted(LANGUAGES))
+    gs.add_argument("--stop", metavar="NAME", help="its key stops working")
+    for x in (r, w, g, gs):
         x.add_argument("--server", action="store_true", help="on the server at --base. Needs OWNER_KEY")
         x.add_argument("--base", default="http://localhost:8000")
     r.add_argument("--save", type=Path, help="with --server: put the recordings in this folder, outside the repo, so you can hear them")
@@ -162,6 +183,16 @@ def main() -> None:
             print(f"{c['clip']}  {c['language']}  reports: {c['reports']}  {scheduler.sound(c['clip'])}")
     elif a.cmd == "review":
         decide(station, scheduler, a.clip, a.then == "keep")
+    elif a.cmd == "team":
+        try:
+            print(TEAM_KEY.format(a.name, Learning(station, scheduler).let_in(a.name, a.languages)))
+        except ValueError as e:
+            p.error(str(e))
+    elif a.cmd == "teams":
+        learning = Learning(station, scheduler)
+        if a.stop:
+            learning.stop(a.stop)
+        show_teams(learning.teams())
     elif a.cmd == "status":
         print(json.dumps(scheduler.summary() | {"recorded_again_because": station.redo_reasons()}, indent=1))
     elif a.cmd == "certificate":
@@ -177,6 +208,7 @@ def main() -> None:
         else:
             earned = join_subnet(station, a.network, a.netuid, a.miner_host, a.miner_port, a.validator)
         uvicorn.run(make_app(station, os.environ.get("PAY_NOTE", ""), a.drafts, earned_by=earned, open_doors=a.open,
+                             site=os.environ.get("SITE_URL", f"http://localhost:{a.port}"),
                              scheduler=scheduler if a.netuid is None else None), host=a.host, port=a.port,
                     access_log=False, server_header=False)
         stop.set()

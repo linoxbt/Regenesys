@@ -1,6 +1,7 @@
 """The server as it runs on Railway: the app's API, the scheduler, and the 20-clip test under /test. It serves no app pages.
 
-    SITE_URL            where the pages live, e.g. https://your-site.vercel.app
+    SITE_URL            where the pages live, e.g. https://your-site.vercel.app. Passkeys belong to this address, so people
+                        have to make new ones if it changes
     OWNER_KEY           optional, 32 characters or more. Turns on `python -m station invite --server`
     OPEN                optional. "yes" lets anyone start without an invitation
     REGENESYS_APP_DATA  the app's private data        REGENESYS_DATA  the 20-clip test's private data
@@ -21,7 +22,7 @@ def hosted(station, scheduler, site: str, owner_key: str = "") -> FastAPI:
     from benchmark import gate1
     site = site.rstrip("/")
     app = make_app(station, os.environ.get("PAY_NOTE", ""), built=None, owner_key=owner_key,
-                   trust_as_gold=scheduler.trust_as_gold, scheduler=scheduler, open_doors=scheduler.open_doors)
+                   trust_as_gold=scheduler.trust_as_gold, scheduler=scheduler, open_doors=scheduler.open_doors, site=site)
 
     @app.get("/")
     def home():

@@ -391,7 +391,7 @@ def test_consent_is_recorded_only_for_the_words_that_were_shown(w):
 def test_changing_a_choice_keeps_the_version_they_agreed_to(w):
     a = w.start("yor")
     assert w.call(a, "POST", "choices", json={"public_demo": True, "research": False}).status_code == 200
-    assert w.state(a)["choices"] == {"public_demo": True, "research": False}
+    assert w.state(a)["choices"] == {"public_demo": True, "research": False, "learn": False}
     with w.station.look() as con:
         assert len({r["version"] for r in con.execute("SELECT version FROM consents")}) == 1
 

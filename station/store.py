@@ -36,11 +36,17 @@ CREATE TABLE redos(task_id TEXT NOT NULL REFERENCES tasks(id), reason TEXT NOT N
 CREATE TABLE results(n INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL);
 """
 ADDED = {"people": {"hotkey": "TEXT", "joined_at": "REAL"},       # joined_at is set for people who started by themselves
+         "consents": {"learn": "INTEGER NOT NULL DEFAULT 0"},      # may AI learn from their recordings? Nobody was asked before 2.3
          "clips": {"at": "REAL"},
          "tasks": {"validator": "TEXT NOT NULL DEFAULT ''", "played": "INTEGER NOT NULL DEFAULT 0"},
          "results": {"person": "TEXT", "validator": "TEXT"}}      # a result with no validator is for all of them
 INDEXES = """
 CREATE TABLE IF NOT EXISTS to_delete(name TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, person TEXT NOT NULL, public_key BLOB NOT NULL, uses INTEGER NOT NULL,
+  handle TEXT NOT NULL, at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS keys(hash TEXT PRIMARY KEY, person TEXT NOT NULL, at REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS passkeys_of ON passkeys(person);
+CREATE INDEX IF NOT EXISTS keys_of ON keys(person);
 CREATE UNIQUE INDEX IF NOT EXISTS one_hotkey_each ON people(hotkey) WHERE hotkey IS NOT NULL;
 CREATE INDEX IF NOT EXISTS results_for ON results(person, n);
 CREATE INDEX IF NOT EXISTS consents_of ON consents(person);
@@ -246,13 +252,25 @@ class Station:
                 if json.loads(t["body"])["language"] not in languages:
                     self._finish(con, t["id"], "skipped", SpeakResult(task_id=t["id"], status="skipped"))
 
-    def choose(self, token: str, public_demo: bool, research: bool) -> None:
-        """Change the two answers about sharing. What they agreed to, and in which words, stays as it was."""
+    def choose(self, token: str, public_demo: bool, research: bool, learn: bool | None = None) -> None:
+        """Change the answers about sharing. An older page doesn't ask about `learn`, so None leaves that one alone. What they agreed to, and in which words, stays as it was."""
         with self.db() as con:
             p = self.person(con, token)
             now = con.execute("SELECT * FROM consents WHERE person=? ORDER BY at DESC, rowid DESC", (p["id"],)).fetchone()
-            if (now["public_demo"], now["research"]) != (public_demo, research):
-                con.execute("INSERT INTO consents VALUES(?,?,?,?,?,?)", (p["id"], now["version"], public_demo, research, now["screen"], self.now()))
+            learn = bool(now["learn"] if learn is None else learn and not p["hotkey"])
+            if (now["public_demo"], now["research"], now["learn"]) != (public_demo, research, learn):
+                self._say(con, p["id"], now["version"], public_demo, research, now["screen"], learn)
+
+    def _say(self, con, person: str, version: str, public_demo: bool, research: bool, screen: str, learn: bool) -> None:
+        con.execute("INSERT INTO consents(person,version,public_demo,research,screen,learn,at) VALUES(?,?,?,?,?,?,?)",
+                    (person, version, public_demo, research, screen, learn, self.now()))
+
+    def teachers(self) -> set[str]:
+        """People whose latest answer lets AI learn from their recordings. Nobody on the subnet is asked, so nobody there counts."""
+        with self.look() as con:
+            return {p["id"] for p in con.execute(
+                f"SELECT id FROM people WHERE left_at IS NULL AND hotkey IS NULL AND {AGREED} AND "
+                "(SELECT learn FROM consents WHERE person=people.id ORDER BY at DESC, rowid DESC LIMIT 1)=1")}
 
     def mine(self, token: str, limit: int = 100) -> list[dict]:
         """This person's own recordings, newest first."""
@@ -383,7 +401,8 @@ class Station:
         return self.folder / "to_hear" / f"{task_id}.flac"
 
     def person(self, con, token: str, agreed: bool = True) -> sqlite3.Row:
-        p = con.execute("SELECT * FROM people WHERE link_hash=?", (link_hash(token),)).fetchone()
+        h = link_hash(token)            # their link, or the key a phone got when they signed in
+        p = con.execute("SELECT * FROM people WHERE link_hash=? OR id=(SELECT person FROM keys WHERE hash=?)", (h, h)).fetchone()
         if p is None:
             raise NotAllowed("This link isn't valid. Ask for a new one.")
         if agreed:
@@ -397,16 +416,16 @@ class Station:
     def _agreed(con, person: str) -> bool:
         return bool(con.execute(f"SELECT 1 FROM people WHERE id=? AND {AGREED}", (person,)).fetchone())
 
-    def agree(self, token: str, public_demo: bool, research: bool, screen: str) -> None:
+    def agree(self, token: str, public_demo: bool, research: bool, screen: str, learn: bool = False) -> None:
         with self.db() as con:
             p = self.person(con, token, agreed=False)
             if p["left_at"] is not None:
                 raise NotAllowed("You deleted your data. Ask for a new link to start again.")
-            said = SUBNET_CONSENT_VERSION if p["hotkey"] else CONSENT_VERSION, public_demo, research, screen
-            last = con.execute("SELECT version, public_demo, research, screen FROM consents WHERE person=? ORDER BY at DESC, rowid DESC",
+            said = SUBNET_CONSENT_VERSION if p["hotkey"] else CONSENT_VERSION, public_demo, research, screen, learn and not p["hotkey"]
+            last = con.execute("SELECT version, public_demo, research, screen, learn FROM consents WHERE person=? ORDER BY at DESC, rowid DESC",
                                (p["id"],)).fetchone()
             if last is None or tuple(last) != said:         # saying the same again changes nothing, however often
-                con.execute("INSERT INTO consents VALUES(?,?,?,?,?,?)", (p["id"], *said, self.now()))
+                self._say(con, p["id"], *said)
             con.execute("UPDATE people SET last_seen=? WHERE id=?", (self.now(), p["id"]))
 
     def state(self, token: str) -> dict:
@@ -431,7 +450,8 @@ class Station:
             if out["step"] != "work":
                 return out
             said = con.execute("SELECT * FROM consents WHERE person=? ORDER BY at DESC, rowid DESC", (p["id"],)).fetchone()
-            out["choices"] = {k: bool(said[k]) for k in ("public_demo", "research")}
+            out["choices"] = {k: bool(said[k]) for k in ("public_demo", "research", "learn")}
+            out["signed"] = bool(con.execute("SELECT 1 FROM passkeys WHERE person=?", (p["id"],)).fetchone())
             done = {k["kind"]: k["n"] for k in con.execute(
                 "SELECT kind, count(*) AS n FROM tasks WHERE person=? AND status='done' GROUP BY kind", (p["id"],))}
             for kind in out["roles"]:
@@ -522,10 +542,11 @@ class Station:
         with self.db() as con:
             p = self.person(con, token, agreed=False)
             if p["left_at"] is None:
-                self._leave(con, p)
+                self._leave(con, p, link_hash(token))
         self.bin.empty()            # also on a second press, for anything the first one couldn't remove
 
-    def _leave(self, con, p) -> None:
+    def _leave(self, con, p, keep: str) -> None:
+        """`keep` is the key they pressed it with. It opens nothing any more, but it lets this phone say that it's done."""
         mine = "SELECT id FROM tasks WHERE person=?"
         files = [self.recorded(c["id"]) for c in con.execute(
             f"SELECT id FROM clips WHERE task_id IN ({mine})", (p["id"],))]
@@ -535,6 +556,8 @@ class Station:
         con.execute(f"DELETE FROM redos WHERE task_id IN ({mine})", (p["id"],))
         con.execute("DELETE FROM tasks WHERE person=?", (p["id"],))
         con.execute("DELETE FROM consents WHERE person=?", (p["id"],))
+        con.execute("DELETE FROM passkeys WHERE person=?", (p["id"],))
+        con.execute("DELETE FROM keys WHERE person=? AND hash<>?", (p["id"], keep))
         con.execute("UPDATE people SET left_at=?, label='deleted', last_seen=0 WHERE id=?", (self.now(), p["id"]))
         if told:
             con.execute("INSERT INTO results(body,person) VALUES(?,?)", (Left(person=p["id"]).model_dump_json(), p["id"]))

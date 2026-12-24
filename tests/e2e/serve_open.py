@@ -25,4 +25,4 @@ def run():
 
 
 threading.Thread(target=run, daemon=True).start()
-uvicorn.run(make_app(station, scheduler=scheduler, open_doors=True), port=int(sys.argv[1]), access_log=False, log_level="error")
+uvicorn.run(make_app(station, scheduler=scheduler, open_doors=True, site=f"http://localhost:{sys.argv[1]}"), port=int(sys.argv[1]), access_log=False, log_level="error")

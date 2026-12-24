@@ -897,7 +897,7 @@ def test_validator_drops_a_clip_whose_consent_does_not_cover_publishing(net):
     token = net.join("a")
     net.s.tick()
     with net.station.db() as con:
-        con.execute("INSERT INTO consents SELECT person,'2.1',0,0,'en',at+1 FROM consents")      # the newest one counts
+        con.execute("INSERT INTO consents(person,version,public_demo,research,screen,at) SELECT person,'2.1',0,0,'en',at+1 FROM consents")      # the newest one counts
     net.speak(token)
     net.s.tick()
     clip, = net.rows("SELECT * FROM clips")
@@ -922,7 +922,7 @@ def test_hosted_app_without_a_subnet_says_nothing_about_a_public_record(tmp_path
     s = w.state(w.join("a"))
     assert (s["on_subnet"], s["earned"]) == (False, None)
     with w.station.db() as con:
-        assert [c["version"] for c in con.execute("SELECT version FROM consents")] == ["2.2"]
+        assert [c["version"] for c in con.execute("SELECT version FROM consents")] == ["2.3"]
 
 
 def test_subnet_is_read_from_the_sdks_own_types():

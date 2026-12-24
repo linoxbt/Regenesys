@@ -43,6 +43,7 @@ A_DAY, COPIES = 60, 5       # recordings, and copies of old ones, somebody may s
 OPEN_WAIT_S = 30 * 24 * 3600
 MB = 1024 * 1024
 FREE, FREE_JOINED = (0.05, 200 * MB), (0.25, 1000 * MB)     # share of the disk kept clear, and never more than this. The 20-clip test is on it too
+EXAM_SHARE = 1 / 3          # heard clips kept to test AI with. The rest may become its lessons. Never both
 MAX_REPORTS = 5             # a day from one person. Past that their reports stop hiding clips until the owner looks
 MAX_SKIPS = 40              # rounds an hour someone may skip, so nobody shops for easy pictures
 
@@ -76,7 +77,8 @@ CREATE INDEX IF NOT EXISTS clips_by ON clips(status);
 CREATE INDEX IF NOT EXISTS rounds_of ON rounds(speaker, state);
 """
 ADDED = {"clips": {"held": "INTEGER NOT NULL DEFAULT 0",      # 1: reported, nobody hears it. 2: the owner said it's fine
-                   "audit_at": "REAL", "retired": "INTEGER NOT NULL DEFAULT 0", "retired_epoch": "INTEGER"}}
+                   "audit_at": "REAL", "retired": "INTEGER NOT NULL DEFAULT 0", "retired_epoch": "INTEGER",
+                   "exam": "INTEGER", "shared_at": "REAL"}}        # exam is drawn once a panel has decided. shared_at: AI has its answer
 # Known answers: recorded beside the owner, or heard by two whole panels of strangers who agreed. The second kind come from
 # many voices, so nobody can pass the checks by knowing what the owner's helper sounds like.
 KNOWN = "(status='gold' OR (status='passed' AND audit_passed=1)) AND retired=0 AND held<>1"
@@ -167,6 +169,8 @@ class Scheduler:
                 con.execute("RELEASE one_person")
             self._draw_panels(con, [p for p in here if "listen" in p["roles"]])
             self.known = None
+            if self.open_doors:
+                self._draw_exam(con)
         self.bin.empty()
         if self.now() - self.tidied > 3600:
             with self.db() as con:
@@ -380,6 +384,12 @@ class Scheduler:
                 con.execute("UPDATE clips SET status=?, audit=max(audit,?), audit_at=? WHERE id=?",
                             ("passed" if passed else "failed", again, self.now(), c["id"]))
 
+    def _draw_exam(self, con) -> None:
+        """Which clips will test AI and which may teach it. Drawn whether they passed or not, so the tests aren't only easy ones,
+        and before anybody has asked. Clips recorded beside the owner are left out, because their answers must stay secret."""
+        for c in con.execute("SELECT id FROM clips WHERE exam IS NULL AND status IN ('passed','failed')").fetchall():
+            con.execute("UPDATE clips SET exam=? WHERE id=?", (self.rng.random() < EXAM_SHARE, c["id"]))
+
     def _fresh_ears(self, con, c, gold: dict) -> int:
         """Trusted coldkeys that could still judge this clip. Drawing a second panel that can't be filled would leave
         the speaker unpaid for good."""
@@ -515,7 +525,7 @@ class Scheduler:
 
     def _gold_clip(self, con, person: str, language: str) -> str | None:
         found = con.execute(f"SELECT c.id, c.status, r.language FROM clips c JOIN rounds r ON r.task_id=c.round WHERE "
-                            f"{KNOWN} AND {self.NEW_TO_THEM}", {"p": person}).fetchall()
+                            f"{KNOWN} AND shared_at IS NULL AND {self.NEW_TO_THEM}", {"p": person}).fetchall()
         true = [c for c in found if c["language"] == language]
         by_strangers = [c for c in true if c["status"] == "passed"]
         true = [c["id"] for c in (by_strangers if by_strangers and self.rng.random() < 0.75 else true)]
@@ -608,10 +618,38 @@ class Scheduler:
     def progress(self, person: str) -> dict[str, dict]:
         """What became of someone's recordings: how many strangers heard each, and how many found the picture."""
         with self.look() as con:
-            return {c["id"]: {"status": c["status"], "heard": c["heard"], "found": c["found"]} for c in con.execute(
-                "SELECT c.id, c.status, count(s.task_id) AS heard, coalesce(sum(s.pick=r.target AND s.language_ok='yes'),0) AS found "
+            return {c["id"]: {"status": c["status"], "heard": c["heard"], "found": c["found"], "taught": c["shared_at"] is not None} for c in con.execute(
+                "SELECT c.id, c.status, c.shared_at, count(s.task_id) AS heard, coalesce(sum(s.pick=r.target AND s.language_ok='yes'),0) AS found "
                 "FROM clips c JOIN rounds r ON r.task_id=c.round LEFT JOIN seats s ON s.clip=c.id AND s.state='answered' "
                 "WHERE r.speaker=? GROUP BY c.id", (person,))}
+
+    # Whether AI may have a clip is up to its speaker, so who said yes is asked every time. station/learn.py decides who may ask.
+    LESSON = "exam=0 AND c.status='passed' AND (audit<>1 OR audit_passed=1) AND held<>1 AND retired=0"
+    EXAM = "exam=1 AND c.status IN ('passed','failed') AND held<>1 AND retired=0"
+
+    def for_ai(self, kind: str, teachers: set[str], language: str | None = None, clips: list[str] | None = None) -> list[dict]:
+        """Clips whose speakers let AI learn from them. `kind` is LESSON or EXAM."""
+        with self.look() as con:
+            return [dict(c) for c in con.execute(
+                f"SELECT c.id, c.duration_ms, c.at, r.language, r.pictures, r.target FROM clips c JOIN rounds r ON r.task_id=c.round WHERE {kind} "
+                "AND r.speaker IN (SELECT value FROM json_each(:t)) AND (:l IS NULL OR r.language=:l) AND "
+                "(:c IS NULL OR c.id IN (SELECT value FROM json_each(:c))) ORDER BY c.at, c.rowid",
+                {"t": json.dumps(sorted(teachers)), "l": language, "c": clips and json.dumps(clips)})]
+
+    def hand_over(self, clips: list[str]) -> None:
+        """AI is about to get these with their answers. From now on nobody is checked with them, or a cheat could buy the answers."""
+        with self.db() as con:
+            for clip in clips:
+                con.execute("UPDATE clips SET shared_at=coalesce(shared_at, ?) WHERE id=?", (self.now(), clip))
+                for s in con.execute("SELECT task_id FROM seats WHERE clip=? AND purpose='gold' AND state='open'", (clip,)).fetchall():
+                    self._close(con, s["task_id"])
+
+    def people_on(self, clips: list[str]) -> tuple[int, int]:
+        """How strangers did on these: how many found the picture, out of how many who listened."""
+        with self.look() as con:
+            return tuple(con.execute(
+                "SELECT coalesce(sum(s.pick=r.target),0), count(*) FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r ON r.task_id=c.round "
+                "WHERE s.purpose='panel' AND s.state='answered' AND c.id IN (SELECT value FROM json_each(?))", (json.dumps(clips),)).fetchone())
 
     def report(self, person: str, task_id: str) -> bool:
         """A listener says a recording shouldn't be here. True if nobody else hears it until the owner has. One person's sixth

@@ -765,7 +765,7 @@ def flood(app, path, size, headers=()):
 
 
 @pytest.mark.parametrize("path", ["/api/agree", "/api/answer", "/api/redo", "/api/skip", "/api/leave", "/api/owner/invite", "/api/clip/" + "0" * 32,
-                                  "/api/join", "/api/report", "/test/api/clip/consent", "/test/api/clip/answer",
+                                  "/api/join", "/api/report", "/api/signin", "/api/passkey", "/api/ai/answer", "/test/api/clip/consent", "/test/api/clip/answer",
                                   "/test/api/x/consent", "/test/api/x/answer"])
 def test_a_stranger_cannot_fill_the_servers_memory(world, path):
     """200 MB sent without a link used to be held in memory before anything was checked."""
@@ -835,7 +835,7 @@ def test_a_bad_link_never_waits_for_the_database(world):
 def test_sharing_choices_can_be_changed_and_the_last_answer_counts(world):
     a = world.join("a")
     world.s.tick(), world.speak(a)
-    assert world.state(a)["choices"] == {"public_demo": False, "research": False} and world.station.shareable("public_demo") == []
+    assert world.state(a)["choices"] == {"public_demo": False, "research": False, "learn": False} and world.station.shareable("public_demo") == []
     for yes in (True, False):
         assert world.call(a, "POST", "agree", json={"adult": True, "testing": True, "public_demo": yes}).status_code == 200
         assert world.state(a)["choices"]["public_demo"] is yes and len(world.station.shareable("public_demo")) == yes

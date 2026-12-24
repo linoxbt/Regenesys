@@ -7,7 +7,7 @@ LANGUAGES = {"ego": "Eggon", "hau": "Hausa", "yor": "Yoruba", "ibo": "Igbo", "fr
 
 # What people read before they agree. On a subnet their results go on a public record, so they're asked with more words,
 # and an answer to the shorter version doesn't count there. Both are in docs/CONSENT.md.
-CONSENT_VERSION = "2.2"
+CONSENT_VERSION = "2.3"
 SUBNET_CONSENT_VERSION = "3.0"
 
 # How rounds are handed out. validator/scheduler.py uses these, every run records them, and scripts/verify.py compares.

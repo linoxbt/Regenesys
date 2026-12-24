@@ -19,6 +19,8 @@ bittensor==11.3.17
     # via regenesys (pyproject.toml)
 bittensor-core==0.1.24
     # via bittensor
+cbor2==6.3.0
+    # via webauthn
 certifi==2026.11.20
     # via
     #   httpcore
@@ -43,6 +45,8 @@ cryptography==51.0.1
     # via
     #   regenesys (pyproject.toml)
     #   google-auth
+    #   pyopenssl
+    #   webauthn
 cytoolz==1.2.0 ; implementation_name == 'cpython'
     # via eth-utils
 distro==1.9.0
@@ -132,9 +136,13 @@ pluggy==1.7.0
     #   pytest
     #   pytest-xdist
 pyasn1==0.6.5
-    # via pyasn1-modules
+    # via
+    #   pyasn1-modules
+    #   webauthn
 pyasn1-modules==0.4.2
-    # via google-auth
+    # via
+    #   google-auth
+    #   webauthn
 pycparser==3.12 ; implementation_name != 'PyPy'
     # via cffi
 pycryptodome==3.24.1
@@ -153,6 +161,8 @@ pygments==2.21.1
     # via
     #   pytest
     #   rich
+pyopenssl==26.5.1
+    # via webauthn
 pytest==9.2.0
     # via
     #   regenesys (pyproject.toml)
@@ -211,6 +221,7 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   pyopenssl
     #   soundfile
     #   starlette
     #   typing-inspection
@@ -221,6 +232,8 @@ typing-inspection==0.4.5
 urllib3==2.8.1
     # via requests
 uvicorn==0.58.0
+    # via regenesys (pyproject.toml)
+webauthn==3.1.0
     # via regenesys (pyproject.toml)
 websockets==16.1.1
     # via

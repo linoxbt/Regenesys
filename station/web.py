@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import time
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -19,6 +20,8 @@ from core import audio, scenes
 from core.config import CHECKED_SCREENS, CONSENT_VERSION, LANGUAGES, NAME, SCREENS, SUBNET_CONSENT_VERSION
 from core.limits import Arrivals, Busy, SmallBodies, Uploads, app_recording
 from core.protocol import Id, LanguageAnswer
+from station.learn import Learning
+from station.passkeys import Passkeys
 from station.store import NotAllowed, Station
 
 BUILT = Path(__file__).resolve().parents[1] / "web" / "dist"
@@ -34,6 +37,7 @@ class Agree(Body):
     testing: bool
     public_demo: bool = False
     research: bool = False
+    learn: bool = False                 # may AI learn from their recordings?
     screen: Literal[SCREENS] = "en"     # the language they read all this in
     version: str | None = None          # the wording their page showed. The pages and this server are updated separately
 
@@ -41,6 +45,7 @@ class Agree(Body):
 class Choices(Body):
     public_demo: bool
     research: bool
+    learn: bool | None = None           # None from an older page, which doesn't ask
 
 
 Languages = Annotated[list[Literal[tuple(LANGUAGES)]], Field(min_length=1, max_length=len(LANGUAGES))]
@@ -69,6 +74,28 @@ class Answer(Body):
     pick: Annotated[int, Field(ge=0, le=5)] | None
     language_ok: LanguageAnswer
     answer_ms: Annotated[int, Field(ge=0, le=86_400_000)]
+
+
+class Passkey(Body):
+    credential: dict                    # what the phone answered. station/passkeys.py checks every part of it
+
+
+class ExamStart(Body):
+    language: Literal[tuple(LANGUAGES)]
+
+
+class ExamAnswer(Body):
+    question: Id
+    pick: Annotated[int, Field(ge=0, le=5)] | None
+
+
+class Team(Body):
+    name: Annotated[str, Field(min_length=2, max_length=60, pattern=r"^[\w .&'()-]+$")]      # goes on the public chart
+    languages: Languages
+
+
+class TeamName(Body):
+    name: str
 
 
 class Invite(Body):
@@ -106,16 +133,20 @@ def decide(station: Station, scheduler, clip: str, keep: bool) -> None:
 
 
 def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: Path | None = BUILT,
-             owner_key: str = "", trust_as_gold=None, earned_by=None, scheduler=None, open_doors: bool = False) -> FastAPI:
+             owner_key: str = "", trust_as_gold=None, earned_by=None, scheduler=None, open_doors: bool = False,
+             site: str = "") -> FastAPI:
     """`built` holds the pages. Pass None for a server that only answers the app, with the pages hosted elsewhere.
     `earned_by` gives the tokens the chain holds for a hotkey, or None when we can't tell.
     `scheduler` is given when rounds come from this same process. It can say how a recording did, and take reports.
-    `open_doors` lets anyone start without an invitation."""
+    `open_doors` lets anyone start without an invitation, and lets AI learn from the speakers who say yes.
+    `site` is the address people see, such as https://example.org. Without it nobody can sign in with a passkey."""
     if owner_key and len(owner_key) < 32:
         raise SystemExit("OWNER_KEY must be at least 32 characters.")
     screens = SCREENS if drafts else CHECKED_SCREENS
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    uploads, arrivals = Uploads(), Arrivals()
+    uploads, arrivals, sign_ins = Uploads(), Arrivals(), Arrivals(network=300, everyone=10_000)
+    passkeys = Passkeys(station, site) if site else None
+    learning = Learning(station, scheduler, scheduler.now) if scheduler and open_doors else None
     app.add_middleware(SmallBodies, big=app_recording)
 
     @app.middleware("http")
@@ -150,17 +181,51 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     @app.get("/api/open")
     def doors():
         """For someone with no link yet."""
-        return {"open": open_doors, "name": NAME, "language_names": LANGUAGES}
+        return {"open": open_doors, "name": NAME, "language_names": LANGUAGES, "passkeys": passkeys and passkeys.place}
+
+    def came_from(request: Request) -> str:
+        return (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()[:60]
 
     @app.post("/api/join")
     def join(request: Request, body: Join):
         if not open_doors:
             raise HTTPException(403, "You need an invitation to take part.")
         try:                    # the visitor's address comes first
-            arrivals.one((request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()[:60])
+            arrivals.one(came_from(request))
         except Busy:
             return JSONResponse({"detail": "Too many people are joining right now. Please try again in an hour."}, 429, {"Retry-After": "3600"})
         return {"key": station.join(body.languages)}
+
+    def with_passkeys() -> Passkeys:
+        if passkeys is None:
+            raise HTTPException(404)
+        return passkeys
+
+    @app.post("/api/signin/ask")
+    def ask(request: Request, p: Passkeys = Depends(with_passkeys)):
+        try:
+            sign_ins.one(came_from(request))
+        except Busy:
+            return JSONResponse({"detail": "Too many people are signing in right now. Please try again in an hour."}, 429, {"Retry-After": "3600"})
+        return p.ask()
+
+    @app.post("/api/signin")
+    def sign_in(body: Passkey, p: Passkeys = Depends(with_passkeys)):
+        return {"key": p.enter(body.credential)}
+
+    @app.post("/api/passkey/ask")
+    def offer(token: Token, p: Passkeys = Depends(with_passkeys)):
+        return p.offer(token)
+
+    @app.post("/api/passkey")
+    def add_passkey(token: Token, body: Passkey, p: Passkeys = Depends(with_passkeys)):
+        p.add(token, body.credential)
+        return {"ok": True}
+
+    @app.post("/api/signout")
+    def sign_out(token: Token, p: Passkeys = Depends(with_passkeys)):
+        p.leave(token)
+        return {"ok": True}
 
     @app.get("/api/state")
     def state(token: Token, seen: str = ""):
@@ -180,6 +245,7 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         hotkey = s.pop("hotkey")
         s |= {"on_subnet": bool(hotkey), "earned": earned_by(hotkey) if earned_by and hotkey and s["step"] == "work" else None}
         return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "tells": scheduler is not None,
+                    "passkeys": passkeys and passkeys.place, "teaches": learning is not None and not hotkey,
                     "version": SUBNET_CONSENT_VERSION if hotkey else CONSENT_VERSION, "screens": screens,
                     "draft_screens": [x for x in screens if x not in CHECKED_SCREENS], "spoken": [
             f"{n}_{x}" for n in SPOKEN for x in s["languages"] if station.spoken(n, x).exists()]}
@@ -193,12 +259,12 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         if body.version is not None and body.version != (
                 SUBNET_CONSENT_VERSION if station.on_subnet(token) else CONSENT_VERSION):
             raise HTTPException(409, "Something went wrong. Please reload the page.")
-        station.agree(token, body.public_demo, body.research, body.screen)
+        station.agree(token, body.public_demo, body.research, body.screen, body.learn)
         return {"ok": True}
 
     @app.post("/api/choices")
     def choices(token: Token, body: Choices):
-        station.choose(token, body.public_demo, body.research)
+        station.choose(token, body.public_demo, body.research, body.learn)
         return {"ok": True}
 
     @app.post("/api/languages")
@@ -318,6 +384,60 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         if body.gold:
             trust_as_gold(station.id_of(link))
         return {"key": link}
+
+    # ------------------------------------------------- AI that learns. It gets no vote and no pay: see station/learn.py
+
+    if learning:
+        def team(token: Token) -> dict:
+            return learning.who(token)
+
+        drawn: list = [0.0, None]
+
+        @app.get("/api/ai")
+        def ai_chart():
+            """For everyone. Made at most every 20 seconds, however many people look."""
+            if drawn[1] is None or time.monotonic() - drawn[0] > 20:
+                drawn[:] = time.monotonic(), learning.chart()
+            return drawn[1]
+
+        @app.get("/api/ai/me")
+        def ai_me(t: dict = Depends(team)):
+            return learning.overview(t)
+
+        @app.get("/api/ai/lessons")
+        def ai_lessons(language: str, t: dict = Depends(team)):
+            return learning.lessons(t, language)
+
+        @app.get("/api/ai/sound/{name}")
+        def ai_sound(name: Id, t: dict = Depends(team)):
+            return Response(learning.sound(t, name), media_type="audio/flac")
+
+        @app.post("/api/ai/test")
+        def ai_test(body: ExamStart, t: dict = Depends(team)):
+            return learning.exam(t, body.language)
+
+        @app.post("/api/ai/answer")
+        def ai_answer(body: ExamAnswer, t: dict = Depends(team)):
+            return learning.answer(t, body.question, body.pick)
+
+        @app.get("/api/owner/teams", dependencies=[Depends(owner)])
+        def teams():
+            return {"teams": learning.teams()}
+
+        @app.post("/api/owner/team", dependencies=[Depends(owner)])
+        def let_in(body: Team):
+            try:
+                return {"key": learning.let_in(body.name, body.languages)}
+            except ValueError as e:
+                raise HTTPException(400, str(e)) from None
+
+        @app.post("/api/owner/team/stop", dependencies=[Depends(owner)])
+        def stop_team(body: TeamName):
+            try:
+                learning.stop(body.name)
+            except ValueError as e:
+                raise HTTPException(400, str(e)) from None
+            return {"ok": True}
 
     @app.get("/healthz")
     def healthz():
