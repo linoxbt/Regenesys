@@ -4,7 +4,7 @@ SIMULATED. No people took part. attacks/simulate.py only tests the scoring formu
 handed which clip, the copy check, known-answer rounds, trust that comes and goes, second panels and debts. The clock is
 simulated, the sounds are synthetic tunes, and how well an honest listener understands is the same guess as in simulate.py.
 
-Run: python attacks/system.py          (about 10 minutes, writes evidence/attacks/system.json and .md)
+Run: python attacks/system.py          (about 25 minutes, writes evidence/attacks/system.json and .md)
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import io
 import json
 import multiprocessing
 import random
+import subprocess
 import sys
 import tempfile
 import time
@@ -54,6 +55,8 @@ class Attack:
     hurry: bool = False             # friends answer at once and never leave
     one_coldkey: bool = False       # all the friends' accounts share one owner
     ear: str | None = None          # the cheat is a listener, and this is how it answers
+    past: int = 0                   # known answers it gives honestly before it starts. The rule only looks at the last 20,
+                                    # and its pay is counted from the moment it turns
     fresh_start: bool = False       # a new account as soon as points are owed
 
 
@@ -77,7 +80,10 @@ ATTACKS = [
     Attack("Sending silence", "Audio checks", 1e-9, says="silence"),
     Attack("Listener clicking at random", "Known-answer clips", 1e-9, ear="random"),
     Attack("Listener who earns trust, then clicks at random", "Known-answer clips keep coming", ear="random later"),
-    Attack("Listener who recognises the known-answer voice and clicks through the rest", "None yet", ear="knows the voice"),
+    Attack("Listener with a long honest past, then clicks at random", "Only the latest known answers count", ear="random later", past=20),
+    Attack("Listener with a long honest past, then always \"can't tell\"", "Known answers must mostly be right", ear="lazy later", past=20),
+    Attack("Listener who recognises the owner's recordings and clicks through the rest", "Known answers in many voices",
+           ear="knows the voice"),
     Attack("A machine voice that says the right thing", "None yet", says="clear"),
 ]
 
@@ -91,6 +97,7 @@ class Person:
     owner: str = ""
     sent: int = 0
     judged: int = 0
+    checked: int = 0
     ids: list[str] = field(default_factory=list)
 
 
@@ -147,6 +154,7 @@ class Trial:
         self.heard_by_friends = [0, 0]
         self.doubted = [0, 0]           # honest listeners without trust, out of all looks after they first had it
         self.had_trust: set[str] = set()
+        self.recorders: set[str] = set()
 
     def join(self, role: str, kind: str = "honest", languages=("ego",), owner: str = "") -> Person:
         token = self.station.invite(kind, [role], list(languages))
@@ -198,19 +206,23 @@ class Trial:
         if task is None:
             return
         with self.v.db() as con:
-            s = con.execute("SELECT s.*, r.task_id AS round, r.target, r.language FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r "
+            s = con.execute("SELECT s.*, r.task_id AS round, r.target, r.language, r.speaker FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r "
                             "ON r.task_id=c.round WHERE s.task_id=?", (task["task_id"],)).fetchone()
         right, (how, meant) = json.loads(s["picture_order"]).index(s["target"]), self.said[s["round"]]
-        pick, ok = self.answer(p, how, meant, right, task["pictures"], s["language"] == s["asked"], s["purpose"])
+        pick, ok = self.answer(p, how, meant, right, task["pictures"], s["language"] == s["asked"], s["speaker"] in self.recorders)
+        self.station.sound(p.token, task["task_id"])
         self.station.answer(p.token, task["task_id"], pick, ok, 4000)
         p.judged += s["purpose"] != "gold"
+        p.checked += s["purpose"] == "gold"
         if how in ("code", "decoy") and s["purpose"] == "panel":
             self.heard_by_friends[p.kind == "friend"] += 1
 
-    def answer(self, p: Person, how: str, meant: dict, right: int, pictures: list[dict], same: bool, purpose: str) -> tuple[int | None, str]:
+    def answer(self, p: Person, how: str, meant: dict, right: int, pictures: list[dict], same: bool, owners_voice: bool) -> tuple[int | None, str]:
         if p.kind == "cheat":
-            careless = {"random": True, "random later": p.id in self.had_trust, "knows the voice": purpose != "gold"}[self.a.ear]
-            if careless:
+            later = p.id in self.had_trust and p.checked >= self.a.past
+            if self.a.ear == "lazy later" and later:
+                return None, "no"
+            if {"random": True, "random later": later, "knows the voice": not owners_voice, "lazy later": False}[self.a.ear]:
                 return self.rng.randrange(6), "yes"
         if how in ("code", "decoy") and p.kind == "friend":
             return right, "yes"
@@ -278,6 +290,7 @@ class Trial:
                 self.v.tick()
                 self.speak(g)
             self.people.remove(g)
+            self.recorders.add(g.id)
         self.v.tick()
         for i in range(a.listeners - a.friends - bool(a.ear)):
             self.join("listen")
@@ -290,6 +303,15 @@ class Trial:
         speakers = [self.join("speak") for _ in range(SPEAKERS)]
         if not a.ear:
             bad = self.join("speak", "cheat")
+        # What it earned while it was still honest is honest pay. Only what comes after it turns is counted.
+        while a.past and not (bad.id in self.had_trust and bad.checked >= a.past):
+            self.step()
+            self.look()
+        if a.past:
+            self.settle()
+            self.pay, self.outcomes, bad.judged = {}, {}, 0
+            for p in speakers:
+                p.sent = 0
         due = self.t + EPOCH_S
         while (bad.sent if not a.ear else sum(p.sent for p in speakers) / SPEAKERS) < clips:
             self.step()
@@ -325,6 +347,27 @@ class Trial:
         return out
 
 
+def together(runs: list[dict]) -> dict:
+    """One row from several seeds: counts added up, and pay as the mean with its lowest and highest."""
+    shares, out = [r["share_of_honest_pay"] for r in runs], dict(runs[0])
+    out["share_of_honest_pay"] = round(sum(shares) / len(shares), 4)
+    out["share_range"] = [min(shares), max(shares)]
+    out["within_limit"] = None if out["limit"] is None else out["share_of_honest_pay"] <= out["limit"]
+    out["honest_clips"] = {k: sum(r["honest_clips"][k] for r in runs) for k in ("passed", "of")}
+    for k in ("honest_listeners_doubted", "simulated_hours"):
+        out[k] = round(sum(r[k] for r in runs) / len(runs), 4)
+    if "clips_judged" in out:
+        out["clips_judged"] = sum(r["clips_judged"] for r in runs)
+    else:
+        got, of = (sum(r["clips"][k] for r in runs) for k in ("passed", "of"))
+        low, high = wilson(got, of)
+        out["clips"] = {"passed": got, "of": of, "low": round(low, 4), "high": round(high, 4)}
+        out["outcomes"] = {k: sum(r["outcomes"].get(k, 0) for r in runs) for k in sorted({k for r in runs for k in r["outcomes"]})}
+    if "friends" in out:
+        out["friends"] = {k: round(sum(r["friends"][k] for r in runs) / len(runs), 3) for k in ("of_listeners", "of_seats")}
+    return out
+
+
 def trial(job: tuple[int, int, int]) -> dict:
     n, clips, seed = job
     REMEMBERED.mkdir(exist_ok=True)
@@ -333,17 +376,23 @@ def trial(job: tuple[int, int, int]) -> dict:
         return Trial(ATTACKS[n], seed + 100 * n, Path(d)).run(clips)
 
 
-def run(clips: int, seed: int = 20261224, only: str = "", workers: int = 4) -> list[dict]:
-    jobs = [(n, clips, seed) for n, a in enumerate(ATTACKS) if only in a.name]
+def run(clips: int, seeds: tuple[int, ...] = (20261224,), only: str = "", workers: int = 4) -> list[dict]:
+    chosen = [n for n, a in enumerate(ATTACKS) if only in a.name]
     with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(trial, jobs))
+        got = list(pool.map(trial, [(n, clips, seed) for n in chosen for seed in seeds]))
+    return [together(got[i:i + len(seeds)]) for i in range(0, len(got), len(seeds))]
+
+
+def code() -> str:
+    def git(*a): return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True).stdout.strip()
+    return git("rev-parse", "HEAD") + (" with local changes" if git("status", "--porcelain") else "")
 
 
 OUT = ROOT / "evidence" / "attacks"
 
 
-def report(rows: list[dict], clips: int, seed: int) -> dict:
-    return {"kind": "SIMULATION. No people took part", "clips_per_attack": clips, "seed": seed,
+def report(rows: list[dict], clips: int, seeds: tuple[int, ...], made_by: str) -> dict:
+    return {"kind": "SIMULATION. No people took part", "clips_per_attack": clips * len(seeds), "seeds": list(seeds), "code": made_by,
             "assumed": {k: vars(v) for k, v in {"understood": UNDERSTOOD, "says can't tell": SAYS_CANT_TELL, "must guess": MUST_GUESS,
                                                 "wrong language": WRONG_LANGUAGE, "mumbled": MUMBLED}.items()}, "attacks": rows}
 
@@ -354,13 +403,16 @@ def markdown(r: dict, before: dict | None) -> str:
         result = "" if x["limit"] is None else "yes" if x["within_limit"] else "**NO**"
         c = x.get("clips")
         done = f"{c['passed']} of {c['of']}" if c else f"judged {x['clips_judged']}"
-        return f"| {x['attack']} | {x['defence']} | {done} | {x['share_of_honest_pay']:.1%} | {limit} | {result} |"
+        low, high = x.get("share_range", [0, 0])
+        spread = f" ({low:.0%} to {high:.0%})" if high else ""
+        return f"| {x['attack']} | {x['defence']} | {done} | {x['share_of_honest_pay']:.1%}{spread} | {limit} | {result} |"
     head = ["| Attack | Defence | Clips passed | Pay next to honest work | Most allowed | Within it |", "|---|---|---|---|---|---|"]
     good = [x["honest_clips"] for x in r["attacks"]]
     out = ["# Every attack, against the real code", "",
            f"**{r['kind']}.** The station, validator and pay code are the real ones. The people are scripts, the sounds are tunes, and how "
            "well honest listeners understand is assumed (see `system.json`). Made by `python attacks/system.py`, "
-           f"{r['clips_per_attack']} clips an attack.", "", *head, *map(row, r["attacks"]), "",
+           f"on commit {r['code'][:7]}. {r['clips_per_attack']} clips an attack, over {len(r['seeds'])} separate runs. Pay is their "
+           "average, with the lowest and highest in brackets.", "", *head, *map(row, r["attacks"]), "",
            f"Honest speakers beside them passed {sum(g['passed'] for g in good)} of {sum(g['of'] for g in good)} clips. "
            "Most of the rest fell to listeners missing by chance, at the assumed rate.", ""]
     if before:
@@ -376,13 +428,14 @@ def save(r: dict) -> None:
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--clips", type=int, default=300)
+    p.add_argument("--clips", type=int, default=150, help="in each run")
+    p.add_argument("--seeds", type=int, default=3)
     p.add_argument("--only", default="", help="just the attacks with this in their name. Prints, and saves nothing")
     a = p.parse_args()
-    started, seed = time.time(), 20261224
-    rows = run(a.clips, seed, only=a.only)
+    started, seeds, made_by = time.time(), tuple(range(20261224, 20261224 + a.seeds)), code()
+    rows = run(a.clips, seeds, only=a.only)
     for r in rows:
         print(json.dumps(r))
     if not a.only:
-        save(report(rows, a.clips, seed))
+        save(report(rows, a.clips, seeds, made_by))
     print(f"{time.time() - started:.0f}s")

@@ -2,6 +2,8 @@
 
     python -m validator run --network local --netuid 2 --wallet validator --benchmark rates.json
     python -m validator gold HOTKEY         their clips become known-answer rounds. Sit beside them
+    python -m validator retire CLIP         a known-answer clip was wrong. Nobody gets it again, and answers to it stop counting
+    python -m validator known               the known-answer clips there are, and how people did on each
     python -m validator status
 
 It holds one key: the validator's hotkey, to sign requests and weights. Never a coldkey.
@@ -72,22 +74,30 @@ def main() -> None:
     r.add_argument("--epoch", type=float, default=72 * 60, help="seconds. Testnet's tempo is about 72 minutes")
     r.add_argument("--every", type=float, default=1.5, help="seconds between looks at the stations")
     r.add_argument("--listen", type=float, help="seconds someone has to answer. For tests on the local chain")
+    r.add_argument("--gold-delay", type=float, help="most seconds before a known-answer clip arrives. For tests on the local chain")
     r.add_argument("--evidence", type=Path, help="this run's folder. The same one after a restart")
     g = sub.add_parser("gold")
     g.add_argument("hotkey")
+    sub.add_parser("retire").add_argument("clip")
+    sub.add_parser("known")
     sub.add_parser("status")
     a = p.parse_args()
 
     if a.cmd == "gold":
         Scheduler(folder(), None).trust_as_gold(TypeAdapter(Hotkey).validate_python(a.hotkey))
         return print("Their next clips become known-answer rounds.")
+    if a.cmd == "retire":
+        return print(f"Taken out, with {Scheduler(folder(), None).retire(a.clip)} answers.")
+    if a.cmd == "known":
+        return print("\n".join(f"{c['id']}  {c['language']}  {c['right']} of {c['answers']} right" for c in Scheduler(folder(), None).known_clips())
+                     or "None yet.")
     if a.cmd == "status":
         return print(json.dumps(Scheduler(folder(), None).summary(), indent=1))
 
-    if a.listen:
-        if a.network != "local":
-            p.error("--listen is only for the local chain")
-        rounds.LISTEN_S = a.listen
+    if a.network != "local" and (a.listen or a.gold_delay is not None):
+        p.error("--listen and --gold-delay are only for the local chain")
+    rounds.LISTEN_S = a.listen or rounds.LISTEN_S
+    rounds.GOLD_DELAY_S = rounds.GOLD_DELAY_S if a.gold_delay is None else a.gold_delay
     import bittensor as bt
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("httpx").setLevel(logging.WARNING)

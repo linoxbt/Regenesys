@@ -66,6 +66,7 @@ class Epochs:
                 result = settle(facts)
             n = (con.execute("SELECT max(n) FROM epochs").fetchone()[0] or 0) + 1
             con.executemany("INSERT INTO settled VALUES(?,?)", [(c["id"], n) for c in facts["clips"]])
+            con.execute("UPDATE clips SET retired_epoch=? WHERE retired=1 AND retired_epoch IS NULL", (n,))
             con.execute("DELETE FROM debts")
             con.executemany("INSERT INTO debts VALUES(?,?)", result["debts"].items())
             con.execute("INSERT INTO epochs(n,at,facts,result) VALUES(?,?,?,?)",
@@ -76,6 +77,10 @@ class Epochs:
         people = {c["speaker"] for c in clips} | {v["listener"] for c in clips for v in c["panel"] + (c["audit"] or [])}
         return {"clips": clips, "registered": sorted(registered), "burn": burn, "capacity": self.capacity,
                 "benchmark": self.benchmark, "owners": {p: owners[p] for p in sorted(people) if p in owners},
+                # Known-answer rounds taken out since the last epoch, because the clip turned out to be bad. Published, so the
+                # answers that went with them aren't quietly missing.
+                "retired": con.execute("SELECT count(*) FROM seats s JOIN clips c ON c.id=s.clip WHERE c.retired=1 AND "
+                                       "c.retired_epoch IS NULL AND s.purpose='gold' AND s.state='answered'").fetchone()[0],
                 "gold": {x: [vars(a) for a in self.s.gold_answers(con, x)] for x in sorted({c["language"] for c in clips})},
                 "debts": {r["person"]: r["points"] for r in con.execute("SELECT * FROM debts ORDER BY person")}}
 
@@ -84,7 +89,8 @@ class Epochs:
                              self.s.gold(con, c["language"]))
         # If only the second panel is short, keep the pass and refill that panel. Otherwise start from the first.
         keep = first and c["audit"] is not None
-        con.execute("UPDATE clips SET audit_passed=NULL" + (", audit=1" if keep else ", status='waiting'") + " WHERE id=?", (c["id"],))
+        con.execute("UPDATE clips SET audit_passed=NULL" + (", audit=1, audit_at=?" if keep else ", status='waiting', at=?") + " WHERE id=?",
+                    (self.s.now(), c["id"]))
 
     def _clips(self, con) -> list[dict]:
         out = []
@@ -95,7 +101,7 @@ class Epochs:
                 "SELECT * FROM seats WHERE clip=? AND purpose=? AND state='answered' ORDER BY given_at, rowid", (c["id"], p))]
                 for p in ("panel", "audit")}
             outcome = "heard" if c["status"] in ("passed", "failed") else c["status"]
-            if outcome == "withdrawn" and not heard["panel"]:
+            if outcome in ("withdrawn", "unheard", "damaged") and not heard["panel"]:
                 continue        # nobody heard it, so there's nothing to pay and nothing to say
             gone = outcome == "withdrawn"
             out.append({"id": c["id"], "speaker": c["speaker"], "language": c["language"], "outcome": outcome,

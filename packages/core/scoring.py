@@ -13,6 +13,9 @@ PANEL = 5            # listeners per clip
 QUORUM = 4           # correct picks needed to pass
 MIN_GOLD = 10        # answered gold rounds before a listener's votes count
 MIN_GOLD_ACC = 0.70  # share of answered gold rounds a listener must keep right
+GOLD_WINDOW = 20     # only this many of the latest known-answer rounds count, so trust has to be kept up
+MIN_GOLD_RIGHT = 0.60  # share of those they must get right, counting "can't tell" as not right
+PLANTED_WINDOW = 8   # the same for planted wrong-language rounds
 MIN_PLANTED = 3      # planted wrong-language rounds before missing them costs someone their trust
 MIN_LANG_VOTES = 4   # panel votes saying "this is the target language"
 RELISTEN_FAIL_PENALTY = 3.0  # clips cancelled per failed re-listen
@@ -85,9 +88,11 @@ def language_gap(native_right: int, native_n: int, ai_right: int, ai_n: int) -> 
 
 
 def trusted(gold: GoldRecord | None) -> bool:
-    """"Can't tell" neither helps nor hurts trust: only answered gold rounds count."""
+    """Enough answers, mostly right, and not "can't tell" to nearly everything. An honest "can't tell" now and then is
+    free. Someone who always presses it once could sit on every panel, be paid, and sink honest clips."""
     return bool(gold and gold.answered >= MIN_GOLD
-                and gold.right / gold.answered >= MIN_GOLD_ACC)
+                and gold.right / gold.answered >= MIN_GOLD_ACC
+                and gold.right / gold.total >= MIN_GOLD_RIGHT)
 
 
 @dataclass(frozen=True)
@@ -101,26 +106,28 @@ class GoldAnswer:
 
 
 def gold_records(answers: list[GoldAnswer]) -> dict[str, GoldRecord]:
-    """Record per listener, for one language: good Hausa ears say nothing about Eggon.
+    """Record per listener, for one language: good Hausa ears say nothing about Eggon. `answers` is oldest first, and only
+    the latest count, so an honest past can't be spent on careless work later.
 
     Planted clips are a hurdle, not a way in. Saying "that wasn't Hausa" proves nothing about
     understanding Hausa, but someone who calls them Hausa loses all trust.
     """
-    out: dict[str, GoldRecord] = {}
+    said: dict[str, list[str]] = {}
     spotted: dict[str, list[bool]] = {}
     for a in answers:
-        g = out.setdefault(a.listener, GoldRecord())
+        mine = said.setdefault(a.listener, [])
         if a.planted:
             spotted.setdefault(a.listener, []).append(a.language_ok == "no")
         elif a.pick is None or a.language_ok == "mixed":
-            g.cant_tell += 1
-        elif a.pick == a.target and a.language_ok == "yes":
-            g.right += 1
+            mine.append("cant_tell")
         else:
-            g.wrong += 1
-    for listener, seen in spotted.items():
+            mine.append("right" if a.pick == a.target and a.language_ok == "yes" else "wrong")
+    out = {}
+    for listener, mine in said.items():
+        recent = mine[-GOLD_WINDOW:]
+        g = out[listener] = GoldRecord(*(recent.count(x) for x in ("right", "wrong", "cant_tell")))
+        seen = spotted.get(listener, [])[-PLANTED_WINDOW:]
         if len(seen) >= MIN_PLANTED and sum(seen) / len(seen) < MIN_GOLD_ACC:
-            g = out[listener]
             g.right, g.wrong = 0, g.right + g.wrong
     return out
 

@@ -1,7 +1,7 @@
 import pytest
 from hypothesis import given, strategies as st
 
-from core.scoring import (CHOICES, PANEL, Clip, GoldRecord, Vote, counted_votes, language_gap,
+from core.scoring import (CHOICES, PANEL, Clip, GoldAnswer, GoldRecord, Vote, counted_votes, gold_records, language_gap,
                           listener_points, panel_passes, speaker_points, trusted, weights, wilson)
 
 G = {f"l{i}": GoldRecord(19, 1) for i in range(12)}
@@ -87,8 +87,33 @@ def test_cant_tell_on_gold_beats_a_wrong_pick():
     assert GoldRecord(16, 0, 4).score > GoldRecord(16, 4, 0).score
 
 
-def test_cant_tell_never_costs_trust():
-    assert trusted(GoldRecord(10, 0, 0)) and trusted(GoldRecord(10, 0, 50))
+def test_an_honest_cant_tell_now_and_then_never_costs_trust():
+    assert trusted(GoldRecord(10, 0, 0)) and trusted(GoldRecord(14, 0, 6))
+
+
+def test_someone_who_mostly_presses_cant_tell_is_not_trusted():
+    """They used to be paid for sitting on every panel, and honest clips failed because of them."""
+    assert not trusted(GoldRecord(10, 0, 10))
+
+
+def say(n, right=True, planted=False, language=None):
+    return [GoldAnswer("x", planted, 1 if right else 2, 1, language or ("no" if planted else "yes"))] * n
+
+
+def lazy(n): return [GoldAnswer("x", False, None, 1, "no")] * n
+
+
+def test_a_long_honest_past_cannot_be_spent_on_careless_work():
+    honest = say(500)
+    assert trusted(gold_records(honest)["x"])
+    assert not trusted(gold_records(honest + say(7, right=False))["x"])
+    assert not trusted(gold_records(honest + lazy(9))["x"])
+    assert not trusted(gold_records(honest + say(3, planted=True, language="yes"))["x"])
+    assert not trusted(gold_records(say(300) + say(100, planted=True) + say(3, planted=True, language="yes"))["x"])
+
+
+def test_lost_trust_can_be_earned_back():
+    assert trusted(gold_records(say(20, right=False) + say(20))["x"])
 
 
 def test_always_cant_tell_is_never_trusted_or_paid():

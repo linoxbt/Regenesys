@@ -39,8 +39,11 @@ class Audio:
 
 
 def ffmpeg(args: list[str], data: bytes) -> bytes:
-    p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "pipe", *args],
-                       input=data, capture_output=True, timeout=30)
+    try:
+        p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "pipe", *args],
+                           input=data, capture_output=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        raise BadAudio("We couldn't read that recording. Please record it again.") from None
     if p.returncode or not p.stdout:
         raise BadAudio("We couldn't read that recording. Please record it again.")
     return p.stdout
@@ -52,14 +55,11 @@ def process(upload: bytes, limit_s: int = 40) -> Audio:
         raise BadAudio("The recording was empty. Please record it again.")
     if len(upload) > MAX_UPLOAD:
         raise BadAudio("That recording is too big. Please keep it short.")
-    try:
-        # Pipe only: an uploaded playlist can't make ffmpeg open files or web addresses.
-        pcm = ffmpeg(["-i", "pipe:0", "-t", str(limit_s), "-map_metadata", "-1", "-vn", "-ac", "1",
-                       "-ar", str(RATE), "-f", "s16le", "pipe:1"], upload)
-        flac = ffmpeg(["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1",
-                        "-f", "flac", "pipe:1"], pcm)
-    except subprocess.TimeoutExpired:
-        raise BadAudio("We couldn't read that recording. Please record it again.") from None
+    # Pipe only: an uploaded playlist can't make ffmpeg open files or web addresses.
+    pcm = ffmpeg(["-i", "pipe:0", "-t", str(limit_s), "-map_metadata", "-1", "-vn", "-ac", "1",
+                  "-ar", str(RATE), "-f", "s16le", "pipe:1"], upload)
+    flac = ffmpeg(["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1",
+                   "-f", "flac", "pipe:1"], pcm)
     x = np.frombuffer(pcm, dtype="<i2").astype(np.float64) / 32768
     window = max(1, min(len(x), RATE // 2))
     total = np.concatenate(([0.0], np.cumsum(x**2)))

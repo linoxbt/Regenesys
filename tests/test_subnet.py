@@ -18,14 +18,14 @@ from fastapi.testclient import TestClient
 pytest.importorskip("bittensor")
 from bittensor.keyfiles import Keypair  # noqa: E402
 
-from chain import auth, connect, metagraph, weights as chain_weights  # noqa: E402
+from chain import auth, connect, metagraph, seal, weights as chain_weights  # noqa: E402
 from chain.metagraph import Graph, Member, Watcher, earned_by  # noqa: E402
 from core import evidence  # noqa: E402
 from core.protocol import MAX_REQUEST, ListenResult, ListenTask, Picture, SpeakResult  # noqa: E402
 from scripts import verify  # noqa: E402
 from station.miner_api import make_miner_app  # noqa: E402
 from station.web import make_app  # noqa: E402
-from test_app import World, finish, synthetic_tune  # noqa: E402
+from test_app import World, finish, known_answers_come_at_once, synthetic_tune  # noqa: E402, F401
 from validator import run as running, scheduler as sched  # noqa: E402
 from validator.epochs import Epochs  # noqa: E402
 from validator.miners import Miners  # noqa: E402
@@ -49,18 +49,21 @@ class Subnet(World):
     """The same world, with a signed link in the middle and people known by hotkey."""
     def __init__(self, folder, seed=1):
         super().__init__(folder, seed)
-        self.keys, self.members, self.down, self.sent_bytes, self.last_step = {}, {}, False, [], 99
+        self.keys, self.members, self.down, self.sent_bytes, self.raw, self.last_step = {}, {}, False, [], [], 99
         for n, k in enumerate((OWNER, VALI, RIVAL)):
             self.members[k.name] = Member(n, k.name, "cold-" + k.name, k is not OWNER, None)
         self.watch = Watcher(self.graph, every=0)
+        self.key = seal.StationKey(folder / "station.key")
         self.nonces = auth.Nonces(folder / "nonces.sqlite")
-        self.http = TestClient(make_miner_app(self.station, self.watch, self.nonces, {VALI.name, RIVAL.name}), raise_server_exceptions=False)
+        self.http = TestClient(make_miner_app(self.station, self.watch, self.nonces, {VALI.name, RIVAL.name}, self.key), raise_server_exceptions=False)
         real = self.http.stream
 
         def stream(method, url, **k):
             if self.down:
                 raise httpx.ConnectError("down")
-            self.sent_bytes.append((method, url, k["content"]))
+            path, _, half = url.rpartition("key=")      # what only the station can read
+            self.raw.append(k["content"])
+            self.sent_bytes.append((method, path[:-1], self.key.box(half).open_request(k["content"]) if k["content"] else b""))
             return real(method, url, **k)
         self.http.stream = stream
         self.restart(seed)
@@ -81,14 +84,26 @@ class Subnet(World):
         key = Key(f"{label}{len(self.keys)}")
         token = self.station.invite(label, list(roles), list(languages), key.name)
         self.keys[token] = key
-        self.members[key.name] = Member(len(self.members), key.name, cold or "cold-" + key.name, False, "10.0.0.5:8091")
+        self.members[key.name] = Member(len(self.members), key.name, cold or "cold-" + key.name, False, "10.0.0.5:8091", key=self.key.public)
         if agree:
             assert self.call(token, "POST", "agree", json={"adult": True, "testing": True}).status_code == 200
         return token
 
-    def ask(self, sender, receiver, method="GET", path="/v1/health", body=b"", signed=None, url=None, **k):
-        head = auth.sign(sender, method, signed or path, body, receiver) | k
-        return self.http.request(method, url or path, content=body, headers=head)
+    def sealed(self, path="/v1/health", body=b""):
+        box, half = seal.ask(self.key.public)
+        return box, path + ("&" if "?" in path else "?") + "key=" + half, box.seal_request(body) if body else b""
+
+    def opened(self, box, r):
+        """What the validator would read. A refusal from before anything was opened stays as it is."""
+        try:
+            return httpx.Response(r.status_code, content=box.open_reply(r.status_code, r.content))
+        except seal.NotSealed:
+            return r
+
+    def ask(self, sender, receiver, method="GET", path="/v1/health", body=b"", url=None):
+        box, sent, raw = self.sealed(path, body)
+        r = self.http.request(method, sent.replace(path, url) if url else sent, content=raw, headers=auth.sign(sender, method, sent, raw, receiver))
+        return self.opened(box, r)
 
 
 @pytest.fixture
@@ -155,18 +170,20 @@ def test_request_signed_for_someone_else_is_refused(net):
 
 def test_replayed_request_is_refused_even_after_a_restart(net):
     a = net.person(net.join())
-    head = auth.sign(VALI, "GET", "/v1/health", b"", a)
-    assert net.http.get("/v1/health", headers=head).status_code == 200
-    assert net.http.get("/v1/health", headers=head).status_code == 401
-    again = TestClient(make_miner_app(net.station, net.watch, auth.Nonces(net.folder / "nonces.sqlite"), {VALI.name}))
-    assert again.get("/v1/health", headers=head).json()["detail"] == "ReplayedRequest"
+    path = net.sealed()[1]
+    head = auth.sign(VALI, "GET", path, b"", a)
+    assert net.http.get(path, headers=head).status_code == 200
+    assert net.http.get(path, headers=head).status_code == 401
+    again = TestClient(make_miner_app(net.station, net.watch, auth.Nonces(net.folder / "nonces.sqlite"), {VALI.name}, net.key))
+    assert again.get(path, headers=head).json()["detail"] == "ReplayedRequest"
 
 
 @pytest.mark.parametrize("off,status", [(-15, 401), (-5, 200), (1, 200), (5, 401)])
 def test_old_or_future_requests_are_refused(net, off, status):
     a = net.person(net.join())
-    head = auth.http_auth.sign(VALI, method="GET", path="/v1/health", receiver_ss58=a, nonce_ns=time.time_ns() + int(off * 1e9))
-    assert net.http.get("/v1/health", headers=head).status_code == status
+    path = net.sealed()[1]
+    head = auth.http_auth.sign(VALI, method="GET", path=path, receiver_ss58=a, nonce_ns=time.time_ns() + int(off * 1e9))
+    assert net.http.get(path, headers=head).status_code == status
 
 
 def test_signature_covers_the_path_the_query_and_the_body(net):
@@ -174,10 +191,10 @@ def test_signature_covers_the_path_the_query_and_the_body(net):
     assert net.ask(VALI, a, path="/v1/results?after=0").status_code == 200
     assert net.ask(VALI, a, path="/v1/results?after=0", url="/v1/results?after=1").status_code == 401
     assert net.ask(VALI, a, path="/v1/health", url="/v1/%68ealth").status_code == 401
-    body = json.dumps({"task_ids": ["0" * 32]}).encode()
-    head = auth.sign(VALI, "POST", "/v1/withdraw", body, a)
-    assert net.http.post("/v1/withdraw", content=body.replace(b"0", b"1"), headers=head).status_code == 401
-    assert net.http.post("/v1/withdraw", content=body, headers=head).status_code == 200
+    _, path, body = net.sealed("/v1/withdraw", json.dumps({"task_ids": ["0" * 32]}).encode())
+    head = auth.sign(VALI, "POST", path, body, a)
+    assert net.http.post(path, content=bytes([body[0] ^ 1]) + body[1:], headers=head).status_code == 401
+    assert net.http.post(path, content=body, headers=head).status_code == 200
 
 
 def test_oversized_request_is_refused_before_the_signature_is_checked(net):
@@ -187,7 +204,7 @@ def test_oversized_request_is_refused_before_the_signature_is_checked(net):
 
 def test_no_chain_means_no_answers_rather_than_open_doors(net):
     a = net.person(net.join())
-    blind = TestClient(make_miner_app(net.station, Watcher(lambda: 1 / 0), net.nonces, {VALI.name}))
+    blind = TestClient(make_miner_app(net.station, Watcher(lambda: 1 / 0), net.nonces, {VALI.name}, net.key))
     assert blind.get("/v1/health", headers=auth.sign(VALI, "GET", "/v1/health", b"", a)).status_code == 503
 
 
@@ -210,6 +227,55 @@ def test_task_for_somebody_else_is_refused(net):
     who = json.loads(body)["task"]["person"]
     other = next(k for k in (net.person(a), net.person(b)) if k != who)
     assert net.ask(VALI, other, "POST", "/v1/tasks", body).status_code == 400
+
+
+# ---------------------------------------------------------- sealed on the way
+
+def test_nobody_on_the_way_can_hear_a_voice_or_read_an_answer(net):
+    ears = [net.join("ear", roles=("listen",)) for _ in range(6)]
+    net.qualify(ears), net.drain(ears)
+    a = net.join("speaker")
+    net.raw.clear()
+    net.s.tick(), net.speak(a), net.s.tick()
+    assert len(net.raw) > 10 and not any(b"task" in x or b"fLaC" in x or b"ZkxhQ" in x for x in net.raw)      # ZkxhQ is fLaC in base64
+    _, path, _ = net.sealed("/v1/results?after=0")
+    r = net.http.get(path, headers=auth.sign(VALI, "GET", path, b"", net.person(a)))
+    assert r.status_code == 200 and b"clip" not in r.content
+
+
+def test_reply_that_did_not_come_from_the_named_station_is_ignored(net):
+    a = net.person(net.join())
+    impostor = seal.StationKey(net.folder / "impostor.key")
+    net.members[a] = replace(net.members[a], key=impostor.public)
+    with pytest.raises(Unreachable):
+        net.miners.results(a)
+    http = httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(404, stream=httpx.ByteStream(b"{}"))))
+    with pytest.raises(Unreachable):            # not "that clip is gone", which would throw the round away
+        Miners(VALI, net.watch, public=False, http=http).clip(a, "0" * 32)
+
+
+def test_nothing_is_sent_to_someone_who_published_no_key(net):
+    a = net.person(net.join())
+    net.members[a] = replace(net.members[a], key=None)
+    with pytest.raises(Unreachable):
+        net.miners.results(a)
+    assert not net.sent_bytes
+
+
+def test_changed_status_or_body_is_noticed(tmp_path):
+    key = seal.StationKey(tmp_path / "k")
+    assert seal.StationKey(tmp_path / "k").public == key.public and (tmp_path / "k").stat().st_mode & 0o077 == 0
+    box, half = seal.ask(key.public)
+    theirs = key.box(half)
+    assert theirs.open_request(box.seal_request(b"hello")) == b"hello"
+    sent = theirs.seal_reply(404, b"gone")
+    assert box.open_reply(404, sent) == b"gone"
+    for status, data in ((200, sent), (404, sent[:-1] + b"x"), (404, b"")):
+        with pytest.raises(seal.NotSealed):
+            box.open_reply(status, data)
+    for bad in ("", "zz", "00" * 31, "00" * 32):
+        with pytest.raises(seal.NotSealed):
+            key.box(bad)
 
 
 # ------------------------------------------------------ whose work is whose
@@ -242,6 +308,21 @@ def test_rival_cannot_withdraw_our_task(net):
     body = json.dumps({"task_ids": [task]}).encode()
     assert net.ask(RIVAL, net.person(a), "POST", "/v1/withdraw", body).status_code == 200
     assert net.state(a)["speak"]["task"]["task_id"] == task
+
+
+def test_someone_who_deleted_everything_can_come_back_with_the_same_hotkey(net):
+    a = net.join("a")
+    who = net.person(a)
+    net.s.tick(), net.speak(a), net.s.tick()
+    net.call(a, "POST", "leave")
+    b = net.station.invite("back", ["speak"], ["ego"], who)
+    net.keys[b] = net.keys[a]
+    assert net.state(b)["step"] == "consent"            # and is asked again
+    net.call(b, "POST", "agree", json={"adult": True, "testing": True})
+    net.s.tick(), net.s.tick()
+    assert net.rows("SELECT status FROM clips") == [{"status": "withdrawn"}]
+    net.speak(b), net.s.tick()
+    assert sorted(c["status"] for c in net.rows("SELECT status FROM clips")) == ["waiting", "withdrawn"]
 
 
 def test_two_people_cannot_share_a_hotkey(net):
@@ -730,5 +811,7 @@ def test_subnet_is_read_from_the_sdks_own_types():
                         emission=Balance.from_alpha(1, 2), alpha_stake=Balance.from_alpha(8.5, 2), tao_stake=Balance.from_tao(0),
                         total_stake=Balance.from_alpha(8.5, 2), axon="10.0.0.5:8091", identity=None, commitment=None)
     found = SimpleNamespace(block=20, owner_hotkey="o", neurons=[n], last_step=11)
-    chain = SimpleNamespace(subnets=SimpleNamespace(metagraph=lambda netuid, commitments: found))
-    assert metagraph.read(chain, 2) == Graph(20, "o", {"h": Member(3, "h", "c", False, "10.0.0.5:8091", 0.25, 8.5)}, 11)
+    # As the private chain answered on 24 December 2026.
+    keys = [("h", {"public_key": "0x" + "ab" * 32, "algorithm": 88}), ("other", {"public_key": "0x01", "algorithm": 1})]
+    chain = SimpleNamespace(subnets=SimpleNamespace(metagraph=lambda netuid, commitments: found), query_map=lambda item, params: keys)
+    assert metagraph.read(chain, 2) == Graph(20, "o", {"h": Member(3, "h", "c", False, "10.0.0.5:8091", 0.25, 8.5, b"\xab" * 32)}, 11)

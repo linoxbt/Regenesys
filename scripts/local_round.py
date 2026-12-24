@@ -41,7 +41,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "packages")]
 
 from chain import weights as chain_weights  # noqa: E402
+from chain.seal import StationKey  # noqa: E402
 from core import audio, evidence  # noqa: E402
+from scripts import subnet as operator  # noqa: E402
 from scripts import verify  # noqa: E402
 from scripts.chain_check import LOCAL, Wallet, bank, send  # noqa: E402
 from station.store import Station  # noqa: E402
@@ -148,12 +150,12 @@ class Phone(threading.Thread):
         self.done += 1
 
     def listen(self, task: dict) -> None:
+        r = self.http.get(f"sound/{task['task_id']}")
+        if r.status_code != 200:
+            return
         if self.does == "guess" or self.does == "guess later" and self.done >= 30:
             answer = {"pick": self.rng.randrange(6), "language_ok": "yes"}
         else:
-            r = self.http.get(f"sound/{task['task_id']}")
-            if r.status_code != 200:
-                return
             answer = understand(r.content, task["pictures"], task["language"], friend=self.does == "friend")
         self.http.post("answer", json={"task_id": task["task_id"], "answer_ms": 3000, **answer}).raise_for_status()
         self.done += 1
@@ -310,24 +312,26 @@ def main() -> int:
     most = 450 if a.hard else 40        # joining costs more with every account, and falls again with time
     pay = [(owner, price + 100), (validator, 1000), *((w, most + 10) for w in people.values())]
     send(chain, bt.Batch([bt.Transfer(dest_ss58=w.coldkey.ss58_address, amount_tao=x) for w, x in pay]), bank(), 3)
-    netuid = send(chain, bt.RegisterSubnet(), owner).data["netuid"]
+    netuid = operator.create(chain, owner)
     host = my_address()
     ports = [(free_port(host), free_port("127.0.0.1")) for _ in range(max(at.values()) + 1)]     # for validators, for phones
+    stations = [Station(folder / f"app{n}" / "station") for n in range(len(ports))]
+    sealed_with = [StationKey(s.folder / "station.key").certificate for s in stations]
     held = bt.Policy(max_spend_tao=500, allowed_netuids=[netuid])
 
     names_of = {w: n for n, w in people.items()}
 
     def join(w: Wallet) -> None:
         mine = bt.Subtensor(LOCAL, policy=held)
-        send(mine, bt.BurnedRegister(netuid=netuid, max_burn_tao=most), w, 10)
+        operator.join(mine, w, netuid, most)
         if w is not validator:
-            send(mine, bt.ServeAxon(netuid=netuid, ip=host, port=ports[at[names_of[w]]][0]), w, 5)
+            operator.publish(mine, w, netuid, host, ports[at[names_of[w]]][0], sealed_with[at[names_of[w]]])
     ours = bt.Subtensor(LOCAL, policy=held)
     if a.open:
         send(ours, bt.SetHyperparameter(netuid=netuid, name="commit_reveal_weights_enabled", value=False), owner, 80, 0.7)      # open for a few seconds in every 20 or so
-    send(ours, bt.StartCall(netuid=netuid), owner, 10)
+    operator.start(ours, owner, netuid)
     join(validator)
-    send(ours, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=100, slippage_protection=False), validator, 3)
+    operator.stake(ours, validator, netuid, 100, protect=False)
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(join, people.values()))
     check("a subnet with one validator and everyone's own hotkey", True, f"netuid {netuid}, {len(people)} hotkeys, all ours")
@@ -360,12 +364,11 @@ def main() -> int:
     def start_validator() -> None:
         start("validator", "validator", "run", "--network", "local", "--netuid", str(netuid), "--wallet", "validator",
               "--wallet-path", str(folder / "wallets"), "--benchmark", str(folder / "rates.json"), "--capacity", "10",
-              "--epoch", str(a.epoch), "--every", "0.5", "--evidence", str(record),
+              "--epoch", str(a.epoch), "--every", "0.5", "--gold-delay", "2", "--evidence", str(record),
               *(["--listen", "30"] if a.hard else []))        # so seats held by a dead station come free within this test
 
     try:
         (folder / "rates.json").write_text(json.dumps(RATES))
-        stations = [Station(folder / f"app{n}" / "station") for n in range(len(ports))]
         tokens = {name: stations[at[name]].invite(name, [role], languages, people[name].hotkey.ss58_address)
                   for name, role, _, languages, _ in cast}
         for name in ("recorder one", "recorder two"):
@@ -541,7 +544,8 @@ def main() -> int:
                   chain_weights.same(bribe, now_) and not any(chain_weights.same(s, now_) for s in sent), "the record says otherwise")
 
         print("\nChecking the record, as anyone could:")
-        verify.check_run(record, lambda claim, ok, detail="": check(claim, ok, detail))
+        # Work in progress can be tested, but only a run of saved code can be kept as evidence.
+        verify.check_run(record, lambda claim, ok, detail="": check(claim, ok or (claim.startswith("It ran on code") and not a.save), detail))
         if a.save and not failed:
             to = a.save / time.strftime("%Y%m%dT%H%M%SZ-local-simulated" + "-hard" * a.hard, time.gmtime(started))
             shutil.copytree(record, to)

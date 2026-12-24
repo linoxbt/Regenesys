@@ -279,3 +279,36 @@ def test_hosted_copy_uses_the_secret_operator_key(tmp_path, monkeypatch):
     monkeypatch.setenv("GATE1_OPERATOR_KEY", "k" * 24)
     gate1.setup(4, 1, 3)
     assert operator_key() == "k" * 24
+
+
+def test_big_body_without_a_link_is_refused_before_it_is_held(session):
+    assert session.post("/api/no-such-link/clip/1", content=b"x" * 100_000).status_code == 404
+    assert session.post("/api/no-such-link/answer", content=b"x" * 100_000).status_code == 413
+
+
+def test_dropped_or_withdrawn_voice_goes_even_if_the_server_stopped_halfway(session, synthetic_clip, monkeypatch):
+    for p in people("speaker")[:2]:
+        join(session, p)
+        r = session.get(f"/api/{p['token']}/state").json()["round_id"]
+        assert session.post(f"/api/{p['token']}/clip/{r}", content=synthetic_clip()).status_code == 200
+    first, second = sorted((gate1.data_dir() / "clips").iterdir())
+    gate1.drop(first.stem, "phone rang")
+    assert not first.exists() and second.exists()
+    with monkeypatch.context() as m, pytest.raises(RuntimeError):
+        m.setattr(gate1, "sweep", lambda: (_ for _ in ()).throw(RuntimeError("power cut")))
+        gate1.drop(second.stem, "phone rang")
+    assert second.exists()
+    gate1.sweep()                   # what the server does when it starts
+    assert not second.exists()
+
+
+def test_setup_cut_short_can_be_run_again(tmp_path, monkeypatch):
+    monkeypatch.setenv("REGENESYS_DATA", str(tmp_path / "s"))
+    real = gate1.scenes.make_rounds
+    monkeypatch.setattr(gate1.scenes, "make_rounds", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("power cut")))
+    with pytest.raises(RuntimeError):
+        gate1.setup(5, 2, 8)
+    monkeypatch.setattr(gate1.scenes, "make_rounds", real)
+    gate1.setup(5, 2, 8)
+    with gate1.db() as con:
+        assert con.execute("SELECT count(*) FROM people").fetchone()[0] == 15

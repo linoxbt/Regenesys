@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import secrets
 import sqlite3
@@ -34,16 +35,19 @@ CREATE TABLE clips(id TEXT PRIMARY KEY, task_id TEXT UNIQUE NOT NULL REFERENCES 
 CREATE TABLE redos(task_id TEXT NOT NULL REFERENCES tasks(id), reason TEXT NOT NULL, at REAL NOT NULL);
 CREATE TABLE results(n INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL);
 """
-ADDED = {"people": {"hotkey": "TEXT"}, "tasks": {"validator": "TEXT NOT NULL DEFAULT ''"},
+ADDED = {"people": {"hotkey": "TEXT"}, "tasks": {"validator": "TEXT NOT NULL DEFAULT ''", "played": "INTEGER NOT NULL DEFAULT 0"},
          "results": {"person": "TEXT", "validator": "TEXT"}}      # a result with no validator is for all of them
 INDEXES = """
+CREATE TABLE IF NOT EXISTS to_delete(name TEXT PRIMARY KEY);
 CREATE UNIQUE INDEX IF NOT EXISTS one_hotkey_each ON people(hotkey) WHERE hotkey IS NOT NULL;
 CREATE INDEX IF NOT EXISTS results_for ON results(person, n);
 """
 # Somebody with a hotkey is on the subnet, and must have agreed to the words that say their results are published.
 AGREED = f"""EXISTS (SELECT 1 FROM consents WHERE person=people.id
-  AND (people.hotkey IS NULL OR version='{SUBNET_CONSENT_VERSION}'))"""
+  AND (version='{SUBNET_CONSENT_VERSION}' OR (people.hotkey IS NULL AND version='{CONSENT_VERSION}')))"""
 MAX_OPEN = 4            # tasks of one kind a validator may have waiting for one person
+MAX_REDOS = 50          # kept per round. Past that we've learned what we can
+SEEN_EVERY_S = 30       # how often an open page is written down as open
 
 
 class NotAllowed(Exception):
@@ -77,12 +81,71 @@ def transaction(path: Path):
         con.close()
 
 
-def open_database(path: Path, schema: str) -> None:
-    if not path.exists():
-        con = sqlite3.connect(path)
-        con.execute("PRAGMA journal_mode=WAL")
-        con.executescript(schema)
+@contextmanager
+def reading(path: Path):
+    """A look that never holds up anyone who is writing."""
+    con = sqlite3.connect(path, timeout=20, isolation_level=None)
+    con.row_factory = sqlite3.Row
+    try:
+        con.execute("PRAGMA query_only=ON")
+        con.execute("BEGIN")
+        yield con
+    finally:
         con.close()
+
+
+def open_database(path: Path, schema: str) -> None:
+    """Made under another name first, so a crash halfway never leaves a database with tables missing."""
+    if path.exists():
+        return
+    new = path.with_suffix(".new")
+    for left in (new, *path.parent.glob(new.name + "-*")):
+        left.unlink(missing_ok=True)
+    con = sqlite3.connect(new)
+    con.execute("PRAGMA journal_mode=WAL")
+    con.executescript(schema)
+    con.close()
+    new.rename(path)
+
+
+def write_file(path: Path, data: bytes) -> None:
+    """All of it or none of it, even if the power goes."""
+    part = path.with_suffix(".part")
+    with open(part, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    part.rename(path)
+
+
+class Bin:
+    """Voices that must go. The name is saved in the same step that says so, and is crossed off only once the file is
+    gone, so a crash or a full disk in between can't leave a recording behind."""
+    def __init__(self, database: Path, root: Path):
+        self.database, self.root = database, root
+
+    def add(self, con, path: Path) -> None:
+        con.execute("INSERT OR IGNORE INTO to_delete VALUES(?)", (str(path.relative_to(self.root)),))
+
+    def empty(self) -> None:
+        with reading(self.database) as con:
+            names = [r["name"] for r in con.execute("SELECT name FROM to_delete")]
+        gone = []
+        for name in names:
+            try:
+                (self.root / name).unlink(missing_ok=True)
+                gone.append((name,))
+            except OSError:
+                logging.exception("A recording couldn't be deleted yet and will be tried again")
+        if gone:
+            with transaction(self.database) as con:
+                con.executemany("DELETE FROM to_delete WHERE name=?", gone)
+
+    def sweep(self, folder: str, keep: set[str]) -> None:
+        """A file that no row knows about is left over from a crash. Call this with the database locked."""
+        for f in (self.root / folder).iterdir():
+            if f.name not in keep:
+                f.unlink()
 
 
 def add_columns(path: Path, added: dict[str, dict[str, str]], more: str = "") -> None:
@@ -109,9 +172,28 @@ class Station:
             (self.folder / name).mkdir(exist_ok=True)
         open_database(self.path, SCHEMA)
         add_columns(self.path, ADDED, INDEXES)
+        self.bin = Bin(self.path, self.folder)
+        with self.db() as con:
+            # Results are numbered from the time this database was made. A validator remembers the last number it read, so a
+            # station rebuilt from nothing has to start above it, or its first results would be taken for old ones.
+            if not con.execute("SELECT 1 FROM sqlite_sequence WHERE name='results'").fetchone():
+                con.execute("INSERT INTO sqlite_sequence VALUES('results',?)", (int(now() * 1000),))
+        self.tidy()
 
     def db(self):
         return transaction(self.path)
+
+    def look(self):
+        return reading(self.path)
+
+    def tidy(self) -> None:
+        """Finish any deleting that failed, and remove files no row knows about. Nothing can be written meanwhile."""
+        self.bin.empty()
+        with self.db() as con:
+            clips = {f"{c['id']}.flac" for c in con.execute("SELECT id FROM clips")}
+            sounds = {f"{t['id']}.flac" for t in con.execute("SELECT id FROM tasks WHERE kind='listen' AND status='open'")}
+            self.bin.sweep("recorded", clips)
+            self.bin.sweep("to_hear", sounds)
 
     # ------------------------------------------------------- the owner's side
 
@@ -124,21 +206,47 @@ class Station:
             TypeAdapter(Hotkey).validate_python(hotkey)
         token = secrets.token_urlsafe(18)
         with self.db() as con:
-            if hotkey and con.execute("SELECT 1 FROM people WHERE hotkey=?", (hotkey,)).fetchone():
+            old = hotkey and con.execute("SELECT * FROM people WHERE hotkey=?", (hotkey,)).fetchone()
+            if old and old["left_at"] is None:
                 raise ValueError("That hotkey already belongs to someone. Each person needs their own.")
+            if old:         # they deleted everything and are back. Same place in line, so validators hear both in order
+                con.execute("UPDATE people SET link_hash=?, label=?, roles=?, languages=?, left_at=NULL WHERE id=?",
+                            (link_hash(token), label, json.dumps(sorted(set(roles))), json.dumps(sorted(set(languages))), old["id"]))
+                return token
             con.execute("INSERT INTO people(id,link_hash,label,roles,languages,hotkey) VALUES(?,?,?,?,?,?)",
                         (new_id(), link_hash(token), label, json.dumps(sorted(set(roles))),
                          json.dumps(sorted(set(languages))), hotkey))
         return token
 
+    def spoken(self, name: str, language: str) -> Path:
+        """Words read aloud by a real speaker: consent, speak or listen."""
+        return self.folder / "spoken" / f"{name}_{language}.mp3"
+
+    def must_be_read_to(self, languages: list[str]) -> bool:
+        """True if this person can't hear what they're agreeing to in any language they speak. Someone has to read it to them."""
+        return not any(self.spoken("consent", x).exists() for x in languages)
+
+    def shareable(self, use: str) -> list[dict]:
+        """Recordings whose speaker said yes to more than this test. `use` is public_demo or research. The latest answer counts."""
+        if use not in ("public_demo", "research"):
+            raise ValueError(use)
+        with self.look() as con:
+            return [{"file": str(self.recorded(r["id"])), "language": json.loads(r["body"])["language"]} for r in con.execute(
+                f"SELECT c.id, t.body FROM clips c JOIN tasks t ON t.id=c.task_id WHERE (SELECT {use} FROM consents WHERE "
+                "person=t.person ORDER BY at DESC, rowid DESC LIMIT 1)=1 ORDER BY c.rowid")]
+
+    def redo_reasons(self) -> dict[str, int]:
+        with self.look() as con:
+            return {r["reason"]: r["n"] for r in con.execute("SELECT reason, count(*) AS n FROM redos GROUP BY reason ORDER BY n DESC")}
+
     def id_of(self, token: str) -> str:
-        with self.db() as con:
+        with self.look() as con:
             return self.person(con, token, agreed=False)["id"]
 
     # --------------------------------------------------- the validator's side
 
     def by_hotkey(self, hotkey: str) -> str | None:
-        with self.db() as con:
+        with self.look() as con:
             p = con.execute("SELECT id FROM people WHERE hotkey=?", (hotkey,)).fetchone()
             return p and p["id"]
 
@@ -148,7 +256,7 @@ class Station:
 
     def roster(self) -> list[dict]:
         """Who has agreed and is still here. No labels."""
-        with self.db() as con:
+        with self.look() as con:
             return [{"person": p["id"], "roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
                      "last_seen": p["last_seen"]}
                     for p in con.execute("SELECT * FROM people WHERE left_at IS NULL AND " + AGREED)]
@@ -168,7 +276,7 @@ class Station:
                            "expires_at>?", (task.person, task.kind, validator, self.now())).fetchone()[0] >= MAX_OPEN:
                 return False
             if sound is not None:
-                self.to_hear(task.task_id).write_bytes(sound)
+                write_file(self.to_hear(task.task_id), sound)
             con.execute("INSERT INTO tasks(id,person,kind,body,given_at,expires_at,validator) VALUES(?,?,?,?,?,?,?)",
                         (task.task_id, task.person, task.kind, task.model_dump_json(), self.now(), task.expires_at, validator))
             return True
@@ -177,14 +285,14 @@ class Station:
                 validator: str = "") -> list[tuple[int, SpeakResult | ListenResult | Left]]:
         """`source` is one person, or "" for everyone here."""
         read = TypeAdapter(Result).validate_json
-        with self.db() as con:
+        with self.look() as con:
             return [(r["n"], read(r["body"])) for r in con.execute(
                 "SELECT n, body FROM results WHERE n>? AND (?='' OR person=?) AND (validator IS NULL OR validator=?) "
                 "ORDER BY n LIMIT ?", (after, source, source, validator, limit))]
 
     def clip(self, source: str, clip_id: str, validator: str = "") -> bytes | None:
         """None means it's gone, or was never theirs to have."""
-        with self.db() as con:
+        with self.look() as con:
             if not con.execute("SELECT 1 FROM clips c JOIN tasks t ON t.id=c.task_id WHERE c.id=? AND (?='' OR t.person=?) "
                                "AND t.validator=?", (clip_id, source, source, validator)).fetchone():
                 return None
@@ -196,7 +304,8 @@ class Station:
         with self.db() as con:
             if con.execute("UPDATE tasks SET status='cancelled' WHERE id=? AND person=? AND validator=? AND status='open'",
                            (task_id, person, validator)).rowcount:
-                self.to_hear(task_id).unlink(missing_ok=True)
+                self.bin.add(con, self.to_hear(task_id))
+        self.bin.empty()
 
     # ------------------------------------------------------ the person's side
 
@@ -232,23 +341,31 @@ class Station:
 
     def state(self, token: str) -> dict:
         """What this person can do now. Also how we know they're here."""
-        with self.db() as con:
+        with self.look() as con:        # most looks change nothing, and a bad link never gets to hold up the others
             p, now = self.person(con, token, agreed=False), self.now()
+            late = con.execute("SELECT 1 FROM tasks WHERE person=? AND status='open' AND expires_at<=?", (p["id"], now)).fetchone()
+            work = p["left_at"] is None and self._agreed(con, p["id"])
+        if work and (late or p["last_seen"] < now - SEEN_EVERY_S):
+            with self.db() as con:
+                con.execute("UPDATE people SET last_seen=? WHERE id=? AND left_at IS NULL", (now, p["id"]))
+                for t in con.execute("SELECT id FROM tasks WHERE person=? AND status='open' AND expires_at<=?", (p["id"], now)).fetchall():
+                    con.execute("UPDATE tasks SET status='expired' WHERE id=?", (t["id"],))
+                    self.bin.add(con, self.to_hear(t["id"]))
+            self.bin.empty()
+        with self.look() as con:
+            p = self.person(con, token, agreed=False)
             told = self._agreed(con, p["id"])
             out = {"hotkey": p["hotkey"], "roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
                    "step": "left" if p["left_at"] is not None else "work" if told else "consent"}
             if out["step"] != "work":
                 return out
-            con.execute("UPDATE people SET last_seen=? WHERE id=?", (now, p["id"]))
-            for t in con.execute("SELECT id FROM tasks WHERE person=? AND status='open' AND expires_at<=?",
-                                 (p["id"], now)).fetchall():
-                con.execute("UPDATE tasks SET status='expired' WHERE id=?", (t["id"],))
-                self.to_hear(t["id"]).unlink(missing_ok=True)
+            said = con.execute("SELECT * FROM consents WHERE person=? ORDER BY at DESC, rowid DESC", (p["id"],)).fetchone()
+            out["choices"] = {k: bool(said[k]) for k in ("public_demo", "research")}
             done = {k["kind"]: k["n"] for k in con.execute(
                 "SELECT kind, count(*) AS n FROM tasks WHERE person=? AND status='done' GROUP BY kind", (p["id"],))}
             for kind in out["roles"]:
-                t = con.execute("SELECT body FROM tasks WHERE person=? AND kind=? AND status='open' "
-                                "ORDER BY given_at, rowid LIMIT 1", (p["id"], kind)).fetchone()
+                t = con.execute("SELECT body FROM tasks WHERE person=? AND kind=? AND status='open' AND expires_at>? "
+                                "ORDER BY given_at, rowid LIMIT 1", (p["id"], kind, now)).fetchone()
                 out[kind] = {"done": done.get(kind, 0), "task": json.loads(t["body"]) if t else None}
             return out
 
@@ -265,9 +382,13 @@ class Station:
 
     def speak_task(self, token: str, task_id: str) -> SpeakTask | None:
         """None means it was already answered or ran out of time, so there's nothing to store."""
-        with self.db() as con:
+        with self.look() as con:
             t = self._open(con, self.person(con, token)["id"], task_id, "speak")
             return SpeakTask.model_validate_json(t["body"]) if t["status"] == "open" and t["expires_at"] > self.now() else None
+
+    def has_clip(self, token: str, task_id: str) -> bool:
+        with self.look() as con:
+            return self._open(con, self.person(con, token)["id"], task_id, "speak")["status"] == "done"
 
     def save_clip(self, token: str, task_id: str, flac: bytes, sha256: str, duration_ms: int) -> bool:
         with self.db() as con:
@@ -276,10 +397,10 @@ class Station:
             if t["status"] != "open" or t["expires_at"] <= self.now():
                 return t["status"] == "done"
             clip = new_id()
-            version = con.execute("SELECT version FROM consents WHERE person=? ORDER BY at DESC",
+            version = con.execute("SELECT version FROM consents WHERE person=? ORDER BY at DESC, rowid DESC",
                                   (p["id"],)).fetchone()["version"]
             con.execute("INSERT INTO clips VALUES(?,?)", (clip, task_id))
-            self.recorded(clip).write_bytes(flac)
+            write_file(self.recorded(clip), flac)
             self._finish(con, task_id, "done", SpeakResult(
                 task_id=task_id, status="done", clip_id=clip, audio_sha256=sha256, duration_ms=duration_ms,
                 consent_version=version, recorded_at=self.now()))
@@ -288,7 +409,8 @@ class Station:
     def redo(self, token: str, task_id: str, reason: str) -> None:
         with self.db() as con:
             self._open(con, self.person(con, token)["id"], task_id, "speak")
-            con.execute("INSERT INTO redos VALUES(?,?,?)", (task_id, reason, self.now()))
+            con.execute("INSERT INTO redos SELECT ?,?,? WHERE (SELECT count(*) FROM redos WHERE task_id=?)<?",
+                        (task_id, reason, self.now(), task_id, MAX_REDOS))
 
     def skip(self, token: str, task_id: str) -> None:
         with self.db() as con:
@@ -297,11 +419,14 @@ class Station:
                 self._finish(con, task_id, "skipped", SpeakResult(task_id=task_id, status="skipped"))
 
     def sound(self, token: str, task_id: str) -> bytes:
-        with self.db() as con:
+        with self.look() as con:
             t = self._open(con, self.person(con, token)["id"], task_id, "listen")
         path = self.to_hear(task_id)
         if t["status"] != "open" or not path.exists():
             raise NotAllowed("That recording isn't available any more.")
+        if not t["played"]:
+            with self.db() as con:
+                con.execute("UPDATE tasks SET played=1 WHERE id=?", (task_id,))
         return path.read_bytes()
 
     def answer(self, token: str, task_id: str, pick: int | None, language_ok: str, answer_ms: int) -> bool:
@@ -310,28 +435,34 @@ class Station:
             t = self._open(con, self.person(con, token)["id"], task_id, "listen")
             if t["status"] != "open" or t["expires_at"] <= self.now():
                 return t["status"] == "done"
+            if not t["played"]:
+                raise NotAllowed("Play the recording first.")
             self._finish(con, task_id, "done", ListenResult(task_id=task_id, pick=pick, language_ok=language_ok,
                                                             answer_ms=answer_ms))
-        self.to_hear(task_id).unlink(missing_ok=True)
+            self.bin.add(con, self.to_hear(task_id))
+        self.bin.empty()
         return True
 
     def leave(self, token: str) -> None:
         """One tap. Voices go now, and the validator is told to drop the rest."""
         with self.db() as con:
             p = self.person(con, token, agreed=False)
-            if p["left_at"] is not None:
-                return
-            mine = "SELECT id FROM tasks WHERE person=?"
-            files = [self.recorded(c["id"]) for c in con.execute(
-                f"SELECT id FROM clips WHERE task_id IN ({mine})", (p["id"],))]
-            files += [self.to_hear(t["id"]) for t in con.execute(mine, (p["id"],))]
-            told = con.execute("SELECT 1 FROM consents WHERE person=?", (p["id"],)).fetchone()
-            con.execute(f"DELETE FROM clips WHERE task_id IN ({mine})", (p["id"],))
-            con.execute(f"DELETE FROM redos WHERE task_id IN ({mine})", (p["id"],))
-            con.execute("DELETE FROM tasks WHERE person=?", (p["id"],))
-            con.execute("DELETE FROM consents WHERE person=?", (p["id"],))
-            con.execute("UPDATE people SET left_at=?, label='deleted', last_seen=0 WHERE id=?", (self.now(), p["id"]))
-            if told:
-                con.execute("INSERT INTO results(body,person) VALUES(?,?)", (Left(person=p["id"]).model_dump_json(), p["id"]))
+            if p["left_at"] is None:
+                self._leave(con, p)
+        self.bin.empty()            # also on a second press, for anything the first one couldn't remove
+
+    def _leave(self, con, p) -> None:
+        mine = "SELECT id FROM tasks WHERE person=?"
+        files = [self.recorded(c["id"]) for c in con.execute(
+            f"SELECT id FROM clips WHERE task_id IN ({mine})", (p["id"],))]
+        files += [self.to_hear(t["id"]) for t in con.execute(mine, (p["id"],))]
+        told = con.execute("SELECT 1 FROM consents WHERE person=?", (p["id"],)).fetchone()
+        con.execute(f"DELETE FROM clips WHERE task_id IN ({mine})", (p["id"],))
+        con.execute(f"DELETE FROM redos WHERE task_id IN ({mine})", (p["id"],))
+        con.execute("DELETE FROM tasks WHERE person=?", (p["id"],))
+        con.execute("DELETE FROM consents WHERE person=?", (p["id"],))
+        con.execute("UPDATE people SET left_at=?, label='deleted', last_seen=0 WHERE id=?", (self.now(), p["id"]))
+        if told:
+            con.execute("INSERT INTO results(body,person) VALUES(?,?)", (Left(person=p["id"]).model_dump_json(), p["id"]))
         for f in files:
-            f.unlink(missing_ok=True)
+            self.bin.add(con, f)

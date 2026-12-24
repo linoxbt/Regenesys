@@ -1,7 +1,9 @@
 """What a phone talks to. Every reply is plain words, and none says whether an answer was right."""
 from __future__ import annotations
 
+import hashlib
 import hmac
+import json
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -15,6 +17,7 @@ from starlette.requests import ClientDisconnect
 
 from core import audio, scenes
 from core.config import CHECKED_SCREENS, LANGUAGES, NAME, SCREENS
+from core.limits import Busy, SmallBodies, Uploads
 from core.protocol import Id, LanguageAnswer
 from station.store import NotAllowed, Station
 
@@ -56,7 +59,11 @@ class Invite(Body):
     listen: bool = False
     languages: Annotated[list[Literal[tuple(LANGUAGES)]], Field(min_length=1, max_length=len(LANGUAGES))]
     gold: bool = False
+    read_aloud: bool = False        # the owner will read them the consent words, because nobody has recorded them yet
 
+
+READ_IT = ("Nobody has recorded the consent words in a language this person speaks. Record docs/CONSENT.md with a speaker first, "
+           "or read it to this person yourself and invite them with --read-aloud.")
 
 # The public pages carry the same rules on Vercel. tests/test_site.py compares the two.
 PAGE_HEADERS = {
@@ -81,6 +88,9 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         raise SystemExit("OWNER_KEY must be at least 32 characters.")
     screens = SCREENS if drafts else CHECKED_SCREENS
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    uploads = Uploads()
+    # The 20-clip test under /test has the same guard of its own.
+    app.add_middleware(SmallBodies, big=lambda path: path.startswith(("/api/clip/", "/test/")))
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -99,6 +109,10 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     async def not_allowed(_, e):
         return JSONResponse({"detail": str(e)}, 403)
 
+    @app.exception_handler(Busy)
+    async def busy(_, e):               # the phone keeps the clip and sends it again in a while
+        return JSONResponse({"detail": "The server is busy. Your recording is safe and will be sent again."}, 429, {"Retry-After": "20"})
+
     @app.exception_handler(ClientDisconnect)
     async def lost_signal(_, e):        # the phone keeps the clip and sends it again
         return Response(status_code=400)
@@ -107,11 +121,14 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     async def bad_request(_, e):
         return JSONResponse({"detail": "Something went wrong. Please reload the page."}, 400)
 
-    def spoken(name: str, language: str) -> Path:
-        return station.folder / "spoken" / f"{name}_{language}.mp3"
-
     @app.get("/api/state")
-    def state(token: Token):
+    def state(token: Token, seen: str = ""):
+        """`seen` is the mark of the last reply this page got. If nothing has changed the pictures aren't sent again."""
+        s = whole_state(token)
+        mark = hashlib.sha256(json.dumps(s, sort_keys=True).encode()).hexdigest()[:16]
+        return {"same": True, "mark": mark} if hmac.compare_digest(mark.encode(), seen.encode()) else s | {"mark": mark}
+
+    def whole_state(token: str) -> dict:
         s = station.state(token)
         for kind in ("speak", "listen"):
             if task := (s.get(kind) or {}).get("task"):
@@ -123,7 +140,7 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         s |= {"on_subnet": bool(hotkey), "earned": earned_by(hotkey) if earned_by and hotkey and s["step"] == "work" else None}
         return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "screens": screens,
                     "draft_screens": [x for x in screens if x not in CHECKED_SCREENS], "spoken": [
-            f"{n}_{x}" for n in SPOKEN for x in s["languages"] if spoken(n, x).exists()]}
+            f"{n}_{x}" for n in SPOKEN for x in s["languages"] if station.spoken(n, x).exists()]}
 
     @app.post("/api/agree")
     def agree(token: Token, body: Agree):
@@ -137,26 +154,28 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     @app.post("/api/clip/{task_id}")
     async def clip(token: Token, task_id: Id, request: Request):
         await run_in_threadpool(station.state, token)       # no valid link, no upload
-        raw = bytearray()
-        async for chunk in request.stream():
-            raw += chunk
-            if len(raw) > audio.MAX_UPLOAD:
-                raise HTTPException(413, "That recording is too big. Please keep it short.")
-        return await run_in_threadpool(save, token, task_id, bytes(raw))
+        with uploads.one(token):
+            raw = bytearray()
+            async for chunk in request.stream():
+                raw += chunk
+                if len(raw) > audio.MAX_UPLOAD:
+                    return JSONResponse({"detail": "That recording is too big. Please keep it short.", "record_again": True}, 413)
+            return await run_in_threadpool(save, token, task_id, bytes(raw))
 
     def save(token: str, task_id: str, raw: bytes):
         task = station.speak_task(token, task_id)
         if task is None:
-            return {"ok": True}         # already have it, or its time ran out: the phone can let go of its copy
+            # Already have it, or its time ran out. Either way the phone can let go of its copy, but it's told which.
+            return {"ok": True, "counted": station.has_clip(token, task_id)}
         try:
-            a = audio.process(raw)
+            with uploads.decode():
+                a = audio.process(raw)
             problem = a.problem(task.min_s, task.max_s)
         except audio.BadAudio as e:
             problem = str(e)
         if problem:
             return JSONResponse({"detail": problem, "record_again": True}, 422)
-        station.save_clip(token, task_id, a.flac, a.sha256, a.duration_ms)
-        return {"ok": True}
+        return {"ok": True, "counted": station.save_clip(token, task_id, a.flac, a.sha256, a.duration_ms)}
 
     @app.post("/api/redo")
     def redo(token: Token, body: Redo):
@@ -175,14 +194,13 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     @app.get("/api/spoken/{name}/{language}")
     def spoken_file(token: Token, name: Literal["consent", "speak", "listen"], language: str):
         station.state(token)
-        if language not in LANGUAGES or not spoken(name, language).exists():
+        if language not in LANGUAGES or not station.spoken(name, language).exists():
             raise HTTPException(404, "No spoken version yet.")
-        return FileResponse(spoken(name, language), media_type="audio/mpeg")
+        return FileResponse(station.spoken(name, language), media_type="audio/mpeg")
 
     @app.post("/api/answer")
     def answer(token: Token, body: Answer):
-        station.answer(token, body.task_id, body.pick, body.language_ok, body.answer_ms)
-        return {"ok": True}
+        return {"ok": True, "counted": station.answer(token, body.task_id, body.pick, body.language_ok, body.answer_ms)}
 
     @app.post("/api/leave")
     def leave(token: Token):
@@ -197,6 +215,8 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         roles = [r for r in ("speak", "listen") if getattr(body, r)]
         if not roles or (body.gold and roles != ["speak"]):
             raise HTTPException(400, detail="Choose speak, listen or both. Known-answer clips come from people who only speak.")
+        if station.must_be_read_to(body.languages) and not body.read_aloud:
+            raise HTTPException(400, detail=READ_IT)
         link = station.invite(body.label, roles, body.languages)
         if body.gold:
             trust_as_gold(station.id_of(link))
@@ -213,6 +233,7 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
 
         @app.get("/{path:path}", response_class=HTMLResponse)
         def page(path: str):
+            path = path.rstrip("/")
             name = "index" if path == "" else "app" if path.startswith("app/") else path.replace("/", "-")
             if name in pages:
                 return HTMLResponse(pages[name].read_text())

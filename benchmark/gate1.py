@@ -34,6 +34,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field  # noqa: E402
 
 from core import audio, scenes  # noqa: E402
+from core.limits import Busy, SmallBodies, Uploads  # noqa: E402
 
 CONSENT_VERSION = "1.0"
 CLIPS = {"ego": 20, "hau": 10}
@@ -65,8 +66,8 @@ def data_dir() -> Path:
 
 
 @contextmanager
-def db(write: bool = False):
-    con = sqlite3.connect(data_dir() / "gate1.sqlite", timeout=20, isolation_level=None)
+def db(write: bool = False, name: str = "gate1.sqlite"):
+    con = sqlite3.connect(data_dir() / name, timeout=20, isolation_level=None)
     con.row_factory = sqlite3.Row
     con.executescript("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;")
     try:
@@ -85,6 +86,18 @@ def clip_path(clip_id: str) -> Path:
     return data_dir() / "clips" / f"{clip_id}.flac"
 
 
+def sweep() -> None:
+    """Remove every recording that shouldn't be there: withdrawn, dropped, or left over from a crash. Dropping is saved first,
+    so if the server stops before the file is gone, this finishes the job."""
+    if not (data_dir() / "gate1.sqlite").exists():
+        return
+    with db(write=True) as con:
+        keep = {f"{c['id']}.flac" for c in con.execute("SELECT id FROM clips WHERE dropped IS NULL")}
+        for f in (data_dir() / "clips").iterdir():
+            if f.name not in keep:
+                f.unlink()
+
+
 def setup(eggon_speakers: int, hausa_speakers: int, listeners: int, attributes: dict | None = None) -> None:
     if eggon_speakers < 4:
         raise SystemExit("The protocol needs at least 4 Eggon speakers.")
@@ -101,10 +114,13 @@ def setup(eggon_speakers: int, hausa_speakers: int, listeners: int, attributes: 
         raise SystemExit(f"{root} already holds a session. Set REGENESYS_DATA to a new folder to start another.")
     (root / "clips").mkdir(parents=True, exist_ok=True)
     os.chmod(root, 0o700)
-    con = sqlite3.connect(root / "gate1.sqlite")
+    # Made under another name, so a crash halfway can't leave a session with people missing.
+    for f in root.glob("gate1.new*"):
+        f.unlink()
+    con = sqlite3.connect(root / "gate1.new")
     con.executescript(SCHEMA)
     con.close()
-    with db(write=True) as con:
+    with db(write=True, name="gate1.new") as con:
         def person(label, role, languages):
             pid = f"{role[0]}_{secrets.token_hex(4)}"
             con.execute("INSERT INTO people(id,token,label,role,languages) VALUES(?,?,?,?,?)",
@@ -121,12 +137,20 @@ def setup(eggon_speakers: int, hausa_speakers: int, listeners: int, attributes: 
                         (secrets.token_hex(8), language, json.dumps([vars(s) for s in r.scenes]), r.target,
                          json.dumps(r.varied), who[language][n % len(who[language])], n))
         con.execute("INSERT INTO settings VALUES('operator', ?)", (operator_key,))
+    (root / "gate1.new").rename(root / "gate1.sqlite")
 
 
 # ------------------------------------------------------------------- web app
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 PAGE = Path(__file__).with_name("gate1.html")
+uploads = Uploads()
+app.add_middleware(SmallBodies, big=lambda path: "/clip/" in path)
+
+
+@app.exception_handler(Busy)
+async def busy(_, e):
+    return JSONResponse({"detail": "The server is busy. Please press send again in a minute."}, 429)
 
 
 @app.middleware("http")
@@ -281,12 +305,13 @@ def consent(token: str, body: Consent):
 @app.post("/api/{token}/clip/{round_id}")
 async def upload(token: str, round_id: str, request: Request):
     await _in_thread(_known, token)     # no valid link, no upload
-    raw = bytearray()
-    async for chunk in request.stream():
-        raw += chunk
-        if len(raw) > audio.MAX_UPLOAD:
-            raise HTTPException(413, "That recording is too big. Please keep it short.")
-    return await _in_thread(_store_clip, token, round_id, bytes(raw))
+    with uploads.one(token):
+        raw = bytearray()
+        async for chunk in request.stream():
+            raw += chunk
+            if len(raw) > audio.MAX_UPLOAD:
+                raise HTTPException(413, "That recording is too big. Please keep it short.")
+        return await _in_thread(_store_clip, token, round_id, bytes(raw))
 
 
 def _known(token: str) -> None:
@@ -308,7 +333,8 @@ def _store_clip(token: str, round_id: str, raw: bytes):
         if con.execute("SELECT 1 FROM clips WHERE round_id=?", (round_id,)).fetchone():
             return {"ok": True}         # the phone retried after a dropped connection
     try:
-        a = audio.process(raw)
+        with uploads.decode():
+            a = audio.process(raw)
         problem = a.problem(MIN_S, MAX_S)
     except audio.BadAudio as e:
         problem = str(e)
@@ -322,7 +348,9 @@ def _store_clip(token: str, round_id: str, raw: bytes):
         cid = secrets.token_hex(8)
         con.execute("INSERT INTO clips VALUES(?,?,?,?,?,?,?,NULL)",
                     (cid, round_id, a.sha256, a.duration_ms, a.loudest_dbfs, a.clipped, p["consent_version"]))
-        clip_path(cid).write_bytes(a.flac)
+        part = clip_path(cid).with_suffix(".part")
+        part.write_bytes(a.flac)
+        part.rename(clip_path(cid))
     return {"ok": True}
 
 
@@ -381,10 +409,10 @@ def withdraw(token: str):
         p = person_for(con, token, consented=False)
         for c in con.execute("SELECT c.id FROM clips c JOIN rounds r ON r.id=c.round_id WHERE r.speaker=?",
                              (p["id"],)).fetchall():
-            clip_path(c["id"]).unlink(missing_ok=True)
             con.execute("UPDATE clips SET dropped='withdrawn by the speaker' WHERE id=?", (c["id"],))
         con.execute("DELETE FROM listens WHERE person=?", (p["id"],))
         con.execute("UPDATE people SET withdrawn_at=? WHERE id=?", (time.time(), p["id"]))
+    sweep()
     return {"ok": True}
 
 
@@ -499,6 +527,7 @@ def drop(clip_id: str, reason: str) -> None:
     with db(write=True) as con:
         if con.execute("UPDATE clips SET dropped=? WHERE id=? AND dropped IS NULL", (reason, clip_id)).rowcount != 1:
             raise SystemExit("No such clip, or it was already dropped.")
+    sweep()
 
 
 def reassign(old: str, new: str) -> int:

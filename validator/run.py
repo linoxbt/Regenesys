@@ -13,6 +13,7 @@ import time
 from chain import weights
 from chain.metagraph import Watcher
 from core import scoring
+from core.config import ROUND_RULES, SCORING_RULES
 from core.evidence import Run, read
 from validator import scheduler as rules
 from validator.epochs import Epochs
@@ -28,10 +29,7 @@ def setup(network: str, netuid: int, me: str, epochs: Epochs, epoch_s: float, co
             "note": "SIMULATED: scripted people and made-up language rates. Not evidence that people understand anything."
                     if simulated else "Real people took part.",
             "epoch_s": epoch_s, "capacity": epochs.capacity, "benchmark": epochs.benchmark,
-            "rules": {k: getattr(m, k) for m, names in (
-                (scoring, ("CHOICES", "PANEL", "QUORUM", "MIN_GOLD", "MIN_GOLD_ACC", "MIN_PLANTED", "MIN_LANG_VOTES",
-                           "RELISTEN_FAIL_PENALTY", "WRONG_GOLD_COST")),
-                (rules, ("GOLD_SHARE", "WRONG_LANGUAGE_SHARE", "AUDIT_SHARE", "MIN_S", "MAX_S"))) for k in names}}
+            "rules": {k: getattr(m, k) for m, names in ((scoring, SCORING_RULES), (rules, ROUND_RULES)) for k in names}}
 
 
 class Validator:

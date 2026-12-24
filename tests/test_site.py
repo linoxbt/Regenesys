@@ -95,7 +95,7 @@ def test_the_server_has_no_pages_and_old_links_still_work(server):
 
 
 def test_only_the_owner_can_invite(server):
-    body = {"label": "a", "speak": True, "languages": ["ego"]}
+    body = {"label": "a", "speak": True, "languages": ["ego"], "read_aloud": True}
     for key in ("", "x", KEY + "x"):
         assert server.post("/api/owner/invite", json=body, headers={"Authorization": "Bearer " + key}).status_code in (401, 404)
     head = {"Authorization": "Bearer " + KEY}

@@ -12,7 +12,7 @@ import threading
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
-from station.__main__ import keep_ticking, open_all
+from station.__main__ import keep_ticking, keep_tidy, open_all
 from station.web import make_app
 
 
@@ -36,6 +36,7 @@ def hosted(station, scheduler, site: str, owner_key: str = "") -> FastAPI:
     def operator(token: str):
         return RedirectResponse(f"{site}/test/op/{token}")
 
+    gate1.sweep()
     app.mount("/test", gate1.app)
     return app
 
@@ -47,6 +48,7 @@ def main() -> None:
     station, scheduler = open_all()
     stop = threading.Event()
     threading.Thread(target=keep_ticking, args=(scheduler, stop), daemon=True).start()
+    threading.Thread(target=keep_tidy, args=(station, stop), daemon=True).start()
     uvicorn.run(hosted(station, scheduler, site, os.environ.get("OWNER_KEY", "")), host="0.0.0.0",
                 port=int(os.environ.get("PORT", 8000)), access_log=False, server_header=False)
     stop.set()
