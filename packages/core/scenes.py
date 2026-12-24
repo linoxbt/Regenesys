@@ -2,7 +2,7 @@
 
 Why a grid. The build spec says each distractor differs from the target in one or
 two attributes. Read literally that leaks the answer: the target is then the picture
-most like all the others, and someone who hears nothing finds it 93% of the time
+most like all the others, and someone who hears nothing finds it 92% of the time
 (attacks/deaf_picker.py). So a round is built as six pictures that are all equally
 alike, and only then is the target drawn at random. Two attributes vary, one with two
 values and one with three, so every pair differs in one or two attributes and no

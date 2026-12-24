@@ -1,6 +1,7 @@
 """The operator's steps on the chain: make a subnet, join it, and publish where to be reached.
 
-    python scripts/subnet.py create  --wallet owner --most 500                       a new subnet, and start it. Costs tokens
+    python scripts/subnet.py create  --wallet owner --most 5                         a new subnet, and start it. Costs tokens
+    python scripts/subnet.py start   --wallet owner --netuid 2               only if create couldn't start it yet
     python scripts/subnet.py join    --wallet validator --netuid 2 --most 5   a place on it for this hotkey. Costs tokens
     python scripts/subnet.py stake   --wallet validator --netuid 2 --amount 100 --most 100
     python scripts/subnet.py publish --wallet people --hotkey ada musa --netuid 2 --ip 203.0.113.5 --port 8091 \\
@@ -76,7 +77,7 @@ def publish(client, wallet, netuid: int, ip: str, port: int, certificate: str) -
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["create", "join", "stake", "publish"])
+    p.add_argument("step", choices=["create", "start", "join", "stake", "publish"])
     p.add_argument("--network", choices=sorted(NETWORKS), default="local")
     p.add_argument("--netuid", type=int)
     p.add_argument("--wallet", required=True)
@@ -91,7 +92,7 @@ def main() -> None:
     a = p.parse_args()
     if a.step != "create" and a.netuid is None:
         p.error("--netuid is needed")
-    if a.step != "publish" and a.most <= 0:
+    if a.step not in ("start", "publish") and a.most <= 0:
         p.error("Say the most this may spend: --most TOKENS")
     if a.step != "publish" and len(a.hotkey) > 1:
         p.error("One hotkey at a time for steps that spend tokens")
@@ -112,12 +113,15 @@ def main() -> None:
         if price > a.most:
             raise SystemExit(f"A subnet costs {price:,.2f} tokens now, more than --most. Nothing was sent.")
         netuid = create(client, wallets[0])
+        print(f"Subnet {netuid} is made.", flush=True)      # first, because starting it can fail or have to wait
         start(connect(a.network, netuid), wallets[0], netuid)
-        return print(f"Subnet {netuid} is made and started.")
+        return print("It's started.")
     client = connect(a.network, a.netuid, a.most)
     for name, wallet in zip(a.hotkey, wallets, strict=True):
         if a.step == "join":
             join(client, wallet, a.netuid, a.most)
+        elif a.step == "start":
+            start(client, wallet, a.netuid)
         elif a.step == "stake":
             stake(client, wallet, a.netuid, a.amount)
         else:

@@ -8,6 +8,7 @@ dist/
 node_modules/
 .env
 .env.*
+!.env.example
 # Voices, wallets and participant data never enter Git. scripts/check_private.py enforces this.
 private/
 wallets/

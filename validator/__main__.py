@@ -57,7 +57,8 @@ def load_benchmark(path: Path | None, network: str) -> tuple[dict, bool]:
 def code() -> str:
     def git(*a):
         return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True).stdout.strip()
-    return (git("rev-parse", "HEAD") or "unknown") + (" with local changes" if git("status", "--porcelain") else "")
+    built = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "")       # a hosted image has no Git folder to ask
+    return (git("rev-parse", "HEAD") or built or "unknown") + (" with local changes" if git("status", "--porcelain") else "")
 
 
 def main() -> None:
