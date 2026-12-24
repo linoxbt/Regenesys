@@ -50,7 +50,7 @@ export function App() {
     if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/how">{t('How it works')}</a></p></>
     if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p></>
-    if (leaving) return <Leave back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
+    if (leaving) return <Leave recorded={s.on_subnet} back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
     if (!kind) return <>
       <Title>{t('What would you like to do?')}</Title>
@@ -80,7 +80,9 @@ export function App() {
       {s && <Menu name={s.name} at={at} go={go} both={s.step === 'work' && s.roles.length > 1} work={s.step === 'work'} />}
       {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{'Draft Hausa. Not checked by a Hausa speaker yet.'}</span>}
     </header>
-    <main className="flex flex-col gap-4 pb-6">{page()}</main>
+    <main className="flex flex-col gap-4 pb-6">{page()}
+      {s?.step === 'work' && s.earned !== null && !leaving && !!(s.speak?.done || s.listen?.done) && <p className="text-base text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
+    </main>
   </div>
 }
 
@@ -110,7 +112,9 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => vo
       {speaks && <li>{t('We keep recordings on a private server we rent.')}</li>}
       {speaks && <li>{t('AI may process them: Google\'s paid service, and Meta\'s software on a computer we rent. Google may keep a copy for a short time for safety checks. It says it doesn\'t use paid recordings to improve its products.')}</li>}
       <li>{t('We don\'t put your name next to what you give us.')}</li>
-      <li>{t('Stop any time. "Delete everything I gave" is in the menu.')} {speaks && t('It removes every copy of your voice that we hold.')} {t('Anonymous results and file fingerprints we\'ve published stay.')}</li>
+      <li>{t('Stop any time. "Delete everything I gave" is in the menu.')} {speaks && t('It removes every copy of your voice that we hold.')} {!s.on_subnet && t('Anonymous results and file fingerprints we\'ve published stay.')}</li>
+      {s.on_subnet && <li>{t('Your results and pay go on a public record under a code, not your name. Anyone can see they belong to one person. That record, with fingerprints of recordings, stays even if you delete everything.')}</li>}
+      {s.on_subnet && <li>{t('Pay on this test network is in test tokens. They have no cash value.')}</li>}
       <li>{s.pay_note || t('Before you start, agree any pay with the person who invited you.')}</li>
     </ul>
     <Tick on={adult} set={setAdult}>{t('I am 18 or older.')}</Tick>
@@ -134,7 +138,7 @@ const YesNo = ({ name, ask, yes, set }: { name: string; ask: string; yes: boolea
       <input type="radio" name={name} checked={yes === v} onChange={() => set(v)} />{v ? t('Yes') : t('No')}</label>)}</div>
   </fieldset>
 
-function Leave({ back, gone }: { back: () => void; gone: () => void }) {
+function Leave({ recorded, back, gone }: { recorded: boolean; back: () => void; gone: () => void }) {
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
   async function go() {
     setBusy(true)
@@ -144,6 +148,7 @@ function Leave({ back, gone }: { back: () => void; gone: () => void }) {
   return <>
     <Title>{t('Delete everything you gave?')}</Title>
     <p>{t('This can\'t be undone, and your link will stop working.')}</p>
+    {recorded && <p>{t('What\'s already on the public record stays.')}</p>}
     <Problem>{problem}</Problem>
     <Big look="danger" disabled={busy} onClick={go}>{t('Yes, delete it')}</Big>
     <Big disabled={busy} onClick={back}>{t('No, go back')}</Big>

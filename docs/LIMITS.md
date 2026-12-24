@@ -12,8 +12,10 @@
 - **Dishonest validators.** Every epoch's votes, scores and weights go into a record, and `make verify` redoes the sums. That catches bad arithmetic and changed files. It can't catch a validator that invents votes, leaves out a run, or cuts the end off one. We run the only validator for now.
 - **Recordings travel unencrypted between station and validator.** Requests are signed, so they can't be changed or replayed, but someone on the network path could listen. Until that's fixed, both run on one machine, or no real voices cross a public network.
 - **Second panels need ten trusted listeners** for a language. With fewer, no second panel is drawn, so that check on cheats is off.
+- **A station trusts the validators its owner names,** and they hear its people's voices. We name only our own.
+- **The chain pays again and again on the same weights** until new ones replace them, so a round that stays up longer pays more tokens. Shares within a round are right.
 - **A debt can be dodged with a new hotkey.** Points owed after a failed second panel stay with the old one.
-- **The record names hotkeys,** so someone's votes can be linked to each other. Before a record from real people is published, the consent text has to say so. It doesn't yet.
+- **The record names hotkeys,** so someone's votes can be linked to each other. The subnet's consent text says so, but no lawyer or native speaker has checked it.
 - **Picture descriptions are narrow.** Animals, tools, counts, colours and positions aren't a whole language.
 - **Dialects.** Eggon has many. A failed clip may be a dialect gap, not a bad recording.
 - **Published hashes and chain weights can't be erased** when someone withdraws. Our copies of the voice can.

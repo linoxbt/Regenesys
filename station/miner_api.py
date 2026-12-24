@@ -1,7 +1,8 @@
 """What validators talk to. It runs on its own port, apart from the page people open on their phones.
 
-Every request must be signed by a hotkey that holds a validator permit, for one of our people's hotkeys. The checks run
-in the order Bittensor's guide asks for: cheap refusals, the raw body, the signature, the permit, and only then the JSON.
+Every request must be signed by a validator the owner chose, that still holds a permit, for one of our people's hotkeys.
+A permit alone isn't enough: anyone who earns enough on a small subnet gets one, and this door leads to voices. The checks
+run in the order Bittensor's guide asks for: cheap refusals, the raw body, the signature, the permit, and only then the JSON.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from core.protocol import MAX_REQUEST, MAX_RESULTS, GiveTask, Health, Id, Left, 
 from station.store import Station
 
 
-def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces) -> FastAPI:
+def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, validators: set[str]) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     def validator(hotkey: str) -> bool:
@@ -29,13 +30,13 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces) -> Fa
         if graph is None:
             raise HTTPException(503, "Not connected to the chain yet.")
         member = graph.members.get(hotkey)
-        return bool(member and member.validator)
+        return bool(member and member.validator and hotkey in validators)
 
     async def signed(request: Request) -> tuple[str, str, bytes]:
         """(person, validator, body), or a refusal."""
         caller, me = auth.claimed(request.headers)
         if not await run_in_threadpool(validator, caller):
-            raise HTTPException(403, "Only validators on this subnet can ask.")
+            raise HTTPException(403, "Only validators this station trusts can ask.")
         person = await run_in_threadpool(station.by_hotkey, me)
         if person is None:
             raise HTTPException(401, "Not signed for anyone here.")
@@ -52,7 +53,7 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces) -> Fa
         except auth.AuthError as e:
             raise HTTPException(401, type(e).__name__) from None
         if not await run_in_threadpool(validator, proven):
-            raise HTTPException(403, "Only validators on this subnet can ask.")
+            raise HTTPException(403, "Only validators this station trusts can ask.")
         return person, proven, bytes(body)
 
     def read(kind: type[BaseModel], body: bytes):

@@ -74,8 +74,9 @@ Token = Annotated[str, Depends(bearer)]
 
 
 def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: Path | None = BUILT,
-             owner_key: str = "", trust_as_gold=None) -> FastAPI:
-    """`built` holds the pages. Pass None for a server that only answers the app, with the pages hosted elsewhere."""
+             owner_key: str = "", trust_as_gold=None, earned_by=None) -> FastAPI:
+    """`built` holds the pages. Pass None for a server that only answers the app, with the pages hosted elsewhere.
+    `earned_by` gives the tokens the chain holds for a hotkey, or None when we can't tell."""
     if owner_key and len(owner_key) < 32:
         raise SystemExit("OWNER_KEY must be at least 32 characters.")
     screens = SCREENS if drafts else CHECKED_SCREENS
@@ -118,6 +119,8 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
                 keep = {"task_id", "language", "min_s", "max_s"} | ({"target"} if kind == "speak" else set())
                 s[kind]["task"] = {k: v for k, v in task.items() if k in keep} | {
                     "pictures": [scenes.svg(scenes.Scene(**p)) for p in task["pictures"]]}
+        hotkey = s.pop("hotkey")
+        s |= {"on_subnet": bool(hotkey), "earned": earned_by(hotkey) if earned_by and hotkey and s["step"] == "work" else None}
         return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "screens": screens,
                     "draft_screens": [x for x in screens if x not in CHECKED_SCREENS], "spoken": [
             f"{n}_{x}" for n in SPOKEN for x in s["languages"] if spoken(n, x).exists()]}

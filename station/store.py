@@ -18,10 +18,10 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
+from core.config import CONSENT_VERSION, SUBNET_CONSENT_VERSION
 from core.protocol import Hotkey, Left, ListenResult, ListenTask, Result, SpeakResult, SpeakTask, Task, new_id
 
 ROOT = Path(__file__).resolve().parents[1]
-CONSENT_VERSION = "2.1"
 SCHEMA = """
 CREATE TABLE people(id TEXT PRIMARY KEY, link_hash TEXT UNIQUE NOT NULL, label TEXT NOT NULL, roles TEXT NOT NULL,
   languages TEXT NOT NULL, last_seen REAL NOT NULL DEFAULT 0, left_at REAL);
@@ -40,6 +40,9 @@ INDEXES = """
 CREATE UNIQUE INDEX IF NOT EXISTS one_hotkey_each ON people(hotkey) WHERE hotkey IS NOT NULL;
 CREATE INDEX IF NOT EXISTS results_for ON results(person, n);
 """
+# Somebody with a hotkey is on the subnet, and must have agreed to the words that say their results are published.
+AGREED = f"""EXISTS (SELECT 1 FROM consents WHERE person=people.id
+  AND (people.hotkey IS NULL OR version='{SUBNET_CONSENT_VERSION}'))"""
 MAX_OPEN = 4            # tasks of one kind a validator may have waiting for one person
 
 
@@ -148,18 +151,16 @@ class Station:
         with self.db() as con:
             return [{"person": p["id"], "roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
                      "last_seen": p["last_seen"]}
-                    for p in con.execute("SELECT * FROM people WHERE left_at IS NULL AND id IN "
-                                         "(SELECT person FROM consents)")]
+                    for p in con.execute("SELECT * FROM people WHERE left_at IS NULL AND " + AGREED)]
 
     def give(self, task: Task, sound: bytes | None = None, validator: str = "") -> bool:
         """Repeating a task is safe. False means that person can't take it."""
         if isinstance(task, ListenTask) and (sound is None or hashlib.sha256(sound).hexdigest() != task.audio_sha256):
             raise ValueError("The recording doesn't match its hash.")
         with self.db() as con:
-            p = con.execute("SELECT * FROM people WHERE id=? AND left_at IS NULL", (task.person,)).fetchone()
+            p = con.execute(f"SELECT * FROM people WHERE id=? AND left_at IS NULL AND {AGREED}", (task.person,)).fetchone()
             role = "listen" if isinstance(task, ListenTask) else "speak"
-            if p is None or role not in json.loads(p["roles"]) or not con.execute(
-                    "SELECT 1 FROM consents WHERE person=?", (task.person,)).fetchone():
+            if p is None or role not in json.loads(p["roles"]):
                 return False
             if old := con.execute("SELECT person, validator FROM tasks WHERE id=?", (task.task_id,)).fetchone():
                 return (old["person"], old["validator"]) == (task.person, validator)
@@ -212,9 +213,13 @@ class Station:
         if agreed:
             if p["left_at"] is not None:
                 raise NotAllowed("You deleted your data. Ask for a new link to start again.")
-            if not con.execute("SELECT 1 FROM consents WHERE person=?", (p["id"],)).fetchone():
+            if not self._agreed(con, p["id"]):
                 raise NotAllowed("Please agree to take part first.")
         return p
+
+    @staticmethod
+    def _agreed(con, person: str) -> bool:
+        return bool(con.execute(f"SELECT 1 FROM people WHERE id=? AND {AGREED}", (person,)).fetchone())
 
     def agree(self, token: str, public_demo: bool, research: bool, screen: str) -> None:
         with self.db() as con:
@@ -222,15 +227,15 @@ class Station:
             if p["left_at"] is not None:
                 raise NotAllowed("You deleted your data. Ask for a new link to start again.")
             con.execute("INSERT INTO consents VALUES(?,?,?,?,?,?)",
-                        (p["id"], CONSENT_VERSION, public_demo, research, screen, self.now()))
+                        (p["id"], SUBNET_CONSENT_VERSION if p["hotkey"] else CONSENT_VERSION, public_demo, research, screen, self.now()))
             con.execute("UPDATE people SET last_seen=? WHERE id=?", (self.now(), p["id"]))
 
     def state(self, token: str) -> dict:
         """What this person can do now. Also how we know they're here."""
         with self.db() as con:
             p, now = self.person(con, token, agreed=False), self.now()
-            told = con.execute("SELECT 1 FROM consents WHERE person=?", (p["id"],)).fetchone()
-            out = {"roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
+            told = self._agreed(con, p["id"])
+            out = {"hotkey": p["hotkey"], "roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
                    "step": "left" if p["left_at"] is not None else "work" if told else "consent"}
             if out["step"] != "work":
                 return out

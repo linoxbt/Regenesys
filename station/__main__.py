@@ -6,7 +6,7 @@
                                               makes the link on the hosted server
     python -m station serve [--host 0.0.0.0 --port 8000]
     python -m station serve --drafts          also shows screens no native speaker has checked. For checking only
-    python -m station serve --netuid 2 --miner-host 10.0.0.5 --miner-port 8091
+    python -m station serve --netuid 2 --miner-host 10.0.0.5 --miner-port 8091 --validator HOTKEY
                                               the subnet's miner: validators ask over signed requests, and rounds come
                                               from them. Invite people with --hotkey, their address on the subnet
     python -m station status
@@ -46,19 +46,21 @@ def keep_ticking(scheduler: Scheduler, stop: threading.Event, every: float = 1.5
             logging.exception("The scheduler failed and will try again")
 
 
-def join_subnet(station: Station, network: str, netuid: int, host: str, port: int) -> None:
-    """Answer validators on their own port. The rounds then come from them, not from this program."""
+def join_subnet(station: Station, network: str, netuid: int, host: str, port: int, validators: list[str]):
+    """Answer validators on their own port. The rounds then come from them, not from this program.
+    Returns how to look up what the chain holds for somebody."""
     import uvicorn
 
     from chain import connect
     from chain.auth import Nonces
-    from chain.metagraph import Watcher, read
+    from chain.metagraph import Watcher, earned_by, read
     from station.miner_api import make_miner_app
     chain = connect(network, netuid)
     subnet = Watcher(lambda: read(chain, netuid), every=5 if network == "local" else 60)
-    app = make_miner_app(station, subnet, Nonces(station.folder / "nonces.sqlite"))
+    app = make_miner_app(station, subnet, Nonces(station.folder / "nonces.sqlite"), set(validators))
     server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, access_log=False, server_header=False))
     threading.Thread(target=server.run, daemon=True).start()
+    return lambda hotkey: earned_by(subnet, hotkey)
 
 
 def main() -> None:
@@ -81,8 +83,12 @@ def main() -> None:
     v.add_argument("--netuid", type=int, help="join a subnet instead of running rounds in this program")
     v.add_argument("--miner-host", default="127.0.0.1", help="the address you published on the chain")
     v.add_argument("--miner-port", type=int, default=8091)
+    v.add_argument("--validator", action="append", default=[], metavar="HOTKEY",
+                   help="who may ask your people for recordings. Needed with --netuid, and can be repeated")
     sub.add_parser("status")
     a = p.parse_args()
+    if a.cmd == "serve" and a.netuid is not None and not a.validator:
+        p.error("Name the validators you trust with people's voices: --validator HOTKEY")
     if a.cmd == "invite" and a.gold and (a.listen or not a.speak):
         p.error("--gold is for people who only speak")
     if a.cmd == "invite" and a.gold and a.hotkey:
@@ -105,13 +111,13 @@ def main() -> None:
         print(json.dumps(scheduler.summary(), indent=1))
     else:
         import uvicorn
-        stop = threading.Event()
+        stop, earned = threading.Event(), None
         if a.netuid is None:
             threading.Thread(target=keep_ticking, args=(scheduler, stop), daemon=True).start()
         else:
-            join_subnet(station, a.network, a.netuid, a.miner_host, a.miner_port)
-        uvicorn.run(make_app(station, os.environ.get("PAY_NOTE", ""), a.drafts), host=a.host, port=a.port, access_log=False,
-                    server_header=False)
+            earned = join_subnet(station, a.network, a.netuid, a.miner_host, a.miner_port, a.validator)
+        uvicorn.run(make_app(station, os.environ.get("PAY_NOTE", ""), a.drafts, earned_by=earned), host=a.host, port=a.port,
+                    access_log=False, server_header=False)
         stop.set()
 
 

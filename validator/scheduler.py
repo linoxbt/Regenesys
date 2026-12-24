@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from core import audio, fingerprint, scenes
+from core.config import SUBNET_CONSENT_VERSION
 from core.protocol import Left, ListenResult, ListenTask, Picture, SpeakResult, SpeakTask, new_id
 from core.scoring import MIN_GOLD, PANEL, GoldAnswer, GoldRecord, Vote, counted_votes, gold_records, panel_result, trusted
 from station.store import Station, add_columns, open_database, private_folder, transaction
@@ -152,7 +153,8 @@ class Scheduler:
             con.execute("UPDATE rounds SET state='withdrawn' WHERE task_id=?", (r.task_id,))
             return
         status, sound, print_, length = self._check(con, sound, r.audio_sha256)
-        if not r.consent_version:
+        # On the subnet results are published, so only consent that says so counts.
+        if not r.consent_version or (source and r.consent_version != SUBNET_CONSENT_VERSION):
             status = "no consent"
         if status == "waiting" and con.execute("SELECT 1 FROM gold_speakers WHERE person=?", (q["speaker"],)).fetchone():
             status = "gold"

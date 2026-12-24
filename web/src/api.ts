@@ -13,6 +13,8 @@ export type State = {
   languages: string[]
   language_names: Record<string, string>
   pay_note: string
+  on_subnet: boolean
+  earned: number | null
   spoken: string[]
   screens: Screen[]
   draft_screens: Screen[]

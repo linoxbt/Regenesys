@@ -14,6 +14,8 @@ class Member:
     coldkey: str
     validator: bool             # holds a validator permit
     address: str | None         # ip:port it published
+    share: float = 0.0          # of the miners' pay, the last time the chain worked it out
+    earned: float = 0.0         # tokens it holds for them on this subnet
 
 
 @dataclass(frozen=True)
@@ -21,6 +23,7 @@ class Graph:
     block: int
     owner_hotkey: str
     members: dict[str, Member]  # by hotkey
+    last_step: int = 0          # the block where the chain last worked out pay
 
 
 def read(chain, netuid: int) -> Graph:
@@ -28,7 +31,16 @@ def read(chain, netuid: int) -> Graph:
     if g is None:
         raise SystemExit(f"There's no subnet {netuid} on this network.")
     return Graph(g.block, g.owner_hotkey, {
-        n.hotkey: Member(n.uid, n.hotkey, n.coldkey, bool(n.validator_permit), n.axon) for n in g.neurons})
+        n.hotkey: Member(n.uid, n.hotkey, n.coldkey, bool(n.validator_permit), n.axon, float(n.incentive),
+                         n.alpha_stake.alpha) for n in g.neurons}, g.last_step)
+
+
+def earned_by(subnet: "Watcher", hotkey: str) -> float | None:
+    """The tokens the chain itself holds for somebody, never our own guess. None until we've read it.
+    It only looks at the copy we hold, so a slow chain never holds up somebody's phone."""
+    graph = subnet.graph
+    member = graph and graph.members.get(hotkey)
+    return member.earned if member else None
 
 
 class Watcher:

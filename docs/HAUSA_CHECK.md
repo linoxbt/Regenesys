@@ -21,6 +21,8 @@ The most important part. It has to mean the same as the English.
 | Stop any time. "Delete everything I gave" is in the menu. | Kuna iya tsayawa a kowane lokaci. "Goge duk abin da na bayar" yana cikin jerin shafuka. | |
 | It removes every copy of your voice that we hold. | Yana goge kowane kwafin muryarku da muke da shi. | |
 | Anonymous results and file fingerprints we've published stay. | Sakamako marasa suna da lambobin shaidar fayil da muka riga muka wallafa za su ci gaba da zama. | |
+| Your results and pay go on a public record under a code, not your name. Anyone can see they belong to one person. That record, with fingerprints of recordings, stays even if you delete everything. | Sakamakonku da kuɗin aikinku suna shiga kundin bayanai na jama'a a ƙarƙashin lamba, ba sunanku ba. Kowa zai iya ganin cewa na mutum ɗaya ne. Wannan kundi, tare da lambobin shaidar sauti, zai ci gaba da zama ko da kun goge komai. | |
+| Pay on this test network is in test tokens. They have no cash value. | Biyan kuɗi a wannan hanyar sadarwa ta gwaji da alamun gwaji ne. Ba su da darajar kuɗi. | |
 | Before you start, agree any pay with the person who invited you. | Kafin ku fara, ku yi yarjejeniya kan kuɗin aiki da wanda ya gayyace ku. | |
 | I am 18 or older. | Shekaruna 18 ne ko fiye. | |
 | I agree to take part. | Na yarda in shiga. | |
@@ -47,11 +49,13 @@ The most important part. It has to mean the same as the English.
 | Getting the next one… | Ana kawo na gaba… | |
 | Nothing for you right now | Babu aiki a yanzu | |
 | Keep this page open. The next one will appear by itself. | Ku bar wannan shafin a buɗe. Na gaba zai fito da kansa. | |
+| Earned so far: {0} test tokens. They have no cash value. | Kun samu zuwa yanzu: alamun gwaji {0}. Ba su da darajar kuɗi. | |
 | Delete everything I gave | Goge duk abin da na bayar | |
 | Yes | Eh | |
 | No | A'a | |
 | Delete everything you gave? | A goge duk abin da kuka bayar? | |
 | This can't be undone, and your link will stop working. | Ba za a iya dawo da shi ba, kuma link ɗinku zai daina aiki. | |
+| What's already on the public record stays. | Abin da ya riga ya shiga kundin jama'a zai ci gaba da zama. | |
 | Yes, delete it | Eh, a goge | |
 | No, go back | A'a, a koma | |
 | Was that {0}? | Wannan {0} ne? | |

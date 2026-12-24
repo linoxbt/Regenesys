@@ -50,6 +50,22 @@ The app shows its own consent screen, in `web/src/App.tsx`. The promises are the
 
 The app also has a Hausa version. It's a draft, so real people can't see it or agree to it until a Hausa speaker has checked `docs/HAUSA_CHECK.md` and `hau` is added to `CHECKED_SCREENS`. We record which language each person read (`test_unchecked_hausa_is_never_offered_or_agreed_to`).
 
+## On the subnet, version 3.0
+
+People invited with a hotkey, their public address on the subnet, see two more lines, because their results are published:
+
+> Your results and pay go on a public record under a code, not your name. Anyone can see they belong to one person. That record, with fingerprints of recordings, stays even if you delete everything.
+>
+> Pay on this test network is in test tokens. They have no cash value.
+
+The delete page repeats that the public record stays. Somebody who agreed only to 2.1 is asked again before they get any work. The validator checks too, and drops a clip that comes without version 3.0.
+
+| Promise | Test in `tests/test_subnet.py` |
+|---|---|
+| Nobody works on the subnet without agreeing to a public record | `test_older_consent_does_not_cover_a_public_record` |
+| The validator checks for itself | `test_validator_drops_a_clip_whose_consent_does_not_cover_publishing` |
+| Pay on the screen comes from the chain, never from us | `test_phone_shows_only_the_tokens_the_chain_holds` |
+
 Version 2.1 says the same as 2.0 in fewer words. Nobody agreed to 2.0 before it changed.
 
-Nobody has read version 2.1 aloud or had it checked yet.
+Nobody has read version 2.1 or 3.0 aloud or had them checked yet.

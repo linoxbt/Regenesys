@@ -138,7 +138,8 @@ def make_run(folder):
     uid = {k: n for n, k in enumerate(["burn", *sorted(set(result["weights"]) - {"burn"})])}
     uids = {str(uid[k]): v for k, v in result["weights"].items()}
     run.add("sent", epoch=1, uids=uids, hotkeys={str(n): k for k, n in uid.items()})
-    run.add("seen", epoch=1, uids=uids)
+    run.add("seen", epoch=1, block=5, uids=uids)
+    run.add("paid", epoch=1, block=9, uids=uids)
     return folder
 
 
@@ -167,6 +168,8 @@ def test_removed_file_is_caught(tmp_path):
     ("Redoing the sums from the raw votes gives the same pay", lambda e: e[1]["result"]["weights"].update(sam=0.9)),
     ("The weights sent are the pay worked out from the votes", lambda e: e[2]["uids"].update({"0": 0.1})),
     ("What the chain showed is what was sent", lambda e: e[3]["uids"].update({"0": 0.1})),
+    ("The chain paid in the shares that were sent", lambda e: e[4]["uids"].update({"0": 0.1})),
+    ("The chain paid in the shares that were sent", lambda e: e[4].update(block=5)),
     ("The rates and capacity never changed mid-run", lambda e: e[0].update(capacity=9)),
     ("The scoring rules are the ones in this code", lambda e: e[0]["rules"].update(QUORUM=1)),
     ("Every clip that was heard has consent on record", lambda e: e[1]["facts"]["clips"][0].update(consent_version=None)),
@@ -193,7 +196,7 @@ def test_clip_paid_twice_is_caught(tmp_path):
 def test_restarted_run_continues_and_a_broken_one_refuses(tmp_path):
     folder = make_run(tmp_path)
     evidence.Run(folder).add("epoch", epoch=2)
-    assert [e["n"] for e in evidence.read(folder)] == list(range(5))
+    assert [e["n"] for e in evidence.read(folder)] == list(range(6))
     (folder / "00002-sent.json").write_text(json.dumps({"n": 2}))
     with pytest.raises(evidence.Broken):
         evidence.Run(folder)

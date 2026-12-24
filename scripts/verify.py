@@ -31,7 +31,7 @@ def check_run(folder: Path, say) -> dict:
         say("Every file follows from the one before it", False, str(e))
         return {}
     start, epochs = entries[0], [e for e in entries if e["kind"] == "epoch"]
-    sent, seen = ({e["epoch"]: e for e in entries if e["kind"] == k} for k in ("sent", "seen"))
+    sent, seen, paid = ({e["epoch"]: e for e in entries if e["kind"] == k} for k in ("sent", "seen", "paid"))
     rules = {k: v for k, v in start["rules"].items() if hasattr(scoring, k)}
     say("The scoring rules are the ones in this code", all(getattr(scoring, k) == v for k, v in rules.items()), f"{len(rules)} rules")
     say("The rates and capacity never changed mid-run",
@@ -69,6 +69,10 @@ def check_run(folder: Path, say) -> dict:
         all(close(expected(e), sent[e["epoch"]]["uids"], 1e-6) for e in done), f"{len(done)} of {len(epochs)} epochs sent")
     say("What the chain showed is what was sent", all(close(sent[n]["uids"], s["uids"], 1e-4) for n, s in seen.items() if n in sent)
         and set(seen) <= set(sent), f"{len(seen)} read back")
+    if paid:        # runs from before we wrote this down don't claim it
+        say("The chain paid in the shares that were sent", all(
+            n in seen and p["block"] > seen[n]["block"] and close(sent[n]["uids"], p["uids"], 2e-4) for n, p in paid.items()),
+            f"{len(paid)} paid")
     return start
 
 

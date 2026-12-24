@@ -5,7 +5,11 @@ Everyone is simulated and every sound is a synthetic tone.
 import gzip
 import json
 import random
+import subprocess
+import sys
 import time
+from dataclasses import replace
+from pathlib import Path
 
 import httpx
 import pytest
@@ -14,12 +18,13 @@ from fastapi.testclient import TestClient
 pytest.importorskip("bittensor")
 from bittensor.keyfiles import Keypair  # noqa: E402
 
-from chain import auth, connect, weights as chain_weights  # noqa: E402
-from chain.metagraph import Graph, Member, Watcher  # noqa: E402
+from chain import auth, connect, metagraph, weights as chain_weights  # noqa: E402
+from chain.metagraph import Graph, Member, Watcher, earned_by  # noqa: E402
 from core import evidence  # noqa: E402
 from core.protocol import MAX_REQUEST, ListenResult, ListenTask, Picture, SpeakResult  # noqa: E402
 from scripts import verify  # noqa: E402
 from station.miner_api import make_miner_app  # noqa: E402
+from station.web import make_app  # noqa: E402
 from test_app import World, finish, synthetic_tune  # noqa: E402
 from validator import run as running, scheduler as sched  # noqa: E402
 from validator.epochs import Epochs  # noqa: E402
@@ -27,6 +32,7 @@ from validator.miners import Miners  # noqa: E402
 from validator.run import Validator  # noqa: E402
 from validator.scheduler import Scheduler, Unreachable  # noqa: E402
 
+ROOT = Path(__file__).resolve().parents[1]
 GAP = {"ego": {"native_right": 190, "native_n": 200, "ai_right": 40, "ai_n": 200}}     # a made-up measurement
 
 
@@ -43,12 +49,12 @@ class Subnet(World):
     """The same world, with a signed link in the middle and people known by hotkey."""
     def __init__(self, folder, seed=1):
         super().__init__(folder, seed)
-        self.keys, self.members, self.down, self.sent_bytes = {}, {}, False, []
+        self.keys, self.members, self.down, self.sent_bytes, self.last_step = {}, {}, False, [], 99
         for n, k in enumerate((OWNER, VALI, RIVAL)):
             self.members[k.name] = Member(n, k.name, "cold-" + k.name, k is not OWNER, None)
         self.watch = Watcher(self.graph, every=0)
         self.nonces = auth.Nonces(folder / "nonces.sqlite")
-        self.http = TestClient(make_miner_app(self.station, self.watch, self.nonces), raise_server_exceptions=False)
+        self.http = TestClient(make_miner_app(self.station, self.watch, self.nonces, {VALI.name, RIVAL.name}), raise_server_exceptions=False)
         real = self.http.stream
 
         def stream(method, url, **k):
@@ -65,7 +71,9 @@ class Subnet(World):
         self.s = Scheduler(self.folder / "validator", self.miners, now=lambda: self.t, rng=random.Random(seed))
 
     def graph(self):
-        return Graph(1, OWNER.name, dict(self.members))
+        """Like the real chain, it pays on whatever weights it was last sent."""
+        pay = self.chain.sent[-1] if getattr(self, "chain", None) and self.chain.sent else {}
+        return Graph(1, OWNER.name, {k: replace(m, share=pay.get(m.uid, 0.0)) for k, m in self.members.items()}, self.last_step)
 
     def person(self, token): return self.keys[token].name
 
@@ -119,6 +127,18 @@ def test_request_without_a_validator_permit_is_refused(net):
         assert net.ask(who, net.person(a)).status_code == 403
 
 
+def test_earning_a_permit_does_not_open_other_peoples_phones(net):
+    """On a small subnet anyone who earns gets a validator permit. It must not let them ask strangers for recordings."""
+    a, b = net.join("a"), net.join("b")
+    net.members[net.person(b)] = replace(net.members[net.person(b)], validator=True)
+    assert net.ask(net.keys[b], net.person(a)).status_code == 403
+
+
+def test_a_station_must_name_the_validators_it_trusts():
+    r = subprocess.run([sys.executable, "-m", "station", "serve", "--netuid", "2"], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 2 and "--validator" in r.stderr
+
+
 def test_lost_permit_stops_working_at_once(net):
     a = net.person(net.join())
     assert net.ask(VALI, a).status_code == 200
@@ -138,7 +158,7 @@ def test_replayed_request_is_refused_even_after_a_restart(net):
     head = auth.sign(VALI, "GET", "/v1/health", b"", a)
     assert net.http.get("/v1/health", headers=head).status_code == 200
     assert net.http.get("/v1/health", headers=head).status_code == 401
-    again = TestClient(make_miner_app(net.station, net.watch, auth.Nonces(net.folder / "nonces.sqlite")))
+    again = TestClient(make_miner_app(net.station, net.watch, auth.Nonces(net.folder / "nonces.sqlite"), {VALI.name}))
     assert again.get("/v1/health", headers=head).json()["detail"] == "ReplayedRequest"
 
 
@@ -167,7 +187,7 @@ def test_oversized_request_is_refused_before_the_signature_is_checked(net):
 
 def test_no_chain_means_no_answers_rather_than_open_doors(net):
     a = net.person(net.join())
-    blind = TestClient(make_miner_app(net.station, Watcher(lambda: 1 / 0), net.nonces))
+    blind = TestClient(make_miner_app(net.station, Watcher(lambda: 1 / 0), net.nonces, {VALI.name}))
     assert blind.get("/v1/health", headers=auth.sign(VALI, "GET", "/v1/health", b"", a)).status_code == 503
 
 
@@ -461,7 +481,7 @@ def test_votes_become_weights_and_the_record_checks_out(payer):
     v.step()
     payer.t += 30
     v.step()
-    assert kinds(payer) == ["start", "epoch", "sent", "seen"]
+    assert kinds(payer) == ["start", "epoch", "sent", "seen", "paid"]
     paid = {payer.graph().members[k].uid for k in (payer.person(a), payer.person(cheat))}
     uid = {k: m.uid for k, m in payer.members.items()}
     got = payer.chain.sent[0]
@@ -498,7 +518,41 @@ def test_crash_right_after_sending_is_still_written_down(payer):
     with pytest.raises(OSError):
         v.step()
     payer.make().step()
+    assert kinds(payer) == ["start", "epoch", "sent", "seen", "paid"] and len(payer.chain.sent) == 1
+
+
+def test_next_epoch_waits_until_the_chain_has_paid_on_the_last_one(payer):
+    """New weights replace old ones. Sent too early, they'd take the pay from everyone in the epoch before."""
+    ears, a = crowd(payer), payer.join("speaker")
+    v = payer.make()
+    decided(payer, ears, a)
+    payer.last_step = 7                 # the chain last worked out pay before it had these weights
+    payer.t += 101
+    v.step()
+    for _ in range(3):
+        payer.t += 101
+        v.step()
     assert kinds(payer) == ["start", "epoch", "sent", "seen"] and len(payer.chain.sent) == 1
+    v = payer.make()                    # still true after a restart
+    payer.t += 101
+    v.step()
+    assert len(payer.chain.sent) == 1
+    payer.last_step = 8
+    v.step()
+    assert kinds(payer)[4:6] == ["paid", "epoch"] and len(payer.chain.sent) == 2
+
+
+def test_weights_that_never_show_up_do_not_stop_pay_for_good(payer):
+    v = payer.make()
+    payer.last_step = 0
+    payer.t += 101
+    v.step()
+    payer.t += running.PATIENCE * 100 - 1
+    v.step()
+    assert len(payer.chain.sent) == 1
+    payer.t += 2
+    v.step()
+    assert len(payer.chain.sent) == 2
 
 
 def test_quiet_epoch_burns_everything(payer):
@@ -606,3 +660,75 @@ def test_older_database_is_upgraded_without_losing_anyone(tmp_path):
         s = store.Station(folder)
     with s.db() as con:
         assert dict(con.execute("SELECT id, hotkey FROM people").fetchone()) == {"id": "a", "hotkey": None}
+
+
+# ------------------------------------------------------ what people on the subnet agree to, and what they see
+
+def test_people_on_the_subnet_agree_to_words_that_say_results_are_public(net):
+    token = net.join("a", agree=False)
+    assert net.state(token)["on_subnet"] is True
+    assert net.call(token, "POST", "agree", json={"adult": True, "testing": True}).status_code == 200
+    net.s.tick()
+    net.speak(token)
+    net.s.tick()
+    assert [c["consent_version"] for c in net.rows("SELECT * FROM clips")] == ["3.0"]
+
+
+def test_older_consent_does_not_cover_a_public_record(net):
+    """Somebody who agreed to the shorter words is asked again, and gets no work until they answer."""
+    token = net.join("a")
+    with net.station.db() as con:
+        con.execute("UPDATE consents SET version='2.1'")
+    assert net.state(token)["step"] == "consent" and net.station.roster() == []
+    net.s.tick()
+    assert net.rows("SELECT * FROM rounds WHERE sent=1 AND state='open'") == []
+    assert net.call(token, "POST", "agree", json={"adult": True, "testing": True}).status_code == 200
+    assert net.state(token)["step"] == "work" and len(net.station.roster()) == 1
+
+
+def test_validator_drops_a_clip_whose_consent_does_not_cover_publishing(net):
+    """A station could be running older words. The validator checks for itself."""
+    token = net.join("a")
+    net.s.tick()
+    with net.station.db() as con:
+        con.execute("INSERT INTO consents SELECT person,'2.1',0,0,'en',at+1 FROM consents")      # the newest one counts
+    net.speak(token)
+    net.s.tick()
+    clip, = net.rows("SELECT * FROM clips")
+    assert clip["status"] == "no consent" and not net.s.sound(clip["id"]).exists()
+
+
+def test_phone_shows_only_the_tokens_the_chain_holds(net):
+    token = net.join("a")
+    page = lambda subnet: TestClient(make_app(net.station, earned_by=lambda k: earned_by(subnet, k))).get(  # noqa: E731
+        "/api/state", headers={"Authorization": "Bearer " + token}).json()
+    seen, down = Watcher(net.graph), Watcher(lambda: 1 / 0)
+    assert page(seen)["earned"] is None          # nothing read from the chain yet, so nothing is claimed
+    net.members[net.person(token)] = replace(net.members[net.person(token)], earned=8.62)
+    seen.get(), down.get()
+    assert page(seen)["earned"] == 8.62 and page(down)["earned"] is None
+    assert net.person(token) not in json.dumps(page(seen))
+    assert net.state(token)["earned"] is None
+
+
+def test_hosted_app_without_a_subnet_says_nothing_about_a_public_record(tmp_path):
+    w = World(tmp_path)
+    s = w.state(w.join("a"))
+    assert (s["on_subnet"], s["earned"]) == (False, None)
+    with w.station.db() as con:
+        assert [c["version"] for c in con.execute("SELECT version FROM consents")] == ["2.1"]
+
+
+def test_subnet_is_read_from_the_sdks_own_types():
+    """Balances carry a unit, and asking for the wrong one is an error that once left the validator blind."""
+    from types import SimpleNamespace
+
+    from bittensor import Balance
+    from bittensor.metagraph import MetagraphNeuron
+    n = MetagraphNeuron(uid=3, hotkey="h", coldkey="c", active=True, validator_permit=False, last_update=0, block_at_registration=0,
+                        rank=0.0, trust=0.0, consensus=0.0, incentive=0.25, dividends=0.0, pruning_score=0.0,
+                        emission=Balance.from_alpha(1, 2), alpha_stake=Balance.from_alpha(8.5, 2), tao_stake=Balance.from_tao(0),
+                        total_stake=Balance.from_alpha(8.5, 2), axon="10.0.0.5:8091", identity=None, commitment=None)
+    found = SimpleNamespace(block=20, owner_hotkey="o", neurons=[n], last_step=11)
+    chain = SimpleNamespace(subnets=SimpleNamespace(metagraph=lambda netuid, commitments: found))
+    assert metagraph.read(chain, 2) == Graph(20, "o", {"h": Member(3, "h", "c", False, "10.0.0.5:8091", 0.25, 8.5)}, 11)
