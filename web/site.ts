@@ -71,14 +71,15 @@ const PICKS: [string, string, string][] = [       // the row in the results, its
   ['A machine voice that says the right thing', 'A machine voice', 'If strangers understand it, it counts. We have no detector.'],
 ]
 const row = (name: string) => { const r = sim.attacks.find(a => a.attack === name); if (!r) throw new Error('No such attack: ' + name); return r }
+const LONGEST = Math.max(1, ...PICKS.map(([name]) => row(name).share_of_honest_pay)) * 1.05
 const bar = (share: number, kind: string) => `<svg class="bar ${kind}" aria-hidden="true"><rect width="${Math.max(share * 100, .6)}%" height="100%" rx="4"/></svg>`
 const meter = (name: string) => { const a = row(name).share_of_honest_pay; return `<div class="meter">
   <p><span>Honest work</span><b>100%</b></p>${bar(1 / Math.max(1, a), 'true')}<p><span>You</span><b>${pct(a)}</b></p>${bar(a / Math.max(1, a), 'false')}</div>` }
 /** What to say about a trick that still pays. */
 const verdict = (a: Attack) => a.within_limit === false ? `Over our ${pct(a.limit!)} limit` : a.limit === null && a.share_of_honest_pay > .5 ? 'Not solved' : ''
 /** Every pick beside honest work, for the home page. The ones that beat us say so. */
-const tricks = () => `<ul class="tricks"><li class="true"><span>Honest work</span><b>100%</b>${bar(1 / 1.05, 'true')}</li>${PICKS.map(([name, key]) => { const a = row(name)
-  return `<li><span>${key}${verdict(a) && `<em>${verdict(a)}</em>`}</span><b>${pct(a.share_of_honest_pay)}</b>${bar(a.share_of_honest_pay / 1.05, 'false')}</li>` }).join('')}</ul>`
+const tricks = () => `<ul class="tricks"><li class="true"><span>Honest work</span><b>100%</b>${bar(1 / LONGEST, 'true')}</li>${PICKS.map(([name, key]) => { const a = row(name)
+  return `<li><span>${key}${verdict(a) && `<em>${verdict(a)}</em>`}</span><b>${pct(a.share_of_honest_pay)}</b>${bar(a.share_of_honest_pay / LONGEST, 'false')}</li>` }).join('')}</ul>`
 const attacks = () => `<div class="cheats"><div class="cheat-keys" role="tablist" aria-label="Attacks">${PICKS.map(([, key], i) =>
   `<button type="button" role="tab" id="t${i}" aria-controls="c${i}" aria-selected="${i === 0}" class="key key-plain">${key}</button>`).join('')}</div>
 <div class="display">${PICKS.map(([name, key, why], i) => `<section role="tabpanel" id="c${i}" aria-labelledby="t${i}"${i ? ' data-later' : ''}>
@@ -161,7 +162,13 @@ const BLOCKS: Record<string, () => string> = { attacks, tricks, rates, 'all-atta
 export const site = (): Plugin => ({
   name: 'public-pages',
   // The page for the 20-clip test is served from here too. Its server keeps the voices and the links.
-  generateBundle() { this.emitFile({ type: 'asset', fileName: 'test.html', source: read('benchmark/gate1.html') }) },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'test.html', source: read('benchmark/gate1.html') })
+    // Drafts in other languages say noindex themselves. They join the map once a native speaker has checked them
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nDisallow: /app\nDisallow: /test\n${HOME && `Sitemap: ${HOME}/sitemap.xml\n`}` })
+    if (HOME) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES, ...SMALL].filter(p => p.path !== '/app').map(p => `<url><loc>${HOME}${p.path}</loc></url>`).join('')}</urlset>\n` })
+  },
   // The finished English pages, once more in each language
   writeBundle({ dir }) {
     for (const code of Object.keys(LANGUAGES) as Code[]) for (const [page, at] of TRANSLATED)
