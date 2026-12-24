@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regenesys picture test</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font: 19px/1.45 system-ui, sans-serif; color: #111; background: #fff; margin: 0 auto; padding: 14px 14px 60px; max-width: 560px; }
+  h1 { font-size: 25px; line-height: 1.2; margin: 6px 0 10px; }
+  p { margin: 8px 0; }
+  .muted { color: #444; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .pic { border: 5px solid #ddd; border-radius: 14px; padding: 0; background: #fff; overflow: hidden; line-height: 0; width: 100%; }
+  .pic svg { width: 100%; height: auto; display: block; }
+  .pic.target { border-color: #d28a00; box-shadow: 0 0 0 5px #ffd35c; }
+  .dim .pic:not(.target) { opacity: .55; }
+  .pic.chosen { border-color: #0a58ca; box-shadow: 0 0 0 5px #9ec5fe; }
+  button.big { display: block; width: 100%; min-height: 66px; font: 700 21px system-ui, sans-serif; border-radius: 16px; border: 3px solid #111; background: #fff; color: #111; margin: 10px 0; padding: 10px; cursor: pointer; }
+  button.go { background: #111; color: #fff; }
+  button.rec { background: #b3190f; border-color: #b3190f; color: #fff; }
+  button:disabled { opacity: .35; }
+  button:focus-visible, input:focus-visible { outline: 5px solid #0a58ca; outline-offset: 2px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  label.tick { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 2px solid #999; border-radius: 12px; margin: 8px 0; }
+  label.tick input { width: 28px; height: 28px; flex: none; margin: 0; }
+  fieldset { border: 2px solid #999; border-radius: 12px; margin: 10px 0; padding: 8px 12px; }
+  fieldset label { margin-right: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  fieldset input { width: 26px; height: 26px; }
+  .err { background: #fde8e6; border-left: 6px solid #b3190f; padding: 10px 12px; border-radius: 6px; }
+  .link { background: none; border: 0; color: #333; text-decoration: underline; font: 16px system-ui; padding: 12px 0; cursor: pointer; }
+  audio { width: 100%; margin: 6px 0; }
+  li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite">Loading…</main>
+<footer id="foot"></footer>
+<script>
+const token = location.pathname.split('/').pop(), api = p => `/api/${token}/${p}`;
+const app = document.getElementById('app'), foot = document.getElementById('foot');
+let mic = null;
+
+// Retries on a dropped connection. The server treats a repeat of the same request as one.
+async function call(path, options = {}, tries = 6) {
+  for (let i = 0, warned = false; ; i++) {
+    let r;
+    try { r = await fetch(api(path), options); }
+    catch (e) {
+      if (i >= tries) throw new Error('No connection. Check your data and press the button again.');
+      warned = true; note('Connection dropped. Trying again…'); await new Promise(s => setTimeout(s, 1000 * 2 ** i)); continue;
+    }
+    if (warned) note('');
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong. Please try again.');
+    return body;
+  }
+}
+const post = (path, data) => call(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+function note(t) { let n = document.getElementById('note'); if (n) { n.textContent = t; n.hidden = !t; if (t) n.scrollIntoView({block: 'nearest'}); } }
+function show(html) { app.innerHTML = html + '<p id="note" class="err" role="alert" hidden></p>'; scrollTo(0, 0); }
+const $ = s => app.querySelector(s);
+const pics = (list, target) => list.map((s, i) => `<button class="pic${i === target ? ' target' : ''}" data-i="${i}" aria-label="Picture ${i + 1}${i === target ? ', the one to describe' : ''}">${s}</button>`).join('');
+async function guard(button, fn) { button.disabled = true; try { await fn(); } catch (e) { note(e.message); button.disabled = false; } }
+
+async function next() {
+  let s;
+  try { s = await call('state'); } catch (e) { show('<h1>Sorry</h1>'); note(e.message); return; }
+  foot.innerHTML = s.step === 'consent' || s.step === 'withdrawn' ? '' : '<button class="link" id="del">Delete everything I gave</button>';
+  if (foot.firstChild) document.getElementById('del').onclick = remove;
+  ({consent, speak, listen, wait, done, withdrawn})[s.step](s);
+}
+
+function consent(s) {
+  const speaker = s.role === 'speaker';
+  const heard = s.consent_audio.map(l => `<p><b>Listen in ${l === 'ego' ? 'Eggon' : 'Hausa'}</b></p><audio controls preload="none" src="${api('consent-audio/' + l)}"></audio>`).join('');
+  show(`<h1>Before you start</h1>${heard}
+  <ul>
+    <li>${speaker ? 'You will look at pictures and describe one of them aloud. We record your voice.' : 'You will hear short recordings and choose the matching picture. We save your choices, not your voice.'}</li>
+    <li>We are testing how well people and computers understand Eggon and Hausa.</li>
+    ${speaker ? '<li>Other people in this test will hear your recording.</li><li>AI will process your recording: Google\'s paid AI service, and Meta\'s speech software on a computer we rent. Google may keep a copy for a short time for safety checks. It says it doesn\'t use paid recordings to improve its products.</li>' : ''}
+    <li>We don't save your name next to what you give us.</li>
+    <li>You can stop at any time and delete everything with one button. We then remove our copies. Anonymous results we have already published, such as a count or a file fingerprint, can't be pulled back.</li>
+  </ul>
+  <label class="tick"><input type="checkbox" id="adult"> I am 18 or older.</label>
+  <label class="tick"><input type="checkbox" id="testing"> I agree to take part in this test.</label>
+  ${speaker ? `
+  <fieldset><legend>May we play your recording on our website and in our video?</legend>
+    <label><input type="radio" name="demo" value="0" checked> No</label><label><input type="radio" name="demo" value="1"> Yes</label></fieldset>
+  <fieldset><legend>May we share your recording with language researchers?</legend>
+    <label><input type="radio" name="res" value="0" checked> No</label><label><input type="radio" name="res" value="1"> Yes</label></fieldset>` : `
+  <p><b>Which do you understand well?</b></p>
+  <label class="tick"><input type="checkbox" name="lang" value="ego"> Eggon</label>
+  <label class="tick"><input type="checkbox" name="lang" value="hau"> Hausa</label>
+  <p class="muted">Work alone. Please don't talk about the recordings with anyone until the test is over.</p>`}
+  <button class="big go" id="go">Start</button>`);
+  $('#go').onclick = e => guard(e.target, async () => {
+    const yes = n => (app.querySelector(`[name=${n}]:checked`) || {}).value === '1';
+    await post('consent', {adult: $('#adult').checked, testing: $('#testing').checked, public_demo: yes('demo'),
+      research: yes('res'), languages: [...app.querySelectorAll('[name=lang]:checked')].map(x => x.value)});
+    next();
+  });
+}
+
+function speak(s) {
+  show(`<h1>Describe the glowing picture in ${s.language}</h1>
+  <p>Say enough that a friend who can't see your phone would choose it from these six. Speak for ${s.min_s} to ${s.max_s} seconds.</p>
+  <div class="grid dim">${pics(s.pictures, s.target)}</div>
+  <div id="act"><button class="big rec" id="rec">Start recording</button></div>
+  <p class="muted">Recording ${s.done + 1} of ${s.total}</p>`);
+  app.querySelectorAll('.pic').forEach(b => { b.disabled = true; b.style.opacity = b.classList.contains('target') ? 1 : .5; });
+  const act = $('#act');
+  const ready = () => { act.innerHTML = '<button class="big rec" id="rec">Start recording</button>'; $('#rec').onclick = start; };
+  async function start() {
+    note('');
+    try {
+      if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('This browser can\'t record. Please open the link in Chrome or Safari.');
+      if (!mic || !mic.active) mic = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1}});
+    } catch (e) {
+      note(e.name === 'NotAllowedError' ? 'We need your microphone. Allow it in the browser and press the button again.' : e.message || 'We couldn\'t open the microphone.');
+      return;
+    }
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(mic, type ? {mimeType: type, audioBitsPerSecond: 64000} : {}), parts = [], t0 = Date.now();
+    rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    rec.onstop = () => { clearInterval(tick); review(new Blob(parts, {type: rec.mimeType}), (Date.now() - t0) / 1000); };
+    act.innerHTML = '<button class="big go" id="stop">Stop</button><p id="time"></p>';
+    const tick = setInterval(() => {
+      const n = (Date.now() - t0) / 1000;
+      const t = $('#time'); if (t) t.textContent = `Recording… ${Math.floor(n)} of ${s.max_s} seconds`;
+      if (n >= s.max_s && rec.state === 'recording') rec.stop();
+    }, 200);
+    $('#stop').onclick = () => rec.state === 'recording' && rec.stop();
+    rec.start(500);
+  }
+  function review(blob, secs) {
+    const url = URL.createObjectURL(blob);
+    if (secs < s.min_s) { post('fault', {round_id: s.round_id, reason: 'cut off'}).catch(() => {}); ready(); note(`That was too short. Please speak for at least ${s.min_s} seconds.`); return; }
+    act.innerHTML = `<p>Listen, then send it.</p><audio controls src="${url}"></audio>
+      <button class="big go" id="send">Send</button>
+      <p class="muted">Only record again if something went wrong:</p>
+      <div class="three"><button class="big" data-r="noise">Noise</button><button class="big" data-r="interrupted">Interrupted</button><button class="big" data-r="cut off">Cut off</button></div>`;
+    act.querySelectorAll('[data-r]').forEach(b => b.onclick = () => guard(b, async () => { await post('fault', {round_id: s.round_id, reason: b.dataset.r}); URL.revokeObjectURL(url); ready(); }));
+    $('#send').onclick = e => guard(e.target, async () => {
+      try { await call('clip/' + s.round_id, {method: 'POST', headers: {'Content-Type': 'application/octet-stream'}, body: blob}); }
+      catch (err) { if (/connection/i.test(err.message)) throw err; ready(); note(err.message); return; }
+      URL.revokeObjectURL(url); next();
+    });
+  }
+  ready();
+}
+
+function listen(s) {
+  let pick, lang, started = Date.now();
+  show(`<h1>Which picture are they describing?</h1>
+  <audio controls src="${api('audio/' + s.listen_id)}"></audio>
+  <div class="grid">${pics(s.pictures)}</div>
+  <button class="big" id="cant">I can't tell</button>
+  <div id="q2" hidden><h1>Was that ${s.language}?</h1>
+    <div class="three"><button class="big" data-l="yes">Yes</button><button class="big" data-l="mixed">Mixed</button><button class="big" data-l="no">No</button></div>
+    <button class="big go" id="send" disabled>Next</button></div>
+  <p class="muted">${s.done} finished. "I can't tell" is a good answer when you're not sure.</p>`);
+  const played = $('audio'); let heard = false;
+  played.onplay = () => { heard = true; };
+  const choose = (i, el) => {
+    if (!heard) { note('Please play the recording first.'); return; }
+    note(''); pick = i;
+    app.querySelectorAll('.pic').forEach(b => { b.classList.toggle('chosen', b === el); b.setAttribute('aria-pressed', b === el); });
+    $('#cant').classList.toggle('go', el === $('#cant'));
+    $('#q2').hidden = false; $('#q2').scrollIntoView({behavior: 'smooth', block: 'center'});
+  };
+  app.querySelectorAll('.pic').forEach(b => b.onclick = () => choose(+b.dataset.i, b));
+  $('#cant').onclick = () => choose(null, $('#cant'));
+  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+    lang = b.dataset.l; app.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('go', x === b)); $('#send').disabled = false;
+  });
+  $('#send').onclick = e => guard(e.target, async () => {
+    await post('answer', {listen_id: s.listen_id, pick, language_ok: lang, answer_ms: Math.min(Date.now() - started, 86400000)});
+    next();
+  });
+}
+
+function wait(s) { show(`<h1>Nothing to hear right now</h1><p>You've finished ${s.done}. More recordings are on the way.</p><button class="big go" id="again">Check again</button>`); $('#again').onclick = next; }
+function done(s) { show(`<h1>Thank you. You're finished.</h1><p>You completed ${s.done}. Please don't discuss the recordings until everyone has finished.</p>`); }
+function withdrawn() { show('<h1>Deleted</h1><p>We removed what you gave us from this test. Thank you for your time.</p>'); }
+function remove() {
+  show('<h1>Delete everything you gave?</h1><p>This removes your recordings and answers from our copies. It can\'t be undone.</p><button class="big rec" id="yes">Yes, delete it</button><button class="big" id="no">No, go back</button>');
+  $('#no').onclick = next;
+  $('#yes').onclick = e => guard(e.target, async () => { await post('withdraw', {}); if (mic) mic.getTracks().forEach(t => t.stop()); next(); });
+}
+next();
+</script>
+</body>
+</html>

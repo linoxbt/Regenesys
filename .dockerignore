@@ -1,0 +1,5 @@
+*
+!pyproject.toml
+!packages
+!benchmark
+**/__pycache__
