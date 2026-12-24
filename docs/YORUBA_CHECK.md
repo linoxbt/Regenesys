@@ -164,7 +164,6 @@ The most important part. It has to mean the same as the English.
 | Results | Èsì | |
 | Home | Ilé | |
 | Limits | Ààlà | |
-| I have an invite | Mo ní ìkésíni | |
 | You speak to real people, not to AI. Describe a picture. If strangers can find it, your voice counts. | Èèyàn gidi lẹ̀ ń bá sọ̀rọ̀, kì í ṣe AI. Ẹ ṣàpèjúwe àwòrán kan. Bí àwọn àjèjì bá rí i, ohùn yín kà. | |
 | Play a round | Ṣe ìpele kan | |
 | Prototype. Testnet rewards have no cash value. | Àwòṣe ìdánwò. Èrè orí testnet kò ní iye owó kankan. | |
@@ -178,11 +177,6 @@ The most important part. It has to mean the same as the English.
 | Example round | Àpẹẹrẹ ìpele kan | |
 | AI gets one in three Eggon letters wrong | AI ń ṣi lẹ́tà kan nínú mẹ́ta ní èdè Eggon | |
 | Meta's figures for its 7B speech model | Iye tí Meta tẹ̀ jáde fún àwòṣe ohùn 7B rẹ̀ | |
-| Every vote is on record | Gbogbo ìbò ló wà lákọsílẹ̀ | |
-| Each column is one clip, heard by five random listeners. | Ohùn kan ni òpó kọ̀ọ̀kan, èèyàn márùn-ún tí a yàn láìròtẹ́lẹ̀ ló gbọ́ ọ. | |
-| Yes vote | Ìbò bẹ́ẹ̀ ni | |
-| No vote | Ìbò rárá | |
-| Copy, not played | Ẹ̀dà ni, a kò lò ó | |
 | Simulated, with no real people | Àfarawé ni, kò sí èèyàn gidi | |
 | Most tricks don't pay | Ọ̀pọ̀ ẹ̀tàn kì í mówó wá | |
 | Honest work | Iṣẹ́ òtítọ́ | |
@@ -192,7 +186,6 @@ The most important part. It has to mean the same as the English.
 | Main | Àkọ́kọ́ | |
 | Menu | Àkójọ | |
 | All pages | Gbogbo ojú ìwé | |
-| {0} clips from scripted people, with five votes each. {1} passed. | Ohùn {0} láti ọ̀dọ̀ èèyàn àfarawé, ìbò márùn-ún fún ọ̀kọ̀ọ̀kan. {1} yege. | |
 | More | Síwájú sí i | |
 | One picture glows | Àwòrán kan ń tàn | |
 | Only you can see which. | Ẹ̀yin nìkan lẹ rí èyí tó jẹ́. | |
@@ -264,7 +257,6 @@ The most important part. It has to mean the same as the English.
 | What only people understand | Ohun tó yé èèyàn nìkan | |
 | Example figures, not measurements | Nọ́ńbà àpẹẹrẹ ni, kì í ṣe ìwọ̀n | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Ètò fún testnet nìyí, níbi tí èrè kò ti ní iye owó kankan. Ohun tí ẹnikẹ́ni kò gbà ni a ń sun, a kì í tọ́jú rẹ̀. | |
-| The votes are enough to redo the sums and check who should have been paid. | Ìbò náà tó láti tún ìṣirò ṣe, kí a sì rí ẹni tó yẹ kó gba èrè. | |
 | We attacked our own system {0} ways. Here are nine of them, next to honest work. | A kọlu ètò tiwa ní ọ̀nà {0}. Mẹ́sàn-án nínú wọn nìyí, lẹ́gbẹ̀ẹ́ iṣẹ́ òtítọ́. | |
 | Random listeners | Olùgbọ́ tí a yàn láìròtẹ́lẹ̀ | |
 | You can't choose who hears you. | Ẹ kò lè yan ẹni tó máa gbọ́ yín. | |
@@ -299,7 +291,6 @@ The most important part. It has to mean the same as the English.
 | On a private chain for now, with one validator: ours. | Lórí ẹ̀wọ̀n àdáni fún ìsinsìnyí, pẹ̀lú olùfọwọ́sí kan: tiwa. | |
 | Your voice is yours | Tiyín ni ohùn yín | |
 | You agree first | Ẹ kọ́kọ́ gbà | |
-| Adults only, by invitation. | Àgbàlagbà nìkan, nípa ìkésíni. | |
 | No names | Kò sí orúkọ | |
 | We never keep yours beside your voice. | A kì í tọ́jú orúkọ yín lẹ́gbẹ̀ẹ́ ohùn yín. | |
 | You choose | Ẹ̀yin lẹ ń yàn | |
@@ -312,7 +303,6 @@ The most important part. It has to mean the same as the English.
 | Website and practice round | Ojú òpó wẹ́ẹ̀bù àti ìpele ìdánrawò | |
 | Live | Ó ń ṣiṣẹ́ | |
 | App to record and listen | Áàpù láti gba ohùn àti láti gbọ́ | |
-| Ready, by invitation | Ó ti ṣetán, nípa ìkésíni | |
 | Votes, pay and records | Ìbò, èrè àti àkọsílẹ̀ | |
 | Working on a private chain | Ó ń ṣiṣẹ́ lórí ẹ̀wọ̀n àdáni | |
 | First test with Eggon speakers | Ìdánwò àkọ́kọ́ pẹ̀lú àwọn tó ń sọ Eggon | |
@@ -323,9 +313,7 @@ The most important part. It has to mean the same as the English.
 | Am I talking to an AI? | Ṣé AI ni mò ń bá sọ̀rọ̀? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | Rárá. Àwọn èèyàn mìíràn ló ń gbọ́, tí wọ́n sì ń pinnu bóyá ohùn yín kà. AI lè ṣiṣẹ́ lórí àwọn ohùn kan kí a lè wọn bó ṣe yé e tó, ṣùgbọ́n kì í pinnu bóyá ohùn kan yege. | |
 | Which languages can I speak? | Èdè wo ni mo lè sọ? | |
-| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | A ń bẹ̀rẹ̀ pẹ̀lú Eggon àti Háúsá ní Nàìjíríà. A lè fi òmíràn kún un, ṣùgbọ́n èdè kan ń mú èrè wá lẹ́yìn tí a bá ti wọn ọ́n pé èèyàn ta AI yọ nínú rẹ̀. | |
 | Can I join now? | Ṣé mo lè dara pọ̀ báyìí? | |
-| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | Nípa ìkésíni nìkan, bí a ṣe ń wá àwọn tó máa kọ́kọ́ sọ̀rọ̀. Ẹnikẹ́ni lè ṣe ìpele ìdánrawò. | |
 | Is the pay real money? | Ṣé owó gidi ni èrè náà? | |
 | No. Test tokens have no cash value, and we aren't on a public network yet. | Rárá. Tókìnnì ìdánwò kò ní iye owó kankan, a kò sì tíì wà lórí nẹ́tíwọ́ọ̀kì gbogbo èèyàn. | |
 | What if my dialect is different? | Bí ẹ̀ka èdè mi bá yàtọ̀ ńkọ́? | |

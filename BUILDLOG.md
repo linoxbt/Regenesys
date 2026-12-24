@@ -2,6 +2,31 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: an app anyone can use
+
+The owner said it plainly: they had asked for languages people can speak, and got translated screens. And the site was tests and results, with no way for a visitor to start. Both were right.
+
+**Built**
+
+- Start with no invitation: pick one of eight languages, speak or listen, agree, record
+- My recordings, with what happened to each, languages, inviting a friend, reporting a clip
+- Speaking works before anyone is there to listen. The clip waits up to 30 days
+- The home page leads to the app. Simulated runs, attacks and results moved to small links at the bottom
+
+**Fixed, from two fresh reviews**
+
+- One person could stop every round and all pay on the subnet, in two ways
+- Leaving and coming back gave a second vote on a clip
+- The rest is in `docs/AUDIT.md`
+
+**Decided**
+
+- Early listens, before a language has known answers, never count. Speakers still see how they did
+- The doors stay shut on the server until the owner sets `OPEN=yes`
+- No pay in the open app, and it says so before anyone starts
+
+**Not done:** no real person has used it. The live server hasn't been updated.
+
 ## 24 December, the audit
 
 The owner asked for a hard audit of everything, then for every issue to be fixed. Each issue, its fix and its test is in [docs/AUDIT.md](docs/AUDIT.md).

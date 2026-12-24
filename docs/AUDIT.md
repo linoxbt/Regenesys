@@ -1,6 +1,6 @@
 # Audit, and what was done about it
 
-The audit was made on commit `93dc42a`, 24 December 2026, by us and three independent reviewers who hadn't seen the code. This page lists every issue it found. **Fixed** means the code changed and the named test fails without the change. **Waiting** means no code can close it: it needs people, money or the owner's yes. **Accepted** means we chose to live with it, and says why.
+The audit was made on commit `93dc42a`, 24 December 2026, by us and three independent reviewers who hadn't seen the code. After the fixes, two more reviewers looked at the whole project afresh, and what they found is here too. This page lists every issue. **Fixed** means the code changed and the named test fails without the change. **Waiting** means no code can close it: it needs people, money or the owner's yes. **Accepted** means we chose to live with it, and says why.
 
 The live server still runs the version from before the audit. The fixes reach it only when the owner approves an update.
 
@@ -12,7 +12,8 @@ The live server still runs the version from before the audit. The fixes reach it
 | Critical | Not on testnet, and the submission needs a NetUID | The 20-clip result, the owner's yes, and wallets the owner makes. [The steps are written](TESTNET.md) and tried on the private chain |
 | High | Finishing the AI comparison is estimated at $25, over the owner's $10 cap | A higher cap, or two clips' worth of real prices that show it fits. The program now refuses to start a test it can't finish (`test_test_that_cannot_finish_is_never_started`) |
 | High | The live server has the bugs below until it's updated, and no backups of its volume | The owner's yes to update it and turn on Railway's backups. It must happen before any 20-clip link is sent |
-| High | Nobody has recorded the consent words | A real speaker of each language. Until then an invitation is refused unless the owner promises to read them aloud (`test_nobody_is_invited_to_words_they_cannot_hear`) |
+| High | Nobody has recorded the consent words | A real speaker of each language. Until then an invitation is refused unless the owner promises to read them aloud (`test_nobody_is_invited_to_words_they_cannot_hear`). People who start by themselves read them |
+| Medium | People who join without an invitation have nobody to write to | A public contact address from the owner |
 | Medium | No real clips, results or live subnet on the site | The two critical items |
 | Medium | No native speaker has checked the seven translations | One person per language, with its sheet in this folder. The app keeps them off until then |
 | Medium | Never tried on a real phone, an iPhone, or testnet | A phone, and the items above |
@@ -26,6 +27,10 @@ The live server still runs the version from before the audit. The fixes reach it
 | High | Trust never ran out | Only the latest 20 known answers count, and work stops after 25 clips without a new one | `test_a_long_honest_past_cannot_be_spent_on_careless_work`, `test_trusted_listeners_stop_getting_work_when_nobody_can_check_them` |
 | High | The second panel's verdict was ignored on clips over a day old | Its time runs from when it's drawn | `test_second_panel_gets_its_day_even_for_an_old_clip` |
 | High | The 20-clip result couldn't set pay | `report.py --rates` writes the file the validator reads, and `make verify` works it out again | `test_rates_count_clips_not_answers_and_never_overstate_the_gap` |
+| Critical | One person on the subnet could stop every round, and all pay, by publishing a key nobody can use or naming no language | Such a key counts as none, one person's trouble is skipped, and pay runs even when rounds fail | `test_a_useless_key_stops_nobody_else`, `test_a_station_that_names_no_language_stops_nobody_else`, `test_one_persons_trouble_stops_nobody_else`, `test_trouble_with_rounds_does_not_hold_up_pay` |
+| High | Deleting everything and coming back gave a second vote on the same clip | The clip remembers which coldkey has already answered | `test_leaving_and_coming_back_does_not_give_a_second_vote` |
+| Medium | A few slow stations could hold up everyone's rounds | A slow or broken one is asked less and less often | `test_a_slow_or_broken_station_is_asked_less_and_less` |
+| Medium | A stake whose answer got lost was sent again, past the spending limit | It stops and says to check the balance | `test_a_stake_whose_answer_was_lost_is_not_sent_again` |
 | Medium | One damaged file stopped every round after it | It's skipped and written down as bad audio | `test_damaged_file_stops_only_its_own_clip` |
 | Medium | Clips with too few listeners waited for ever | They end as "unheard". Whoever listened is paid and the speaker loses nothing | `test_clip_nobody_comes_to_hear_is_let_go_and_its_speaker_can_go_on` |
 | Medium | Results from a rebuilt station were never read | The validator notices the new database and starts again | `test_station_rebuilt_from_nothing_is_still_heard` |
@@ -38,18 +43,27 @@ The live server still runs the version from before the audit. The fixes reach it
 |---|---|---|---|
 | High | Anyone could fill the server's memory with one huge request | Requests are cut off as they arrive, before any link is checked | `test_a_stranger_cannot_fill_the_servers_memory`, `test_big_body_without_a_link_is_refused_before_it_is_held` |
 | High | Delete could leave a voice behind if the server stopped halfway | Deletes are written down first and finished on the next start | `test_delete_cut_short_is_finished_later`, `test_dropped_or_withdrawn_voice_goes_even_if_the_server_stopped_halfway` |
-| High | `make verify` passed 12 kinds of false record | It checks every rule, label, payment and earlier answer, and anything left out fails | `tests/test_pay.py`, [18 of 21 lies caught](../evidence/attacks/validator.md) |
+| High | `make verify` passed 12 kinds of false record | It checks every rule, label, payment and earlier answer, and anything left out fails | `tests/test_pay.py`, [20 of 24 lies caught](../evidence/attacks/validator.md) |
 | High | Voices crossed the network unencrypted between station and validator | Every message is sealed with a key the chain publishes | `test_nobody_on_the_way_can_hear_a_voice_or_read_an_answer` |
 | Medium | Friends could spot known-answer clips by the file or the timing | They come from many voices, at random moments | `test_known_answer_never_arrives_as_a_pair_with_a_real_clip` |
 | Medium | One link could flood audio processing, which ran as root | One upload at a time per link, a few decoded at once, and the server gives up root before it starts | `test_one_link_sends_one_recording_at_a_time`, `test_server_does_not_run_as_root`, the `image` job on GitHub |
+| High | A listener's copy of a voice stayed if they never answered | It goes when their time runs out | `tests/test_open.py` |
+| High | A second way past the size limit, through the 20-clip page | Only a real recording address may send a large body | `test_a_stranger_cannot_fill_the_servers_memory` |
+| Medium | The miner's port held big requests in memory before checking who sent them | A few at a time, 15 seconds each | `test_strangers_cannot_fill_the_miner_ports_memory` |
+| Medium | A stalled upload locked a link, and a busy decoder threw good recordings away | Stalled uploads end after 20 seconds, and a busy decoder means "try again" | `tests/test_open.py` |
+| Medium | Notes the owner typed about people were stored on the server | They stay on the owner's computer | `tests/test_open.py` |
 | Low | Package versions weren't locked | `requirements.lock`, used by the server and by every check | |
 
 ## Fixed: the app
 
-All of these are played out in a real browser by `tests/e2e/app.js`.
+All of these are played out in a real browser by `tests/e2e/app.js` and `tests/e2e/open.js`.
 
 | Severity | What went wrong | What changed |
 |---|---|---|
+| High | **Nobody could start.** The app opened only from a private link, so visitors found tests and results but no way to speak | Anyone picks a language, speaks or listens, sees their recordings and invites a friend |
+| High | A recording saved without signal went out only from the Speak page | It goes from any page, once |
+| Medium | The microphone stayed on while people listened back or left the page | It's on only while they can record |
+| Medium | A silent microphone fault left people with nothing | Each one says what to do |
 | High | Any refused upload deleted the recording from the phone | It goes only when the server says to record again |
 | High | A second link on a shared phone wiped the first person's unsent clip | Clips are kept per link |
 | High | "Sending" could hang for ever | Every request has a time limit and is tried again |
@@ -63,6 +77,7 @@ All of these are played out in a real browser by `tests/e2e/app.js`.
 
 | Severity | What | Why |
 |---|---|---|
+| Medium | Anyone can join the open app many times, and some clips may be rude | It's how strangers can start at all. Joins are limited per network, unheard clips are limited per person, clips can be reported, and nothing in the open app pays |
 | Medium | Code words that strangers all take for the same picture earn more than our limit | Paying nothing to speakers who mostly fail would stop it, but could hurt people with a less common dialect. It changes the pay rules, so the owner decides |
 | Medium | A machine voice, invented votes, and friends who are half of all listeners | Not solved. [Said plainly](LIMITS.md) |
 | Low | The private pages of the 20-clip test keep their links readable in its own database | The owner has to be able to read them out again. The volume is private and the session is short |

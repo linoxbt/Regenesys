@@ -164,7 +164,6 @@ The most important part. It has to mean the same as the English.
 | Results | 결과 | |
 | Home | 홈 | |
 | Limits | 한계 | |
-| I have an invite | 초대를 받았어요 | |
 | You speak to real people, not to AI. Describe a picture. If strangers can find it, your voice counts. | AI가 아니라 진짜 사람에게 말합니다. 그림을 설명하세요. 낯선 사람들이 그림을 찾으면 당신의 목소리가 인정됩니다. | |
 | Play a round | 한 판 해 보기 | |
 | Prototype. Testnet rewards have no cash value. | 시제품입니다. 테스트넷 보상은 현금 가치가 없습니다. | |
@@ -178,11 +177,6 @@ The most important part. It has to mean the same as the English.
 | Example round | 예시 | |
 | AI gets one in three Eggon letters wrong | AI는 에곤어 글자 셋 중 하나를 틀립니다 | |
 | Meta's figures for its 7B speech model | Meta가 밝힌 7B 음성 모델 수치 | |
-| Every vote is on record | 모든 투표가 기록됩니다 | |
-| Each column is one clip, heard by five random listeners. | 한 줄이 녹음 하나이며, 무작위로 뽑힌 다섯 명이 듣습니다. | |
-| Yes vote | 찬성표 | |
-| No vote | 반대표 | |
-| Copy, not played | 복사본, 재생 안 함 | |
 | Simulated, with no real people | 시뮬레이션이며 실제 사람은 없습니다 | |
 | Most tricks don't pay | 속임수는 대부분 돈이 되지 않습니다 | |
 | Honest work | 정직한 참여 | |
@@ -192,7 +186,6 @@ The most important part. It has to mean the same as the English.
 | Main | 주 메뉴 | |
 | Menu | 메뉴 | |
 | All pages | 모든 페이지 | |
-| {0} clips from scripted people, with five votes each. {1} passed. | 가상 인물의 녹음 {0}개, 각각 다섯 표. {1}개 통과. | |
 | More | 더 보기 | |
 | One picture glows | 그림 하나가 빛납니다 | |
 | Only you can see which. | 어느 것인지는 당신만 압니다. | |
@@ -264,7 +257,6 @@ The most important part. It has to mean the same as the English.
 | What only people understand | 사람만 이해하는 것 | |
 | Example figures, not measurements | 예시 숫자이며 측정값이 아닙니다 | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | 테스트넷 계획이며, 그곳의 보상은 현금 가치가 없습니다. 아무도 벌지 못한 몫은 소각되고 우리가 갖지 않습니다. | |
-| The votes are enough to redo the sums and check who should have been paid. | 투표만 있으면 다시 계산해서 누가 보상을 받아야 했는지 확인할 수 있습니다. | |
 | We attacked our own system {0} ways. Here are nine of them, next to honest work. | 우리 시스템을 {0}가지 방법으로 공격했습니다. 그중 아홉 가지를 정직한 참여와 비교했습니다. | |
 | Random listeners | 무작위로 뽑은 듣는 사람 | |
 | You can't choose who hears you. | 누가 들을지 고를 수 없습니다. | |
@@ -299,7 +291,6 @@ The most important part. It has to mean the same as the English.
 | On a private chain for now, with one validator: ours. | 지금은 비공개 체인에서 돌아가며, 검증자는 우리 하나뿐입니다. | |
 | Your voice is yours | 당신의 목소리는 당신의 것 | |
 | You agree first | 먼저 동의를 받습니다 | |
-| Adults only, by invitation. | 성인만, 초대로 참여합니다. | |
 | No names | 이름 없음 | |
 | We never keep yours beside your voice. | 이름을 목소리와 함께 보관하지 않습니다. | |
 | You choose | 당신이 선택합니다 | |
@@ -312,7 +303,6 @@ The most important part. It has to mean the same as the English.
 | Website and practice round | 웹사이트와 연습 라운드 | |
 | Live | 공개됨 | |
 | App to record and listen | 녹음하고 듣는 앱 | |
-| Ready, by invitation | 준비됨, 초대로 참여 | |
 | Votes, pay and records | 투표, 보상, 기록 | |
 | Working on a private chain | 비공개 체인에서 작동 중 | |
 | First test with Eggon speakers | 에곤어 사용자와 하는 첫 시험 | |
@@ -323,9 +313,7 @@ The most important part. It has to mean the same as the English.
 | Am I talking to an AI? | 제가 AI와 이야기하나요? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | 아니요. 다른 사람들이 듣고 녹음을 인정할지 결정합니다. AI가 얼마나 이해하는지 재려고 일부 녹음을 AI로 처리할 수 있지만, 통과 여부는 AI가 결정하지 않습니다. | |
 | Which languages can I speak? | 어떤 언어로 말할 수 있나요? | |
-| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | 나이지리아의 에곤어와 하우사어로 시작합니다. 다른 언어도 더할 수 있지만, 사람이 AI보다 낫다는 것을 측정한 뒤에만 보상이 있습니다. | |
 | Can I join now? | 지금 참여할 수 있나요? | |
-| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | 첫 참여자를 찾는 동안은 초대로만 참여할 수 있습니다. 연습 라운드는 누구나 할 수 있습니다. | |
 | Is the pay real money? | 보상은 진짜 돈인가요? | |
 | No. Test tokens have no cash value, and we aren't on a public network yet. | 아니요. 테스트 토큰은 현금 가치가 없고, 아직 공개 네트워크에 올라가지 않았습니다. | |
 | What if my dialect is different? | 제 사투리가 다르면요? | |

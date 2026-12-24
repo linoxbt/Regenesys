@@ -63,6 +63,22 @@
    "expected": true
   },
   {
+   "lie": "Refuse a clip that passed, by calling the file damaged",
+   "caught": true,
+   "by": [
+    "No clip that was judged is written down as something else"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Refuse a clip that passed, by saying it was deleted",
+   "caught": true,
+   "by": [
+    "No clip that was judged is written down as something else"
+   ],
+   "expected": true
+  },
+  {
    "lie": "Cancel a second panel that failed a clip",
    "caught": true,
    "by": [
@@ -154,6 +170,12 @@
   },
   {
    "lie": "Invent votes, and redo everything that follows",
+   "caught": false,
+   "by": [],
+   "expected": false
+  },
+  {
+   "lie": "Say a speaker whose clip passed had deleted everything",
    "caught": false,
    "by": [],
    "expected": false

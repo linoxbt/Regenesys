@@ -90,11 +90,12 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.waitForFunction(old => { const i = document.querySelector('img'); return i && i.src !== old; }, first);
       assert(true, 'someone who does both can switch, and can skip a picture');
       await page.click('[aria-label="Open the menu"]'); await page.waitForTimeout(400); await shot(page, '13-menu');
-      assert(await page.locator('dialog nav > *').count() === 7 && await page.locator('dialog [aria-current=page]').textContent() === 'Speak', 'the menu lists every page and marks this one');
+      const pages = await page.locator('dialog nav > *').allTextContents(), listed = ['Start page', 'Speak', 'Listen', 'My choices', 'How it works', 'Privacy', 'Delete everything I gave'];
+      assert(listed.every(p => pages.includes(p)) && pages.length === new Set(pages).size && await page.locator('dialog [aria-current=page]').textContent() === 'Speak', 'the menu lists every page and marks this one');
       await page.keyboard.press('Escape'); await page.waitForSelector('dialog', {state: 'detached'});
       await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Listen")'); await page.waitForSelector('text=Which picture?');
       assert(new URL(page.url()).pathname === '/app/listen' && page.url().endsWith('#' + links.both), 'each page has its own address, and the link key stays');
-      await page.goBack(); await page.waitForSelector('button:text-is("Turn on")'); await page.goBack(); await page.waitForSelector('text=What would you like to do?'); assert(true, 'the Back button works');
+      await page.goBack(); await page.waitForSelector('text=Hold and speak'); await page.goBack(); await page.waitForSelector('text=What would you like to do?'); assert(true, 'the Back button works');
     };
     const hausa = async () => {
       const said = require('../../web/src/words/hau.json'), english = Object.keys(said).filter(k => k.length > 6).map(k => k.split(/\{\d\}/)[0]).filter(k => k.length > 6);
@@ -170,11 +171,12 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.waitForSelector('text=Listen, then send it'); await page.click('button:has-text("Play my recording")'); await page.waitForSelector('text=/Stop|Play again/'); assert(true, 'a recording not yet sent is still there after closing the page, and plays');
 
       const other = await open(ctx, links.other); await other.waitForSelector('text=Before you start'); await agree(other); await other.waitForSelector('button:text-is("Turn on")'); await other.waitForTimeout(300); await other.close();
-      let clip = 0; const answers = [r => r.fulfill({status: 403, json: {detail: 'Something went wrong. Please try again.'}}), r => r.fulfill({status: 429, json: {detail: 'The server is busy. Your recording is safe and will be sent again.'}}), r => r.fulfill({status: 502, body: 'bad gateway'}), r => r.continue()];
-      await page.route('**/api/clip/*', r => answers[Math.min(clip++, 3)](r));
+      const busy = r => r.fulfill({status: 429, json: {detail: 'The server is busy. Your recording is safe and will be sent again.'}});      // twice: the app tries first as it opens, then the page itself
+      let clip = 0; const answers = [r => r.fulfill({status: 403, json: {detail: 'Something went wrong. Please try again.'}}), busy, busy, r => r.fulfill({status: 502, body: 'bad gateway'}), r => r.continue()];
+      await page.route('**/api/clip/*', r => answers[Math.min(clip++, 4)](r));
       await page.click('button:text-is("Send")'); await page.waitForSelector('[role=alert]:has-text("Something went wrong")'); assert(await page.locator('text=Listen, then send it').count() === 1, 'a refusal keeps the recording');
       await page.reload(); await page.waitForSelector('text=The server is busy'); await page.waitForSelector('text=Our server has a problem'); assert(true, 'a busy or broken server says so, and keeps the recording');
-      await page.waitForSelector('button:text-is("Turn on")', {timeout: 20000}); assert(clip === 4, 'and another person\'s link on the same phone didn\'t delete it');
+      await page.waitForSelector('button:text-is("Turn on")', {timeout: 20000}); assert(clip === 5, 'and another person\'s link on the same phone didn\'t delete it');
 
       await page.route('**/api/clip/*', r => r.fulfill({json: {ok: true, counted: false}})); await page.click('button:text-is("Turn on")'); await page.waitForSelector('text=1 sent');
       await (await hold(page, 5700))(); await page.waitForSelector('text=Listen, then send it'); await page.dblclick('button:text-is("Send")'); await page.waitForSelector('text=That one came too late to count.'); assert(true, 'someone whose clip came too late is told');

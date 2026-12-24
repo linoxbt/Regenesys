@@ -164,7 +164,6 @@ The most important part. It has to mean the same as the English.
 | Results | Nsonaazụ | |
 | Home | Ụlọ | |
 | Limits | Oke | |
-| I have an invite | E nwere m òkù | |
 | You speak to real people, not to AI. Describe a picture. If strangers can find it, your voice counts. | Ị na-agwa ezigbo mmadụ okwu, ọ bụghị AI. Kọwaa foto. Ọ bụrụ na ndị ị na-amaghị achọta ya, olu gị bara uru. | |
 | Play a round | Gwuo otu agba | |
 | Prototype. Testnet rewards have no cash value. | Ihe nlele. Ụgwọ ọrụ testnet enweghị uru ego. | |
@@ -178,11 +177,6 @@ The most important part. It has to mean the same as the English.
 | Example round | Ihe atụ nke otu agba | |
 | AI gets one in three Eggon letters wrong | AI na-ehie otu mkpụrụedemede n'ime atọ n'asụsụ Eggon | |
 | Meta's figures for its 7B speech model | Ọnụ ọgụgụ Meta maka ụdị olu 7B ya | |
-| Every vote is on record | E dekọrọ votu ọ bụla | |
-| Each column is one clip, heard by five random listeners. | Kọlụm ọ bụla bụ otu olu, mmadụ ise a họọrọ na-enweghị usoro gere ya. | |
-| Yes vote | Votu ee | |
-| No vote | Votu mba | |
-| Copy, not played | Nnomi, akpọghị ya | |
 | Simulated, with no real people | Emere eme, enweghị ezigbo mmadụ | |
 | Most tricks don't pay | Ọtụtụ aghụghọ anaghị akwụ ụgwọ | |
 | Honest work | Ọrụ eziokwu | |
@@ -192,7 +186,6 @@ The most important part. It has to mean the same as the English.
 | Main | Isi | |
 | Menu | Ndepụta | |
 | All pages | Ibe niile | |
-| {0} clips from scripted people, with five votes each. {1} passed. | Olu {0} sitere na mmadụ emere eme, votu ise maka nke ọ bụla. {1} gafere. | |
 | More | Ndị ọzọ | |
 | One picture glows | Otu foto na-enwu | |
 | Only you can see which. | Naanị gị na-ahụ nke ọ bụ. | |
@@ -264,7 +257,6 @@ The most important part. It has to mean the same as the English.
 | What only people understand | Ihe naanị mmadụ ghọtara | |
 | Example figures, not measurements | Ọnụọgụ ihe atụ, ọ bụghị ihe a tụrụ | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Nke a bụ atụmatụ maka testnet, ebe ụgwọ ọrụ enweghị uru ego. Ihe onye ọ bụla enwetaghị ka a na-ere ọkụ, anyị anaghị edebe ya. | |
-| The votes are enough to redo the sums and check who should have been paid. | Votu ndị ahụ zuru iji gbakọọ ọzọ ma hụ onye kwesịrị ịnata ụgwọ. | |
 | We attacked our own system {0} ways. Here are nine of them, next to honest work. | Anyị jiri ụzọ {0} wakpo usoro anke anyị. Lee itoolu n'ime ha, n'akụkụ ọrụ eziokwu. | |
 | Random listeners | Ndị na-ege ntị a họọrọ na-enweghị usoro | |
 | You can't choose who hears you. | Ị gaghị ahọrọli onye ga-anụ gị. | |
@@ -299,7 +291,6 @@ The most important part. It has to mean the same as the English.
 | On a private chain for now, with one validator: ours. | Ugbu a ọ nọ na yinye nkeonwe, nwere otu onye nyocha: nke anyị. | |
 | Your voice is yours | Olu gị bụ nke gị | |
 | You agree first | Ị ga-ebu ụzọ kweta | |
-| Adults only, by invitation. | Naanị ndị okenye, site n'òkù. | |
 | No names | Enweghị aha | |
 | We never keep yours beside your voice. | Anyị anaghị edebe aha gị n'akụkụ olu gị. | |
 | You choose | Ọ bụ gị na-ahọrọ | |
@@ -312,7 +303,6 @@ The most important part. It has to mean the same as the English.
 | Website and practice round | Webụsaịtị na agba omume | |
 | Live | Ọ na-arụ ọrụ | |
 | App to record and listen | Ngwa iji dekọọ na ige ntị | |
-| Ready, by invitation | Ọ dị njikere, site n'òkù | |
 | Votes, pay and records | Votu, ụgwọ na ndekọ | |
 | Working on a private chain | Ọ na-arụ ọrụ na yinye nkeonwe | |
 | First test with Eggon speakers | Ule mbụ ya na ndị na-asụ Eggon | |
@@ -323,9 +313,7 @@ The most important part. It has to mean the same as the English.
 | Am I talking to an AI? | M na-agwa AI okwu? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | Mba. Ndị mmadụ ọzọ na-ege ntị ma na-ekpebi ma olu gị ọ bara uru. AI nwere ike ịrụ ọrụ na ụfọdụ olu ka anyị tụọ ihe ọ ghọtara, mana ọ naghị ekpebi ma olu ọ gafere. | |
 | Which languages can I speak? | Kedu asụsụ m nwere ike ịsụ? | |
-| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | Anyị na-amalite na Eggon na Hausa na Naịjirịa. Anyị nwere ike itinye ndị ọzọ, mana asụsụ na-akwụ ụgwọ naanị mgbe anyị tụchara na mmadụ karịrị AI na ya. | |
 | Can I join now? | Enwere m ike isonye ugbu a? | |
-| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | Naanị site n'òkù, ka anyị na-achọ ndị mbụ ga-ekwu okwu. Onye ọ bụla nwere ike ịgba agba omume. | |
 | Is the pay real money? | Ụgwọ ahụ ọ bụ ezigbo ego? | |
 | No. Test tokens have no cash value, and we aren't on a public network yet. | Mba. Token ule enweghị uru ego, anyị anọbeghịkwa na netwọk ọha. | |
 | What if my dialect is different? | Ọ bụrụ na olumba m dị iche? | |

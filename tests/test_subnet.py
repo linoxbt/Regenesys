@@ -655,7 +655,7 @@ def payer(net, monkeypatch):
         e = Epochs(net.s, GAP, capacity=2)
         run = evidence.Run(net.folder / "run")
         if not run.n:
-            run.add("start", **running.setup("local", 2, VALI.name, e, 100, "test", True))
+            run.add("start", **running.setup("local", 2, VALI.name, e, 100, "0" * 40, True))
         return Validator(net.s, e, net.chain, VALI, 2, net.watch, run, 100, now=lambda: net.t)
     net.make = make
     return net
@@ -689,7 +689,8 @@ def test_votes_become_weights_and_the_record_checks_out(payer):
     assert sum(got.values()) == pytest.approx(1)
     said = {}
     verify.check_run(payer.folder / "run", lambda c, ok, detail="": said.__setitem__(c, ok))
-    assert all(said.values()), said
+    # `net` turns two rules off, and that has to be noticed. Everything else holds
+    assert [c for c, ok in said.items() if not ok] == ["The rules are the ones in this code, and all of them are written down"]
 
 
 def test_unreachable_chain_delays_pay_but_never_loses_or_doubles_it(payer):

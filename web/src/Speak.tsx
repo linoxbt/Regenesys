@@ -111,7 +111,16 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
 
   async function send(sound: Blob) {
     if (sending.current) return
-    sending.current = true; inHand.add(task.task_id)
+    sending.current = true
+    if (inHand.has(task.task_id)) {       // the app found it first, as it opened, and is sending it already
+      setStep({ is: 'sending', problem: '', saved: true })
+      while (inHand.has(task.task_id)) await new Promise(r => setTimeout(r, 150))
+      if (!await kept(task.task_id)) {    // gone, or refused for good. The app says which, and brings the next picture if there is one
+        setTimeout(() => { sending.current = false; if (alive.current) setStep(fresh()) }, 1500)
+        return
+      }
+    }
+    inHand.add(task.task_id)
     try { await trySending(sound) } finally { inHand.delete(task.task_id) }
   }
   async function trySending(sound: Blob) {

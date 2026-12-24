@@ -166,7 +166,6 @@ The most important part. It has to mean the same as the English.
 | Results | Sakamako | |
 | Home | Gida | |
 | Limits | Iyakoki | |
-| I have an invite | Ina da gayyata | |
 | You speak to real people, not to AI. Describe a picture. If strangers can find it, your voice counts. | Kuna magana da mutane na gaske, ba da AI ba. Ku bayyana hoto. Idan baƙi suka gano shi, muryarku ta ƙirgu. | |
 | Play a round | Yi zagaye ɗaya | |
 | Prototype. Testnet rewards have no cash value. | Samfurin gwaji. Ladan testnet ba shi da darajar kuɗi. | |
@@ -180,11 +179,6 @@ The most important part. It has to mean the same as the English.
 | Example round | Misalin zagaye | |
 | AI gets one in three Eggon letters wrong | AI tana kuskure a harafi ɗaya cikin uku na Eggon | |
 | Meta's figures for its 7B speech model | Alkaluman Meta na samfurin maganarta na 7B | |
-| Every vote is on record | Ana adana kowace ƙuri'a | |
-| Each column is one clip, heard by five random listeners. | Kowane layi sauti ɗaya ne, wanda mutane biyar da aka zaɓa ba tsari suka ji. | |
-| Yes vote | Ƙuri'ar eh | |
-| No vote | Ƙuri'ar a'a | |
-| Copy, not played | Kwafi ne, ba a kunna ba | |
 | Simulated, with no real people | Kwaikwayo ne, babu mutane na gaske | |
 | Most tricks don't pay | Yawancin dabaru ba sa biya | |
 | Honest work | Aikin gaskiya | |
@@ -194,7 +188,6 @@ The most important part. It has to mean the same as the English.
 | Main | Babba | |
 | Menu | Jerin shafuka | |
 | All pages | Duk shafuka | |
-| {0} clips from scripted people, with five votes each. {1} passed. | Sauti {0} daga mutanen kwaikwayo, kowanne da ƙuri'u biyar. {1} sun ci. | |
 | More | Ƙari | |
 | One picture glows | Hoto ɗaya yana haske | |
 | Only you can see which. | Ku kaɗai kuke ganin wanne ne. | |
@@ -266,7 +259,6 @@ The most important part. It has to mean the same as the English.
 | What only people understand | Abin da mutane kaɗai suke fahimta | |
 | Example figures, not measurements | Lambobin misali ne, ba na awo ba | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Shirin testnet ne, inda lada ba shi da darajar kuɗi. Abin da ba wanda ya samu ana ƙona shi, ba ma riƙe shi. | |
-| The votes are enough to redo the sums and check who should have been paid. | Ƙuri'un sun isa a sake lissafi a duba wa ya kamata a biya. | |
 | We attacked our own system {0} ways. Here are nine of them, next to honest work. | Mun kai wa tsarinmu hari ta hanyoyi {0}. Ga tara daga cikinsu, kusa da aikin gaskiya. | |
 | Random listeners | Masu sauraro ba tsari | |
 | You can't choose who hears you. | Ba za ku iya zaɓar wanda zai ji ku ba. | |
@@ -301,7 +293,6 @@ The most important part. It has to mean the same as the English.
 | On a private chain for now, with one validator: ours. | A yanzu a kan sarƙa ta sirri, da mai tantancewa ɗaya: namu. | |
 | Your voice is yours | Muryarku taku ce | |
 | You agree first | Ku fara yarda | |
-| Adults only, by invitation. | Manya kawai, ta gayyata. | |
 | No names | Babu sunaye | |
 | We never keep yours beside your voice. | Ba ma ajiye sunanku kusa da muryarku. | |
 | You choose | Ku kuke zaɓa | |
@@ -314,7 +305,6 @@ The most important part. It has to mean the same as the English.
 | Website and practice round | Shafin yanar gizo da zagayen gwaji | |
 | Live | Yana aiki | |
 | App to record and listen | Manhajar ɗaukar sauti da saurare | |
-| Ready, by invitation | A shirye, ta gayyata | |
 | Votes, pay and records | Ƙuri'u, lada da bayanai | |
 | Working on a private chain | Yana aiki a kan sarƙa ta sirri | |
 | First test with Eggon speakers | Gwajin farko da masu magana da Eggon | |
@@ -325,9 +315,7 @@ The most important part. It has to mean the same as the English.
 | Am I talking to an AI? | Shin da AI nake magana? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | A'a. Wasu mutane ne suke saurare su yanke ko sautinku ya ƙirgu. AI za ta iya sarrafa wasu sauti don mu auna yadda take fahimta, amma ba ta taɓa yanke ko sauti ya ci ba. | |
 | Which languages can I speak? | Waɗanne harsuna zan iya magana da su? | |
-| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | Muna farawa da Eggon da Hausa a Najeriya. Za mu iya ƙara wasu, amma harshe yana biya ne kawai bayan mun auna cewa mutane sun fi AI a cikinsa. | |
 | Can I join now? | Zan iya shiga yanzu? | |
-| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | Sai da gayyata, yayin da muke neman masu magana na farko. Kowa zai iya yin zagayen gwaji. | |
 | Is the pay real money? | Ladan kuɗi ne na gaske? | |
 | No. Test tokens have no cash value, and we aren't on a public network yet. | A'a. Alamun gwaji ba su da darajar kuɗi, kuma har yanzu ba mu kan hanyar sadarwa ta jama'a. | |
 | What if my dialect is different? | Idan karin harshena dabam ne fa? | |

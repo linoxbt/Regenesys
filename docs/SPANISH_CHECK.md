@@ -164,7 +164,6 @@ The most important part. It has to mean the same as the English.
 | Results | Resultados | |
 | Home | Inicio | |
 | Limits | Límites | |
-| I have an invite | Tengo una invitación | |
 | You speak to real people, not to AI. Describe a picture. If strangers can find it, your voice counts. | Usted habla con personas reales, no con una IA. Describa una imagen. Si unos desconocidos la encuentran, su voz cuenta. | |
 | Play a round | Jugar una ronda | |
 | Prototype. Testnet rewards have no cash value. | Prototipo. Las recompensas de la red de prueba no tienen valor en dinero. | |
@@ -178,11 +177,6 @@ The most important part. It has to mean the same as the English.
 | Example round | Ronda de ejemplo | |
 | AI gets one in three Eggon letters wrong | La IA falla en una de cada tres letras del eggon | |
 | Meta's figures for its 7B speech model | Cifras de Meta para su modelo de voz 7B | |
-| Every vote is on record | Cada voto queda registrado | |
-| Each column is one clip, heard by five random listeners. | Cada columna es un audio, oído por cinco personas al azar. | |
-| Yes vote | Voto a favor | |
-| No vote | Voto en contra | |
-| Copy, not played | Copia, no se reprodujo | |
 | Simulated, with no real people | Simulado, sin personas reales | |
 | Most tricks don't pay | La mayoría de los trucos no pagan | |
 | Honest work | Trabajo honesto | |
@@ -192,7 +186,6 @@ The most important part. It has to mean the same as the English.
 | Main | Principal | |
 | Menu | Menú | |
 | All pages | Todas las páginas | |
-| {0} clips from scripted people, with five votes each. {1} passed. | {0} audios de personas simuladas, con cinco votos cada uno. {1} aprobados. | |
 | More | Más | |
 | One picture glows | Una imagen brilla | |
 | Only you can see which. | Solo usted ve cuál. | |
@@ -264,7 +257,6 @@ The most important part. It has to mean the same as the English.
 | What only people understand | Lo que solo entienden las personas | |
 | Example figures, not measurements | Cifras de ejemplo, no mediciones | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Es el plan para la red de prueba, donde las recompensas no tienen valor en dinero. Lo que nadie gana se destruye, y no nos lo quedamos. | |
-| The votes are enough to redo the sums and check who should have been paid. | Los votos bastan para rehacer las cuentas y comprobar a quién se debía pagar. | |
 | We attacked our own system {0} ways. Here are nine of them, next to honest work. | Atacamos nuestro propio sistema de {0} maneras. Aquí hay nueve, junto al trabajo honesto. | |
 | Random listeners | Oyentes al azar | |
 | You can't choose who hears you. | Usted no puede elegir quién le oye. | |
@@ -299,7 +291,6 @@ The most important part. It has to mean the same as the English.
 | On a private chain for now, with one validator: ours. | Por ahora en una cadena privada, con un solo validador: el nuestro. | |
 | Your voice is yours | Su voz es suya | |
 | You agree first | Primero, su permiso | |
-| Adults only, by invitation. | Solo adultos, por invitación. | |
 | No names | Sin nombres | |
 | We never keep yours beside your voice. | Nunca guardamos el suyo junto a su voz. | |
 | You choose | Usted elige | |
@@ -312,7 +303,6 @@ The most important part. It has to mean the same as the English.
 | Website and practice round | Sitio web y ronda de práctica | |
 | Live | En línea | |
 | App to record and listen | Aplicación para grabar y escuchar | |
-| Ready, by invitation | Lista, por invitación | |
 | Votes, pay and records | Votos, pagos y registros | |
 | Working on a private chain | Funciona en una cadena privada | |
 | First test with Eggon speakers | Primera prueba con hablantes de eggon | |
@@ -323,9 +313,7 @@ The most important part. It has to mean the same as the English.
 | Am I talking to an AI? | ¿Estoy hablando con una IA? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | No. Otras personas escuchan y deciden si su audio cuenta. Una IA puede procesar algunas grabaciones para que midamos cuánto entiende, pero nunca decide si un audio se aprueba. | |
 | Which languages can I speak? | ¿Qué idiomas puedo hablar? | |
-| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | Empezamos con el eggon y el hausa, en Nigeria. Podemos añadir otros, pero un idioma solo paga cuando hemos medido que las personas superan a la IA. | |
 | Can I join now? | ¿Puedo participar ya? | |
-| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | Solo por invitación, mientras buscamos a las primeras personas. Cualquiera puede jugar la ronda de práctica. | |
 | Is the pay real money? | ¿El pago es dinero real? | |
 | No. Test tokens have no cash value, and we aren't on a public network yet. | No. Los tokens de prueba no tienen valor en dinero, y todavía no estamos en una red pública. | |
 | What if my dialect is different? | ¿Y si mi dialecto es diferente? | |

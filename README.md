@@ -4,8 +4,11 @@
 
 <p align="center"><b>Regenesys pays people to speak languages AI still gets wrong, and proves each recording carries real meaning because strangers who speak the language can pick the right picture from it.</b></p>
 
+<p align="center">An early test, with no pay yet. Testnet rewards have no cash value.</p>
+
 <p align="center">
 <b>Live site:</b> <a href="https://regenesys-two.vercel.app">regenesys-two.vercel.app</a> ·
+<b>Speak or listen:</b> <a href="https://regenesys-two.vercel.app/app">/app</a> ·
 <b>Play a round:</b> <a href="https://regenesys-two.vercel.app/play">/play</a> ·
 <b>Video:</b> not published yet ·
 <b>Verify:</b> <a href="#run-it-yourself">run the tests and attacks</a>
@@ -27,7 +30,7 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 
 | Part | State | See |
 |---|---|---|
-| Public site, with a practice round that needs no login | Live | [Site](https://regenesys-two.vercel.app) |
+| Public site, with a practice round that never leaves the browser | Live | [Site](https://regenesys-two.vercel.app) |
 | The app: consent, record, listen, delete. In English. Seven more languages are written and switched off until a native speaker checks each | Built so anyone can start. **Only simulated people have used it** | `web/`, `station/` |
 | Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
 | Miner and validator as separate programs, signed and sealed requests, votes to pay, pay to weights, and the app on top | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |
@@ -121,7 +124,7 @@ This is the plan for the test network, where rewards have no cash value. It alre
 | Listener who recognises the owner's recordings and clicks through the rest | **22.2%** |
 | A machine voice that says the right thing | **108.8%** |
 
-**A corrupt validator:** `make verify` caught 18 of the 21 lies we told on a copy of a published run. It can't catch invented votes, someone wrongly said to have left, or a record cut short.
+**A corrupt validator:** `make verify` caught 20 of the 24 lies we told on a copy of a published run. It can't catch invented votes, someone wrongly said to have left or deleted their voice, or a record cut short.
 
 [Every attack](evidence/attacks/system.md), [the corrupt validator](evidence/attacks/validator.md) and [the pay formula alone, 30,000 clips a row](evidence/attacks/simulation.md)
 
@@ -150,7 +153,7 @@ git config core.hooksPath .githooks   # stops keys and voices from being committ
 pytest                                # rules, scoring, privacy, whole rounds
 python attacks/system.py              # every attack against the real code, about 20 minutes
 python attacks/simulate.py            # the pay formula alone, same seed
-python attacks/validator.py           # 21 lies a corrupt validator could tell
+python attacks/validator.py           # 24 lies a corrupt validator could tell
 ```
 
 **Check our claims.** Python 3.12 and nothing else. It redoes every sum in the published runs:

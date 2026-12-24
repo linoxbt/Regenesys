@@ -164,7 +164,6 @@ The most important part. It has to mean the same as the English.
 | Results | 结果 | |
 | Home | 首页 | |
 | Limits | 局限 | |
-| I have an invite | 我有邀请 | |
 | You speak to real people, not to AI. Describe a picture. If strangers can find it, your voice counts. | 您是在对真人说话，不是对 AI。描述一张图片。如果陌生人能找到它，您的声音就算数。 | |
 | Play a round | 玩一轮 | |
 | Prototype. Testnet rewards have no cash value. | 原型。测试网奖励没有现金价值。 | |
@@ -178,11 +177,6 @@ The most important part. It has to mean the same as the English.
 | Example round | 示例 | |
 | AI gets one in three Eggon letters wrong | AI 听埃贡语，每三个字母就错一个 | |
 | Meta's figures for its 7B speech model | Meta 公布的 7B 语音模型数据 | |
-| Every vote is on record | 每一票都有记录 | |
-| Each column is one clip, heard by five random listeners. | 每一列是一段录音，由五位随机听者来听。 | |
-| Yes vote | 赞成票 | |
-| No vote | 反对票 | |
-| Copy, not played | 重复录音，未播放 | |
 | Simulated, with no real people | 模拟结果，没有真人参与 | |
 | Most tricks don't pay | 大多数花招赚不到钱 | |
 | Honest work | 诚实参与 | |
@@ -192,7 +186,6 @@ The most important part. It has to mean the same as the English.
 | Main | 主导航 | |
 | Menu | 菜单 | |
 | All pages | 所有页面 | |
-| {0} clips from scripted people, with five votes each. {1} passed. | {0} 段来自模拟人物的录音，每段五票。{1} 段通过。 | |
 | More | 更多 | |
 | One picture glows | 一张图片会发光 | |
 | Only you can see which. | 只有您知道是哪一张。 | |
@@ -264,7 +257,6 @@ The most important part. It has to mean the same as the English.
 | What only people understand | 只有人能听懂的 | |
 | Example figures, not measurements | 示例数字，不是测量结果 | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | 这是测试网的计划，那里的奖励没有现金价值。没有人赚到的部分会被销毁，我们不会留下。 | |
-| The votes are enough to redo the sums and check who should have been paid. | 只凭这些投票就能重新计算，查出谁应该得到报酬。 | |
 | We attacked our own system {0} ways. Here are nine of them, next to honest work. | 我们用 {0} 种方法攻击了自己的系统。这里是其中九种，与诚实参与对比。 | |
 | Random listeners | 随机听者 | |
 | You can't choose who hears you. | 您无法选择谁来听。 | |
@@ -299,7 +291,6 @@ The most important part. It has to mean the same as the English.
 | On a private chain for now, with one validator: ours. | 目前在私有链上运行，只有一个验证者，就是我们自己。 | |
 | Your voice is yours | 您的声音属于您 | |
 | You agree first | 先征得您同意 | |
-| Adults only, by invitation. | 仅限成年人，凭邀请参加。 | |
 | No names | 不留姓名 | |
 | We never keep yours beside your voice. | 我们绝不把您的姓名和声音放在一起。 | |
 | You choose | 由您选择 | |
@@ -312,7 +303,6 @@ The most important part. It has to mean the same as the English.
 | Website and practice round | 网站和练习回合 | |
 | Live | 已上线 | |
 | App to record and listen | 录音和收听应用 | |
-| Ready, by invitation | 已就绪，凭邀请使用 | |
 | Votes, pay and records | 投票、报酬和记录 | |
 | Working on a private chain | 在私有链上运行 | |
 | First test with Eggon speakers | 第一次由说埃贡语的人参加的测试 | |
@@ -323,9 +313,7 @@ The most important part. It has to mean the same as the English.
 | Am I talking to an AI? | 我是在和 AI 说话吗？ | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | 不是。由其他人来听，并决定您的录音算不算数。AI 可能会处理部分录音，让我们测量它能听懂多少，但它从不决定录音是否通过。 | |
 | Which languages can I speak? | 我可以说哪些语言？ | |
-| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | 我们从尼日利亚的埃贡语和豪萨语开始。以后可以增加其他语言，但只有测量证明真人胜过 AI 之后，那种语言才有报酬。 | |
 | Can I join now? | 我现在可以加入吗？ | |
-| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | 目前只能凭邀请加入，我们还在寻找第一批说话者。任何人都可以玩练习回合。 | |
 | Is the pay real money? | 报酬是真钱吗？ | |
 | No. Test tokens have no cash value, and we aren't on a public network yet. | 不是。测试代币没有现金价值，而且我们还没有上公共网络。 | |
 | What if my dialect is different? | 如果我的方言不同呢？ | |

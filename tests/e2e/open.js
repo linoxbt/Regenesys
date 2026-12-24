@@ -14,7 +14,8 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     const person = async () => {
       const ctx = await browser.newContext({...phone, viewport: {width: 360, height: 740}, permissions: ['microphone'], deviceScaleFactor: shots ? 2 : 1});
       const page = await ctx.newPage(); page.setDefaultTimeout(12000);
-      page.on('pageerror', e => { console.log('page error:', e.message); process.exitCode = 1; });
+      page.on('pageerror', e => { if (/ViewTransition opt-in disabled/.test(e.message)) return;      // the browser's own note, see site.js
+        console.log('page error:', e.message); process.exitCode = 1; });
       await page.addInitScript(() => { const get = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.mics = [];
         navigator.mediaDevices.getUserMedia = async x => { const s = await get(x); window.mics.push(...s.getTracks()); return s; }; });
       return page;
@@ -75,6 +76,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     await ada.waitForSelector('h1:has-text("Deleted")'); await ada.click('text=Start again'); await ada.waitForSelector('text=Which language do you speak?');
     assert(await ada.evaluate(() => !localStorage.getItem('me')), 'after deleting, the phone forgets them too');
     for (const width of [320, 1280]) { const p = await person(); await p.setViewportSize({width, height: 700}); for (const at of ['/', '/how', '/app']) { await p.goto(BASE + at); await p.waitForTimeout(300); assert(await fits(p), `${at} fits ${width}`); } if (width > 1000) { await p.goto(BASE + '/'); await shot(p, 'o12-wide'); } }
+    console.log('PASS');
   } catch (e) { console.log(e.message); process.exitCode = 1; }
   finally { await browser?.close(); server.kill(); }
 })();

@@ -120,7 +120,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.goto(BASE + '/#' + 'x'.repeat(24)); await page.waitForURL(/\/app#x+$/); assert(true, 'an old personal link still reaches the app');
       assert((await page.goto(BASE + '/nothing-here')).status() === 404 && /Page not found/.test(await page.textContent('h1')), 'a wrong address says so');
       const plain = await visit({javaScriptEnabled: false}); await plain.goto(BASE + '/cheat');
-      assert(await plain.locator('[role=tabpanel]:visible').count() === 8, 'the pages can be read without JavaScript');
+      assert(await plain.locator('[role=tabpanel]:visible').count() === await plain.locator('[role=tabpanel]').count() && await plain.locator('[role=tabpanel]').count() > 7, 'the pages can be read without JavaScript');
       const mine = [...links].filter(l => l.startsWith(BASE)), out = [...links].filter(l => !l.startsWith(BASE));
       for (const l of mine) if ((await fetch(l)).status !== 200) throw new Error('dead link ' + l);
       assert(out.length >= 4, `${mine.length} links inside the site work. Outside links: ${out.join(' ')}`);
