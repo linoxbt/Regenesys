@@ -39,6 +39,9 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
           await page.waitForTimeout(500);      // let the opening animation end, or half-faded text reads as low contrast
           const bad = (await page.evaluate(axe + ';axe.run({runOnly:["wcag2a","wcag2aa","wcag21aa","best-practice"]})')).violations;
           if (bad.length) throw new Error(`${p} at ${width}: ` + bad.map(v => `${v.id} ${v.nodes.map(n => n.target).join(' ')}`).join(' | '));
+          // text drawn over other text, which scrolling checks can't see
+          const over = await page.evaluate(() => { const b = [...document.querySelectorAll('main > section, main > section li, main > section h2')].filter(e => e.offsetHeight); return b.filter(e => e.tagName !== 'SECTION' && e.scrollWidth > e.clientWidth + 2).concat(b.filter(e => e.tagName === 'SECTION' && [...e.querySelectorAll('li, p, h2')].some(x => x.offsetHeight && !x.closest('details:not([open])') && x.getBoundingClientRect().bottom > e.getBoundingClientRect().bottom + 2))).map(e => e.textContent.trim().slice(0, 40)); });
+          if (over.length) throw new Error(`FAILED: text spills out on ${p} at ${width}: ${over.slice(0, 3)}`);
           await shot(page, `${p.slice(1).replace('/', '-') || 'home'}-${width}`);
         }
       }

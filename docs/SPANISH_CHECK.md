@@ -151,8 +151,6 @@ The most important part. It has to mean the same as the English.
 | Simulated, with no real people | Simulado, sin personas reales | |
 | Most tricks don't pay | La mayoría de los trucos no pagan | |
 | Honest work | Trabajo honesto | |
-| Cheat | Trampa | |
-| A secret code. Simulated, with no real people. 3 in 10 listeners help the cheat. | Un código secreto. Simulado, sin personas reales. 3 de cada 10 oyentes ayudan al tramposo. | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Describa una imagen en su idioma. Si unos desconocidos la encuentran, su voz cuenta. | |
 | home | inicio | |
 | Main | Principal | |
@@ -201,6 +199,103 @@ The most important part. It has to mean the same as the English.
 | {0} of {1} | {0} de {1} | |
 | Next round | Siguiente ronda | |
 | This page was translated by AI. No native speaker has checked it yet. | Esta página la tradujo una IA. Ningún hablante nativo la ha revisado todavía. | |
+| About 270,000 people speak Eggon, in Nigeria. Meta's speech model had 6.5 hours of it to learn from. For Hausa it had 836. | Unas 270 000 personas hablan eggon, en Nigeria. El modelo de voz de Meta tuvo 6,5 horas para aprenderlo. Para el hausa tuvo 836. | |
+| More recordings would help. Getting good ones is the hard part. | Más grabaciones ayudarían. Lo difícil es conseguir buenas. | |
+| Letters AI gets wrong | Letras en las que falla la IA | |
+| Wrong | Errores | |
+| Hours heard | Horas oídas | |
+| How do you check a language you don't speak? | ¿Cómo se comprueba un idioma que no se habla? | |
+| To an outsider, mumbling and real Eggon can sound the same. Pay strangers for recordings, and you invite fakes. | Para quien no lo habla, un murmullo y el eggon de verdad pueden sonar igual. Si se paga a desconocidos por grabaciones, llegan las falsas. | |
+| So we let people who speak it decide. If they can find the right picture from your voice alone, your words meant something. | Por eso deciden quienes lo hablan. Si encuentran la imagen correcta solo con su voz, sus palabras decían algo. | |
+| Six pictures look alike. One glows, and only you can see which. Describe it for 5 to 20 seconds. | Seis imágenes se parecen. Una brilla, y solo usted ve cuál. Descríbala durante 5 a 20 segundos. | |
+| They're picked at random. Each sees the pictures in a different order, so saying which place it's in gives nothing away. | Se eligen al azar. Cada persona ve las imágenes en otro orden, así que decir en qué lugar está no revela nada. | |
+| At least four must choose your picture and say they heard your language. If not, the clip earns nothing. | Al menos cuatro deben elegir su imagen y decir que oyeron su idioma. Si no, el audio no gana nada. | |
+| Who takes part | Quién participa | |
+| Describe pictures in your own language. You earn when strangers understand you. | Describa imágenes en su idioma. Gana cuando unos desconocidos le entienden. | |
+| Find the picture someone described. You earn for each clip you judge, once you've shown that you understand the language. | Encuentre la imagen que alguien describió. Gana por cada audio que juzga, cuando ya ha mostrado que entiende el idioma. | |
+| AI teams | Equipos de IA | |
+| Get speech that people have already understood, with the votes behind every clip. We're still looking for our first customer. | Obtengan voz que otras personas ya han entendido, con los votos de cada audio. Todavía buscamos a nuestro primer cliente. | |
+| Pay follows the gap | El pago sigue la distancia | |
+| For each language, we compare people with the best AI on the same recordings. The further ahead people are, the more it pays. | En cada idioma comparamos a personas con la mejor IA, con las mismas grabaciones. Cuanta más ventaja tienen las personas, más paga. | |
+| When AI catches up, that language stops paying. | Cuando la IA las alcanza, ese idioma deja de pagar. | |
+| AI is far behind | La IA va muy por detrás | |
+| Pays most | Paga más | |
+| AI is getting closer | La IA se acerca | |
+| Pays less | Paga menos | |
+| AI has caught up | La IA ya alcanzó a las personas | |
+| Pays nothing | No paga nada | |
+| What AI understands | Lo que entiende la IA | |
+| What only people understand | Lo que solo entienden las personas | |
+| Example figures, not measurements | Cifras de ejemplo, no mediciones | |
+| The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Es el plan para la red de prueba, donde las recompensas no tienen valor en dinero. Lo que nadie gana se destruye, y no nos lo quedamos. | |
+| The votes are enough to redo the sums and check who should have been paid. | Los votos bastan para rehacer las cuentas y comprobar a quién se debía pagar. | |
+| We attacked our own system {0} ways. Here are eight of them, next to honest work. | Atacamos nuestro propio sistema de {0} maneras. Aquí hay ocho, junto al trabajo honesto. | |
+| Random listeners | Oyentes al azar | |
+| You can't choose who hears you. | Usted no puede elegir quién le oye. | |
+| Known answers | Respuestas conocidas | |
+| One clip in five is a test. Guessers stop counting. | Uno de cada cinco audios es una prueba. Quien adivina deja de contar. | |
+| New pictures every round | Imágenes nuevas en cada ronda | |
+| An old recording describes the wrong one. | Una grabación vieja describe la equivocada. | |
+| Second opinions | Segunda opinión | |
+| About 15 in 100 passed clips go to a new group. | Unos 15 de cada 100 audios aprobados pasan a un grupo nuevo. | |
+| A secret code | Un código secreto | |
+| The wrong language | El idioma equivocado | |
+| An old recording | Una grabación vieja | |
+| Saying "picture two" | Decir “imagen dos” | |
+| Mumbling | Murmurar | |
+| Clicking at random | Tocar al azar | |
+| A lucky code word | Una palabra clave con suerte | |
+| Over our {0}% limit | Supera nuestro límite del {0} % | |
+| A machine voice | Una voz de máquina | |
+| Not solved | Sin resolver | |
+| Simulated, with no real people. For the secret code, 3 in 10 listeners help the cheat. | Simulado, sin personas reales. En el código secreto, 3 de cada 10 oyentes ayudan a hacer trampa. | |
+| See every limit | Ver todos los límites | |
+| Why Bittensor? | ¿Por qué Bittensor? | |
+| Bittensor is an open network that pays for useful work, scored by independent validators. | Bittensor es una red abierta que paga por trabajo útil, puntuado por validadores independientes. | |
+| Here, a validator can score speech without knowing a word of the language. It only needs the votes. | Aquí, un validador puede puntuar la voz sin saber una palabra del idioma. Solo necesita los votos. | |
+| Stations | Estaciones | |
+| Collect recordings and keep the voices. | Recogen las grabaciones y guardan las voces. | |
+| Validators | Validadores | |
+| Hand out rounds, count votes and set the pay. | Reparten las rondas, cuentan los votos y fijan el pago. | |
+| The chain | La cadena | |
+| Pays what the votes earned. | Paga lo que ganaron los votos. | |
+| On a private chain for now, with one validator: ours. | Por ahora en una cadena privada, con un solo validador: el nuestro. | |
+| Your voice is yours | Su voz es suya | |
+| You agree first | Primero, su permiso | |
+| Adults only, by invitation. | Solo adultos, por invitación. | |
+| No names | Sin nombres | |
+| We never keep yours beside your voice. | Nunca guardamos el suyo junto a su voz. | |
+| You choose | Usted elige | |
+| We play or share your clips only if you say yes. | Solo reproducimos o compartimos sus audios si usted dice que sí. | |
+| Delete any time | Bórrela cuando quiera | |
+| One button removes every copy we hold. | Un botón elimina todas las copias que tenemos. | |
+| How we handle your voice | Cómo tratamos su voz | |
+| Where we are | En qué punto estamos | |
+| This is an early prototype. So far, only simulated people have used the app. | Es un primer prototipo. Hasta ahora, solo personas simuladas han usado la aplicación. | |
+| Website and practice round | Sitio web y ronda de práctica | |
+| Live | En línea | |
+| App to record and listen | Aplicación para grabar y escuchar | |
+| Ready, by invitation | Lista, por invitación | |
+| Votes, pay and records | Votos, pagos y registros | |
+| Working on a private chain | Funciona en una cadena privada | |
+| First test with Eggon speakers | Primera prueba con hablantes de eggon | |
+| Next | Lo siguiente | |
+| Bittensor's test network | La red de prueba de Bittensor | |
+| After that test | Después de esa prueba | |
+| Questions | Preguntas | |
+| Am I talking to an AI? | ¿Estoy hablando con una IA? | |
+| No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | No. Otras personas escuchan y deciden si su audio cuenta. Una IA puede procesar algunas grabaciones para que midamos cuánto entiende, pero nunca decide si un audio se aprueba. | |
+| Which languages can I speak? | ¿Qué idiomas puedo hablar? | |
+| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | Empezamos con el eggon y el hausa, en Nigeria. Podemos añadir otros, pero un idioma solo paga cuando hemos medido que las personas superan a la IA. | |
+| Can I join now? | ¿Puedo participar ya? | |
+| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | Solo por invitación, mientras buscamos a las primeras personas. Cualquiera puede jugar la ronda de práctica. | |
+| Is the pay real money? | ¿El pago es dinero real? | |
+| No. Test tokens have no cash value, and we aren't on a public network yet. | No. Los tokens de prueba no tienen valor en dinero, y todavía no estamos en una red pública. | |
+| What if my dialect is different? | ¿Y si mi dialecto es diferente? | |
+| A good clip can fail because the listeners speak another dialect. We haven't solved that yet. | Un buen audio puede fallar porque quienes escuchan hablan otro dialecto. Todavía no lo hemos resuelto. | |
+| Could someone use a machine voice? | ¿Alguien podría usar una voz de máquina? | |
+| Yes. If strangers understand it, it passes, and we can't detect it yet. | Sí. Si unos desconocidos la entienden, se aprueba, y todavía no podemos detectarla. | |
+| Try it with someone who speaks your language | Pruébelo con alguien que hable su idioma | |
 
 ## 4. Names of languages
 

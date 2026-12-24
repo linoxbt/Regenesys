@@ -141,7 +141,7 @@ The most important part. It has to mean the same as the English.
 | Five strangers listen | Mmadụ ise ị na-amaghị ege ntị | |
 | Four find it. It counts. | Mmadụ anọ achọta ya. Ọ bara uru. | |
 | Example round | Ihe atụ nke otu agba | |
-| AI gets one in three Eggon letters wrong | AI na-ejehie otu n'ime mkpụrụedemede Eggon atọ ọ bụla | |
+| AI gets one in three Eggon letters wrong | AI na-ehie otu mkpụrụedemede n'ime atọ n'asụsụ Eggon | |
 | Meta's figures for its 7B speech model | Ọnụ ọgụgụ Meta maka ụdị olu 7B ya | |
 | Every vote is on record | E dekọrọ votu ọ bụla | |
 | Each column is one clip, heard by five random listeners. | Kọlụm ọ bụla bụ otu olu, mmadụ ise a họọrọ na-enweghị usoro gere ya. | |
@@ -151,8 +151,6 @@ The most important part. It has to mean the same as the English.
 | Simulated, with no real people | Emere eme, enweghị ezigbo mmadụ | |
 | Most tricks don't pay | Ọtụtụ aghụghọ anaghị akwụ ụgwọ | |
 | Honest work | Ọrụ eziokwu | |
-| Cheat | Aghụghọ | |
-| A secret code. Simulated, with no real people. 3 in 10 listeners help the cheat. | Koodu nzuzo. Emere eme, enweghị ezigbo mmadụ. Mmadụ 3 n'ime 10 na-ege ntị na-enyere onye aghụghọ aka. | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Jiri asụsụ gị kọwaa foto. Ọ bụrụ na ndị ị na-amaghị achọta ya, olu gị bara uru. | |
 | home | ụlọ | |
 | Main | Isi | |
@@ -201,6 +199,103 @@ The most important part. It has to mean the same as the English.
 | {0} of {1} | {0} n'ime {1} | |
 | Next round | Agba na-esonụ | |
 | This page was translated by AI. No native speaker has checked it yet. | AI sụgharịrị ibe a. Onye na-asụ asụsụ a enyochabeghị ya. | |
+| About 270,000 people speak Eggon, in Nigeria. Meta's speech model had 6.5 hours of it to learn from. For Hausa it had 836. | Ihe dị ka mmadụ 270,000 na-asụ Eggon na Naịjirịa. Ihe nlereanya okwu nke Meta nwetara naanị awa 6.5 iji mụta ya. Maka Hausa, o nwetara 836. | |
+| More recordings would help. Getting good ones is the hard part. | Olu ndị ọzọ ga-enyere aka. Inweta ndị dị mma bụ ihe siri ike. | |
+| Letters AI gets wrong | Mkpụrụedemede AI na-ehie | |
+| Wrong | Njehie | |
+| Hours heard | Awa ọ nụrụ | |
+| How do you check a language you don't speak? | Kedu ka ị ga-esi nyochaa asụsụ ị na-anaghị asụ? | |
+| To an outsider, mumbling and real Eggon can sound the same. Pay strangers for recordings, and you invite fakes. | Nye onye na-anaghị asụ ya, ntamu na ezigbo Eggon nwere ike ịda otu ụda. Kwụọ ndị ị na-amaghị ụgwọ maka olu, ndị adịgboroja ga-abịa. | |
+| So we let people who speak it decide. If they can find the right picture from your voice alone, your words meant something. | Ya mere, ndị na-asụ ya na-ekpebi. Ọ bụrụ na ha jiri naanị olu gị chọta foto ziri ezi, okwu gị nwere ihe ọ pụtara. | |
+| Six pictures look alike. One glows, and only you can see which. Describe it for 5 to 20 seconds. | Foto isii yiri onwe ha. Otu na-enwu, naanị gị na-ahụ nke ọ bụ. Kọwaa ya ruo sekọnd 5 ruo 20. | |
+| They're picked at random. Each sees the pictures in a different order, so saying which place it's in gives nothing away. | A na-ahọrọ ha na-enweghị usoro. Onye ọ bụla na-ahụ foto n'usoro dị iche, ya mere ikwu ebe ọ nọ anaghị enye aka. | |
+| At least four must choose your picture and say they heard your language. If not, the clip earns nothing. | Opekata mpe, mmadụ anọ ga-ahọrọ foto gị ma kwuo na ha nụrụ asụsụ gị. Ma ọ bụghị ya, olu ahụ agaghị enweta ihe ọ bụla. | |
+| Who takes part | Ndị na-esonye | |
+| Describe pictures in your own language. You earn when strangers understand you. | Kọwaa foto n'asụsụ gị. Ị na-enweta ụgwọ mgbe ndị ị na-amaghị ghọtara gị. | |
+| Find the picture someone described. You earn for each clip you judge, once you've shown that you understand the language. | Chọta foto onye ọzọ kọwara. Ị na-enweta ụgwọ maka olu ọ bụla i kpere ikpe, mgbe i gosichara na ị ghọtara asụsụ ahụ. | |
+| AI teams | Otu AI | |
+| Get speech that people have already understood, with the votes behind every clip. We're still looking for our first customer. | Nweta okwu ndị mmadụ ghọtalarị, ya na votu dị n'azụ olu ọ bụla. Anyị ka na-achọ onye ahịa mbụ anyị. | |
+| Pay follows the gap | Ụgwọ na-eso ọdịiche | |
+| For each language, we compare people with the best AI on the same recordings. The further ahead people are, the more it pays. | Maka asụsụ ọ bụla, anyị na-eji otu olu atụnyere mmadụ na AI kacha mma. Ka mmadụ na-aga n'ihu karịa, ka ụgwọ na-abawanye. | |
+| When AI catches up, that language stops paying. | Mgbe AI ruru ha, asụsụ ahụ na-akwụsị ịkwụ ụgwọ. | |
+| AI is far behind | AI nọ n'azụ nke ukwuu | |
+| Pays most | Na-akwụ kacha | |
+| AI is getting closer | AI na-eru nso | |
+| Pays less | Na-akwụ obere | |
+| AI has caught up | AI eruola ha | |
+| Pays nothing | Anaghị akwụ ihe ọ bụla | |
+| What AI understands | Ihe AI ghọtara | |
+| What only people understand | Ihe naanị mmadụ ghọtara | |
+| Example figures, not measurements | Ọnụọgụ ihe atụ, ọ bụghị ihe a tụrụ | |
+| The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Nke a bụ atụmatụ maka testnet, ebe ụgwọ ọrụ enweghị uru ego. Ihe onye ọ bụla enwetaghị ka a na-ere ọkụ, anyị anaghị edebe ya. | |
+| The votes are enough to redo the sums and check who should have been paid. | Votu ndị ahụ zuru iji gbakọọ ọzọ ma hụ onye kwesịrị ịnata ụgwọ. | |
+| We attacked our own system {0} ways. Here are eight of them, next to honest work. | Anyị jiri ụzọ {0} wakpo usoro anke anyị. Lee asatọ n'ime ha, n'akụkụ ọrụ eziokwu. | |
+| Random listeners | Ndị na-ege ntị a họọrọ na-enweghị usoro | |
+| You can't choose who hears you. | Ị gaghị ahọrọli onye ga-anụ gị. | |
+| Known answers | Azịza a maara | |
+| One clip in five is a test. Guessers stop counting. | Otu olu n'ime ise bụ ule. A naghị agụ ndị na-akọ nkọ. | |
+| New pictures every round | Foto ọhụrụ na agba ọ bụla | |
+| An old recording describes the wrong one. | Olu ochie na-akọwa foto ọzọ. | |
+| Second opinions | Nyocha nke abụọ | |
+| About 15 in 100 passed clips go to a new group. | Ihe dị ka 15 n'ime 100 olu gafere na-aga n'otu ọhụrụ. | |
+| A secret code | Koodu nzuzo | |
+| The wrong language | Asụsụ na-ezighị ezi | |
+| An old recording | Olu ochie | |
+| Saying "picture two" | Ikwu “foto nke abụọ” | |
+| Mumbling | Ntamu | |
+| Clicking at random | Ịpị na-enweghị usoro | |
+| A lucky code word | Okwu nzuzo nwere ihu ọma | |
+| Over our {0}% limit | Karịrị oke {0}% anyị | |
+| A machine voice | Olu igwe | |
+| Not solved | E dozibeghị ya | |
+| Simulated, with no real people. For the secret code, 3 in 10 listeners help the cheat. | Emere eme, enweghị ezigbo mmadụ. Na koodu nzuzo, mmadụ 3 n'ime 10 na-ege ntị na-enyere onye aghụghọ aka. | |
+| See every limit | Lee oke niile | |
+| Why Bittensor? | Gịnị mere Bittensor? | |
+| Bittensor is an open network that pays for useful work, scored by independent validators. | Bittensor bụ netwọk mepere emepe na-akwụ ụgwọ maka ọrụ bara uru, nke ndị nyocha nọọrọ onwe ha na-enye akara. | |
+| Here, a validator can score speech without knowing a word of the language. It only needs the votes. | Ebe a, onye nyocha nwere ike inye okwu akara na-amaghị otu okwu n'asụsụ ahụ. Naanị votu ka ọ chọrọ. | |
+| Stations | Ọdụ | |
+| Collect recordings and keep the voices. | Ha na-anakọta olu ma na-echekwa ya. | |
+| Validators | Ndị nyocha | |
+| Hand out rounds, count votes and set the pay. | Ha na-ekesa agba, na-agụ votu ma na-ekpebi ụgwọ. | |
+| The chain | Yinye ahụ | |
+| Pays what the votes earned. | Ọ na-akwụ ihe votu nwetara. | |
+| On a private chain for now, with one validator: ours. | Ugbu a ọ nọ na yinye nkeonwe, nwere otu onye nyocha: nke anyị. | |
+| Your voice is yours | Olu gị bụ nke gị | |
+| You agree first | Ị ga-ebu ụzọ kweta | |
+| Adults only, by invitation. | Naanị ndị okenye, site n'òkù. | |
+| No names | Enweghị aha | |
+| We never keep yours beside your voice. | Anyị anaghị edebe aha gị n'akụkụ olu gị. | |
+| You choose | Ọ bụ gị na-ahọrọ | |
+| We play or share your clips only if you say yes. | Anyị na-akpọ ma ọ bụ kesaa olu gị naanị ma ị sị ee. | |
+| Delete any time | Hichapụ mgbe ọ bụla | |
+| One button removes every copy we hold. | Otu bọtịnụ na-ewepụ nnomi niile anyị nwere. | |
+| How we handle your voice | Otu anyị si elekọta olu gị | |
+| Where we are | Ebe anyị ruru | |
+| This is an early prototype. So far, only simulated people have used the app. | Nke a bụ ihe nlele mbụ. Ruo ugbu a, naanị mmadụ emere eme ejirila ngwa ahụ. | |
+| Website and practice round | Webụsaịtị na agba omume | |
+| Live | Ọ na-arụ ọrụ | |
+| App to record and listen | Ngwa iji dekọọ na ige ntị | |
+| Ready, by invitation | Ọ dị njikere, site n'òkù | |
+| Votes, pay and records | Votu, ụgwọ na ndekọ | |
+| Working on a private chain | Ọ na-arụ ọrụ na yinye nkeonwe | |
+| First test with Eggon speakers | Ule mbụ ya na ndị na-asụ Eggon | |
+| Next | Nke na-esote | |
+| Bittensor's test network | Netwọk ule nke Bittensor | |
+| After that test | Mgbe ule ahụ gasịrị | |
+| Questions | Ajụjụ | |
+| Am I talking to an AI? | M na-agwa AI okwu? | |
+| No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | Mba. Ndị mmadụ ọzọ na-ege ntị ma na-ekpebi ma olu gị ọ bara uru. AI nwere ike ịrụ ọrụ na ụfọdụ olu ka anyị tụọ ihe ọ ghọtara, mana ọ naghị ekpebi ma olu ọ gafere. | |
+| Which languages can I speak? | Kedu asụsụ m nwere ike ịsụ? | |
+| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | Anyị na-amalite na Eggon na Hausa na Naịjirịa. Anyị nwere ike itinye ndị ọzọ, mana asụsụ na-akwụ ụgwọ naanị mgbe anyị tụchara na mmadụ karịrị AI na ya. | |
+| Can I join now? | Enwere m ike isonye ugbu a? | |
+| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | Naanị site n'òkù, ka anyị na-achọ ndị mbụ ga-ekwu okwu. Onye ọ bụla nwere ike ịgba agba omume. | |
+| Is the pay real money? | Ụgwọ ahụ ọ bụ ezigbo ego? | |
+| No. Test tokens have no cash value, and we aren't on a public network yet. | Mba. Token ule enweghị uru ego, anyị anọbeghịkwa na netwọk ọha. | |
+| What if my dialect is different? | Ọ bụrụ na olumba m dị iche? | |
+| A good clip can fail because the listeners speak another dialect. We haven't solved that yet. | Ezigbo olu nwere ike ịda n'ihi na ndị na-ege ntị na-asụ olumba ọzọ. Anyị edozibeghị nke ahụ. | |
+| Could someone use a machine voice? | Onye nwere ike iji olu igwe? | |
+| Yes. If strangers understand it, it passes, and we can't detect it yet. | Ee. Ọ bụrụ na ndị ị na-amaghị ghọtara ya, ọ na-agafe, anyị amatabeghịkwa ya. | |
+| Try it with someone who speaks your language | Nwaa ya na onye na-asụ asụsụ gị | |
 
 ## 4. Names of languages
 

@@ -22,7 +22,7 @@ const GAME = new Set([...(read('site/stage.ts') + read('site/game.ts')).matchAll
 export function translate(html: string, code: Code, at: string, name: string): string {
   const { tag, names } = LANGUAGES[code], app = JSON.parse(read(`words/${code}.json`)) as Words, site = JSON.parse(read(`site/words/${code}.json`)) as Words
   // "Play" is a round in the menu and a recording on the recorder, so pages look in the site's words first and the recorder in the app's
-  const all: Words = { ...app, ...site, Eggon: names.ego, Hausa: names.hau }, game: Words = { ...site, ...app }
+  const all: Words = { ...app, ...site, Eggon: names.ego, Hausa: names.hau, ...Object.fromEntries(['Eloyi', 'Migili', 'Alago', 'Mada'].map(n => [n, n])) }, game: Words = { ...site, ...app }
   function say(raw: string): string {
     const s = raw.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(), core = s.replace(name, '').replace(/^[:|,\s]+|[:|,\s]+$/g, '')
     if (!/[A-Za-z]{2}/.test(core)) return raw

@@ -140,3 +140,26 @@ def test_the_run_on_the_site_is_a_published_one_and_never_looks_real():
     assert "Simulated. Scripted people on a private chain." in PAGES["run"] and "no cash value" in PAGES["run"]
     assert "Simulated, with no real people" in PAGES["index"].split("<!--small-->")[1].split("</section>")[0]
     assert not re.search(r"\b\d{2,}\b", re.sub(r"<[^>]+>", "", PAGES["run"]))      # numbers are filled in from the run
+
+
+def test_every_figure_on_the_home_page_has_a_source():
+    from packages.core.scoring import language_gap
+    from validator import scheduler
+    home, facts = re.sub(r"<!--.*?-->|<[^>]+>", " ", PAGES["index"]), (ROOT / "FACTS.md").read_text()
+    wrong = float(re.search(r"^\| Eggon \| ego \| 6\.5 \| ([\d.]+)% \|$", facts, re.M)[1])
+    assert "one in three Eggon letters" in home and 30 <= wrong <= 36
+    assert "| Hausa | hau | 836.4 |" in facts and "About 270,000" in facts
+    assert "One clip in five is a test" in home and scheduler.GOLD_SHARE == 0.2
+    assert "About 15 in 100 passed clips" in home and scheduler.AUDIT_SHARE == 0.15
+    assert "that language stops paying" in home and language_gap(190, 200, 190, 200) == 0
+    # a new number needs a source here first
+    assert set(re.findall(r"\d[\d,.]*\d|\d", home)) == {"270,000", "6.5", "836", "5", "20", "7", "60", "40", "15", "100", "3", "10"}
+
+
+def test_the_home_page_says_what_is_not_done_yet():
+    home = PAGES["index"]
+    for said in ("only simulated people have used the app", "Example figures, not measurements", "still looking for our first customer",
+                 "with one validator: ours", "we can't detect it yet", "aren't on a public network yet"):
+        assert said in home, said
+    done, waiting = home.split('state-of">')[1].split("</ul>")[0].split("First test with Eggon speakers")
+    assert done.count('class="done"') == 3 and 'class="done"' not in waiting

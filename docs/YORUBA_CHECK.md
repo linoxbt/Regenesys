@@ -141,7 +141,7 @@ The most important part. It has to mean the same as the English.
 | Five strangers listen | Àjèjì márùn-ún tẹ́tí sílẹ̀ | |
 | Four find it. It counts. | Mẹ́rin rí i. Ó kà. | |
 | Example round | Àpẹẹrẹ ìpele kan | |
-| AI gets one in three Eggon letters wrong | AI máa ń ṣi ọ̀kan nínú lẹ́tà Eggon mẹ́ta | |
+| AI gets one in three Eggon letters wrong | AI ń ṣi lẹ́tà kan nínú mẹ́ta ní èdè Eggon | |
 | Meta's figures for its 7B speech model | Iye tí Meta tẹ̀ jáde fún àwòṣe ohùn 7B rẹ̀ | |
 | Every vote is on record | Gbogbo ìbò ló wà lákọsílẹ̀ | |
 | Each column is one clip, heard by five random listeners. | Ohùn kan ni òpó kọ̀ọ̀kan, èèyàn márùn-ún tí a yàn láìròtẹ́lẹ̀ ló gbọ́ ọ. | |
@@ -151,8 +151,6 @@ The most important part. It has to mean the same as the English.
 | Simulated, with no real people | Àfarawé ni, kò sí èèyàn gidi | |
 | Most tricks don't pay | Ọ̀pọ̀ ẹ̀tàn kì í mówó wá | |
 | Honest work | Iṣẹ́ òtítọ́ | |
-| Cheat | Ìyànjẹ | |
-| A secret code. Simulated, with no real people. 3 in 10 listeners help the cheat. | Kóòdù ìkọ̀kọ̀. Àfarawé ni, kò sí èèyàn gidi. Olùgbọ́ 3 nínú 10 ń ran oníyànjẹ lọ́wọ́. | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Ẹ ṣàpèjúwe àwòrán kan ní èdè yín. Bí àwọn àjèjì bá rí i, ohùn yín kà. | |
 | home | ilé | |
 | Main | Àkọ́kọ́ | |
@@ -201,6 +199,103 @@ The most important part. It has to mean the same as the English.
 | {0} of {1} | {0} nínú {1} | |
 | Next round | Ìpele tó kàn | |
 | This page was translated by AI. No native speaker has checked it yet. | AI ló túmọ̀ ojú ìwé yìí. Ẹni tó ń sọ èdè náà kò tíì yẹ̀ ẹ́ wò. | |
+| About 270,000 people speak Eggon, in Nigeria. Meta's speech model had 6.5 hours of it to learn from. For Hausa it had 836. | Nǹkan bí èèyàn 270,000 ló ń sọ Eggon ní Nàìjíríà. Wákàtí 6.5 péré ni àwòṣe ọ̀rọ̀ Meta ní láti fi kọ́ ọ. Fún Háúsá, ó ní 836. | |
+| More recordings would help. Getting good ones is the hard part. | Ohùn púpọ̀ sí i yóò ràn wá lọ́wọ́. Rírí èyí tó dára ló ṣòro. | |
+| Letters AI gets wrong | Àwọn lẹ́tà tí AI ṣì | |
+| Wrong | Àṣìṣe | |
+| Hours heard | Wákàtí tó gbọ́ | |
+| How do you check a language you don't speak? | Báwo lẹ ṣe ń yẹ èdè tí ẹ kò gbọ́ wò? | |
+| To an outsider, mumbling and real Eggon can sound the same. Pay strangers for recordings, and you invite fakes. | Létí ẹni tí kò gbọ́ èdè náà, kíkùn àti Eggon gidi lè jọra. Bí ẹ bá sanwó fún àwọn àjèjì fún ohùn, ayédèrú yóò wọlé. | |
+| So we let people who speak it decide. If they can find the right picture from your voice alone, your words meant something. | Nítorí náà, àwọn tó ń sọ ọ́ ló ń pinnu. Bí wọ́n bá rí àwòrán tó tọ́ láti inú ohùn yín nìkan, ọ̀rọ̀ yín ní ìtumọ̀. | |
+| Six pictures look alike. One glows, and only you can see which. Describe it for 5 to 20 seconds. | Àwòrán mẹ́fà jọra. Ọ̀kan ń tàn, ẹ̀yin nìkan lẹ rí èyí tó jẹ́. Ẹ ṣàpèjúwe rẹ̀ fún ìṣẹ́jú àáyá 5 sí 20. | |
+| They're picked at random. Each sees the pictures in a different order, so saying which place it's in gives nothing away. | A yàn wọ́n láìròtẹ́lẹ̀. Ẹnì kọ̀ọ̀kan ń rí àwòrán ní ètò ọ̀tọ̀, nítorí náà sísọ ipò rẹ̀ kò ṣèrànwọ́. | |
+| At least four must choose your picture and say they heard your language. If not, the clip earns nothing. | Ó kéré tán, mẹ́rin gbọ́dọ̀ yan àwòrán yín, kí wọ́n sì sọ pé àwọn gbọ́ èdè yín. Bí bẹ́ẹ̀ kọ́, ohùn náà kò ní gba nǹkan kan. | |
+| Who takes part | Àwọn tó ń kópa | |
+| Describe pictures in your own language. You earn when strangers understand you. | Ẹ ṣàpèjúwe àwòrán ní èdè yín. Ẹ ń gba èrè nígbà tí àwọn àjèjì bá yé yín. | |
+| Find the picture someone described. You earn for each clip you judge, once you've shown that you understand the language. | Ẹ wá àwòrán tí ẹnì kan ṣàpèjúwe. Ẹ ń gba èrè fún ohùn kọ̀ọ̀kan tí ẹ bá ṣe ìdájọ́ rẹ̀, lẹ́yìn tí ẹ bá ti fi hàn pé ẹ gbọ́ èdè náà. | |
+| AI teams | Àwọn ẹgbẹ́ AI | |
+| Get speech that people have already understood, with the votes behind every clip. We're still looking for our first customer. | Ẹ gba ọ̀rọ̀ tó ti yé àwọn èèyàn, pẹ̀lú ìbò ohùn kọ̀ọ̀kan. A ṣì ń wá oníbàárà àkọ́kọ́ wa. | |
+| Pay follows the gap | Èrè ń tẹ̀lé àlàfo | |
+| For each language, we compare people with the best AI on the same recordings. The further ahead people are, the more it pays. | Fún èdè kọ̀ọ̀kan, a ń fi èèyàn wé AI tó dára jù lórí ohùn kan náà. Bí èèyàn bá ṣe ṣíwájú tó, bẹ́ẹ̀ ni èrè ṣe pọ̀ tó. | |
+| When AI catches up, that language stops paying. | Nígbà tí AI bá bá wọn, èdè náà kò ní mú èrè wá mọ́. | |
+| AI is far behind | AI wà lẹ́yìn gan-an | |
+| Pays most | Èrè tó pọ̀ jù | |
+| AI is getting closer | AI ń sún mọ́ | |
+| Pays less | Èrè kékeré | |
+| AI has caught up | AI ti bá wọn | |
+| Pays nothing | Kò sí èrè | |
+| What AI understands | Ohun tó yé AI | |
+| What only people understand | Ohun tó yé èèyàn nìkan | |
+| Example figures, not measurements | Nọ́ńbà àpẹẹrẹ ni, kì í ṣe ìwọ̀n | |
+| The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Ètò fún testnet nìyí, níbi tí èrè kò ti ní iye owó kankan. Ohun tí ẹnikẹ́ni kò gbà ni a ń sun, a kì í tọ́jú rẹ̀. | |
+| The votes are enough to redo the sums and check who should have been paid. | Ìbò náà tó láti tún ìṣirò ṣe, kí a sì rí ẹni tó yẹ kó gba èrè. | |
+| We attacked our own system {0} ways. Here are eight of them, next to honest work. | A kọlu ètò tiwa ní ọ̀nà {0}. Mẹ́jọ nínú wọn nìyí, lẹ́gbẹ̀ẹ́ iṣẹ́ òtítọ́. | |
+| Random listeners | Olùgbọ́ tí a yàn láìròtẹ́lẹ̀ | |
+| You can't choose who hears you. | Ẹ kò lè yan ẹni tó máa gbọ́ yín. | |
+| Known answers | Ìdáhùn tí a ti mọ̀ | |
+| One clip in five is a test. Guessers stop counting. | Ohùn kan nínú márùn-ún jẹ́ ìdánwò. Àwọn tó ń méfò kò kà mọ́. | |
+| New pictures every round | Àwòrán tuntun ní ìpele kọ̀ọ̀kan | |
+| An old recording describes the wrong one. | Ohùn àtijọ́ ń ṣàpèjúwe àwòrán mìíràn. | |
+| Second opinions | Àyẹ̀wò kejì | |
+| About 15 in 100 passed clips go to a new group. | Nǹkan bí 15 nínú 100 ohùn tó yege ló ń lọ sọ́dọ̀ ẹgbẹ́ tuntun. | |
+| A secret code | Àmì àṣírí | |
+| The wrong language | Èdè tí kò tọ́ | |
+| An old recording | Ohùn àtijọ́ | |
+| Saying "picture two" | Sísọ “àwòrán kejì” | |
+| Mumbling | Kíkùn | |
+| Clicking at random | Títẹ̀ láìròtẹ́lẹ̀ | |
+| A lucky code word | Ọ̀rọ̀ àṣírí tó bọ́ sí i | |
+| Over our {0}% limit | Ó kọjá ààlà {0}% wa | |
+| A machine voice | Ohùn ẹ̀rọ | |
+| Not solved | A kò tíì yanjú rẹ̀ | |
+| Simulated, with no real people. For the secret code, 3 in 10 listeners help the cheat. | Àfarawé ni, kò sí èèyàn gidi. Nínú àmì àṣírí, 3 nínú olùgbọ́ 10 ló ń ran oníjìbìtì lọ́wọ́. | |
+| See every limit | Ẹ wo gbogbo ààlà | |
+| Why Bittensor? | Kí ló dé tí a fi lo Bittensor? | |
+| Bittensor is an open network that pays for useful work, scored by independent validators. | Bittensor jẹ́ nẹ́tíwọ́ọ̀kì tó ṣí sílẹ̀ tó ń sanwó fún iṣẹ́ tó wúlò, tí àwọn olùfọwọ́sí òmìnira ń fún ní máàkì. | |
+| Here, a validator can score speech without knowing a word of the language. It only needs the votes. | Níbí, olùfọwọ́sí lè fún ọ̀rọ̀ ní máàkì láìmọ ọ̀rọ̀ kan nínú èdè náà. Ìbò nìkan ló nílò. | |
+| Stations | Àwọn ibùdó | |
+| Collect recordings and keep the voices. | Wọ́n ń gba ohùn, wọ́n sì ń tọ́jú rẹ̀. | |
+| Validators | Àwọn olùfọwọ́sí | |
+| Hand out rounds, count votes and set the pay. | Wọ́n ń pín ìpele, wọ́n ń ka ìbò, wọ́n sì ń pinnu èrè. | |
+| The chain | Ẹ̀wọ̀n náà | |
+| Pays what the votes earned. | Ó ń san ohun tí ìbò mú wá. | |
+| On a private chain for now, with one validator: ours. | Lórí ẹ̀wọ̀n àdáni fún ìsinsìnyí, pẹ̀lú olùfọwọ́sí kan: tiwa. | |
+| Your voice is yours | Tiyín ni ohùn yín | |
+| You agree first | Ẹ kọ́kọ́ gbà | |
+| Adults only, by invitation. | Àgbàlagbà nìkan, nípa ìkésíni. | |
+| No names | Kò sí orúkọ | |
+| We never keep yours beside your voice. | A kì í tọ́jú orúkọ yín lẹ́gbẹ̀ẹ́ ohùn yín. | |
+| You choose | Ẹ̀yin lẹ ń yàn | |
+| We play or share your clips only if you say yes. | A máa ń lo ohùn yín tàbí pín in kìkì bí ẹ bá sọ bẹ́ẹ̀ ni. | |
+| Delete any time | Ẹ pa á rẹ́ nígbàkúgbà | |
+| One button removes every copy we hold. | Bọ́tìnnì kan ń yọ gbogbo ẹ̀dà tí a ní kúrò. | |
+| How we handle your voice | Bí a ṣe ń tọ́jú ohùn yín | |
+| Where we are | Ibi tí a dé | |
+| This is an early prototype. So far, only simulated people have used the app. | Àwòṣe àkọ́kọ́ nìyí. Títí di ìsinsìnyí, èèyàn àfarawé nìkan ló ti lo áàpù náà. | |
+| Website and practice round | Ojú òpó wẹ́ẹ̀bù àti ìpele ìdánrawò | |
+| Live | Ó ń ṣiṣẹ́ | |
+| App to record and listen | Áàpù láti gba ohùn àti láti gbọ́ | |
+| Ready, by invitation | Ó ti ṣetán, nípa ìkésíni | |
+| Votes, pay and records | Ìbò, èrè àti àkọsílẹ̀ | |
+| Working on a private chain | Ó ń ṣiṣẹ́ lórí ẹ̀wọ̀n àdáni | |
+| First test with Eggon speakers | Ìdánwò àkọ́kọ́ pẹ̀lú àwọn tó ń sọ Eggon | |
+| Next | Èyí tó kàn | |
+| Bittensor's test network | Nẹ́tíwọ́ọ̀kì ìdánwò Bittensor | |
+| After that test | Lẹ́yìn ìdánwò yẹn | |
+| Questions | Àwọn ìbéèrè | |
+| Am I talking to an AI? | Ṣé AI ni mò ń bá sọ̀rọ̀? | |
+| No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | Rárá. Àwọn èèyàn mìíràn ló ń gbọ́, tí wọ́n sì ń pinnu bóyá ohùn yín kà. AI lè ṣiṣẹ́ lórí àwọn ohùn kan kí a lè wọn bó ṣe yé e tó, ṣùgbọ́n kì í pinnu bóyá ohùn kan yege. | |
+| Which languages can I speak? | Èdè wo ni mo lè sọ? | |
+| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | A ń bẹ̀rẹ̀ pẹ̀lú Eggon àti Háúsá ní Nàìjíríà. A lè fi òmíràn kún un, ṣùgbọ́n èdè kan ń mú èrè wá lẹ́yìn tí a bá ti wọn ọ́n pé èèyàn ta AI yọ nínú rẹ̀. | |
+| Can I join now? | Ṣé mo lè dara pọ̀ báyìí? | |
+| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | Nípa ìkésíni nìkan, bí a ṣe ń wá àwọn tó máa kọ́kọ́ sọ̀rọ̀. Ẹnikẹ́ni lè ṣe ìpele ìdánrawò. | |
+| Is the pay real money? | Ṣé owó gidi ni èrè náà? | |
+| No. Test tokens have no cash value, and we aren't on a public network yet. | Rárá. Tókìnnì ìdánwò kò ní iye owó kankan, a kò sì tíì wà lórí nẹ́tíwọ́ọ̀kì gbogbo èèyàn. | |
+| What if my dialect is different? | Bí ẹ̀ka èdè mi bá yàtọ̀ ńkọ́? | |
+| A good clip can fail because the listeners speak another dialect. We haven't solved that yet. | Ohùn tó dára lè kùnà nítorí pé àwọn olùgbọ́ ń sọ ẹ̀ka èdè mìíràn. A kò tíì yanjú ìyẹn. | |
+| Could someone use a machine voice? | Ṣé ẹnì kan lè lo ohùn ẹ̀rọ? | |
+| Yes. If strangers understand it, it passes, and we can't detect it yet. | Bẹ́ẹ̀ ni. Bí ó bá yé àwọn àjèjì, ó yege, a kò sì tíì lè dá a mọ̀. | |
+| Try it with someone who speaks your language | Ẹ gbìyànjú rẹ̀ pẹ̀lú ẹni tó ń sọ èdè yín | |
 
 ## 4. Names of languages
 

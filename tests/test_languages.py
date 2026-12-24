@@ -55,7 +55,7 @@ def test_blanks_survive_translation(code):
         return sorted(re.findall(r"\{\d\}", x))
     for english, other in [*APP[code].items(), *SITE[code].items()]:
         assert other.strip() and blanks(english) == blanks(other), english
-        assert other != english or english == "Menu", english
+        assert other != english or english in ("Menu", "Stations", "Questions"), english
 
 
 @each

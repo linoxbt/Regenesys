@@ -2,6 +2,17 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, a fuller home page
+
+The owner found the home page too brief, so it now tells the whole story in about 800 words, up from about 100: the problem and its figures, a round step by step, who takes part, how pay follows the gap, the record of votes, the attacks, why Bittensor, privacy, what's built and what isn't, and six common questions.
+
+- What beats us is on the home page too: the lucky code word over our limit, and the machine voice we can't detect
+- Every number is listed in a test that ties it to `FACTS.md` or the code. A new number fails the test until it has a source
+- The chart of how pay follows the gap uses made-up scores and says so
+- All 98 new sentences are drafted in the seven languages, still unchecked
+
+**Went wrong:** the new lists borrowed a class name from the menu icon and collapsed on top of the next section. The browser test missed it and a screenshot showed it, so the test now looks for text that spills out of its section. It also caught a French label too wide for phones.
+
 ## 24 December, seven languages
 
 **Built**

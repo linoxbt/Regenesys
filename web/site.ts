@@ -72,10 +72,13 @@ const PICKS: [string, string, string][] = [       // the row in the results, its
 ]
 const row = (name: string) => { const r = sim.attacks.find(a => a.attack === name); if (!r) throw new Error('No such attack: ' + name); return r }
 const bar = (share: number, kind: string) => `<svg class="bar ${kind}" aria-hidden="true"><rect width="${Math.max(share * 100, .6)}%" height="100%" rx="4"/></svg>`
-const meter = (name: string, cheat = 'You') => { const a = row(name).share_of_honest_pay; return `<div class="meter">
-  <p><span>Honest work</span><b>100%</b></p>${bar(1 / Math.max(1, a), 'true')}<p><span>${cheat}</span><b>${pct(a)}</b></p>${bar(a / Math.max(1, a), 'false')}</div>` }
+const meter = (name: string) => { const a = row(name).share_of_honest_pay; return `<div class="meter">
+  <p><span>Honest work</span><b>100%</b></p>${bar(1 / Math.max(1, a), 'true')}<p><span>You</span><b>${pct(a)}</b></p>${bar(a / Math.max(1, a), 'false')}</div>` }
 /** What to say about a trick that still pays. */
 const verdict = (a: Attack) => a.within_limit === false ? `Over our ${pct(a.limit!)} limit` : a.limit === null && a.share_of_honest_pay > .5 ? 'Not solved' : ''
+/** Every pick beside honest work, for the home page. The ones that beat us say so. */
+const tricks = () => `<ul class="tricks"><li class="true"><span>Honest work</span><b>100%</b>${bar(1 / 1.05, 'true')}</li>${PICKS.map(([name, key]) => { const a = row(name)
+  return `<li><span>${key}${verdict(a) && `<em>${verdict(a)}</em>`}</span><b>${pct(a.share_of_honest_pay)}</b>${bar(a.share_of_honest_pay / 1.05, 'false')}</li>` }).join('')}</ul>`
 const attacks = () => `<div class="cheats"><div class="cheat-keys" role="tablist" aria-label="Attacks">${PICKS.map(([, key], i) =>
   `<button type="button" role="tab" id="t${i}" aria-controls="c${i}" aria-selected="${i === 0}" class="key key-plain">${key}</button>`).join('')}</div>
 <div class="display">${PICKS.map(([name, key, why], i) => `<section role="tabpanel" id="c${i}" aria-labelledby="t${i}"${i ? ' data-later' : ''}>
@@ -92,8 +95,10 @@ const languages = () => `<table class="gaps"><caption>Letters AI gets wrong</cap
 /** docs/LIMITS.md is the only copy of this list. */
 const limits = () => [...read('docs/LIMITS.md').matchAll(/^- \*\*(.+?)\*\*\s*(.+)$/gm)].map(m => `<details><summary>${m[1].replace(/[.,]$/, '')}</summary><p>${m[2][0].toUpperCase() + m[2].slice(1)}</p></details>`).join('')
 
-/** The language we start with beside the one AI knows well. */
-const gap = () => `<div class="gap">${['Eggon', 'Hausa'].map(n => { const l = META.find(x => x.name === n)!; return `<p${n === 'Eggon' ? ' class="ours"' : ''}><span>${n}</span><b>${l.wrong}%</b></p>${bar(l.wrong / 40, n === 'Eggon' ? 'true' : 'false')}` }).join('')}</div>`
+/** Made-up scores that show the rule: only the distance between people and AI pays. */
+const rates = () => `<ul class="rates">${([[20, 'AI is far behind', 'Pays most'], [60, 'AI is getting closer', 'Pays less'], [95, 'AI has caught up', 'Pays nothing']] as const).map(([ai, now, pays]) =>
+  `<li><span>${now}</span><b>${pays}</b><svg class="bar" aria-hidden="true"><rect class="all" width="100%" height="100%" rx="4"/><rect class="people" width="95%" height="100%" rx="4"/><rect class="ai" width="${ai}%" height="100%" rx="4"/></svg></li>`).join('')}</ul>
+<p class="legend"><span><i class="ai"></i>What AI understands</span><span><i class="yes"></i>What only people understand</span></p>`
 
 /** Five made-up listeners on a real practice round. */
 const ORDERS = [[3, 0, 5, 1, 4, 2], [1, 4, 2, 0, 3, 5], [5, 2, 0, 4, 1, 3], [2, 3, 1, 5, 0, 4], [0, 5, 4, 3, 2, 1]], TARGET = 4, CHOSE = [4, 4, 1, 4, 4]
@@ -150,8 +155,8 @@ const lies = (JSON.parse(read('evidence/attacks/validator.json')) as { lies: { l
 const caught = () => `${lies.filter(l => l.caught).length} of ${lies.length}`
 const lieList = () => `<ul class="lies">${[...lies].sort((a, b) => +a.caught - +b.caught).map(l => `<li><i${l.caught ? ' class="yes"' : ''} aria-hidden="true"></i><span>${l.lie}</span><b>${l.caught ? 'Caught' : 'Missed'}</b></li>`).join('')}</ul>`
 
-const BLOCKS: Record<string, () => string> = { attacks, 'all-attacks': allAttacks, languages, limits, listeners, speaker, votes, gap, recorder, small, board, 'all-clips': allClips, split, accounts, about, caught, lies: lieList, 'how-many': () => String(sim.attacks.length),
-  faking: () => meter(PICKS[0][0], 'Cheat'), 'half-pct': () => pct(row('Secret code, 50% of listeners are friends').share_of_honest_pay) + ' to ' + pct(formula.attacks.find(a => a.attack === 'Secret code, 50% of listeners are friends, others press can\'t tell')!.share_of_honest_pay) + ' of honest pay' }
+const BLOCKS: Record<string, () => string> = { attacks, tricks, rates, 'all-attacks': allAttacks, languages, limits, listeners, speaker, votes, recorder, small, board, 'all-clips': allClips, split, accounts, about, caught, lies: lieList, 'how-many': () => String(sim.attacks.length),
+  'half-pct': () => pct(row('Secret code, 50% of listeners are friends').share_of_honest_pay) + ' to ' + pct(formula.attacks.find(a => a.attack === 'Secret code, 50% of listeners are friends, others press can\'t tell')!.share_of_honest_pay) + ' of honest pay' }
 
 export const site = (): Plugin => ({
   name: 'public-pages',

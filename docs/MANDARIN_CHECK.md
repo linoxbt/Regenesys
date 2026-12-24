@@ -141,7 +141,7 @@ The most important part. It has to mean the same as the English.
 | Five strangers listen | 五个陌生人来听 | |
 | Four find it. It counts. | 四个人找对了，就算数。 | |
 | Example round | 示例 | |
-| AI gets one in three Eggon letters wrong | Eggon 语每三个字母，AI 就错一个 | |
+| AI gets one in three Eggon letters wrong | AI 听埃贡语，每三个字母就错一个 | |
 | Meta's figures for its 7B speech model | Meta 公布的 7B 语音模型数据 | |
 | Every vote is on record | 每一票都有记录 | |
 | Each column is one clip, heard by five random listeners. | 每一列是一段录音，由五位随机听者来听。 | |
@@ -151,8 +151,6 @@ The most important part. It has to mean the same as the English.
 | Simulated, with no real people | 模拟结果，没有真人参与 | |
 | Most tricks don't pay | 大多数花招赚不到钱 | |
 | Honest work | 诚实参与 | |
-| Cheat | 作弊 | |
-| A secret code. Simulated, with no real people. 3 in 10 listeners help the cheat. | 使用暗号。模拟结果，没有真人参与。每 10 位听者中有 3 位帮助作弊者。 | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | 用您的语言描述一张图片。如果陌生人能找到它，您的声音就算数。 | |
 | home | 首页 | |
 | Main | 主导航 | |
@@ -201,6 +199,103 @@ The most important part. It has to mean the same as the English.
 | {0} of {1} | 答对 {0} / {1} | |
 | Next round | 下一轮 | |
 | This page was translated by AI. No native speaker has checked it yet. | 本页由 AI 翻译，尚未经母语者检查。 | |
+| About 270,000 people speak Eggon, in Nigeria. Meta's speech model had 6.5 hours of it to learn from. For Hausa it had 836. | 尼日利亚约有 270,000 人说埃贡语。Meta 的语音模型只有 6.5 小时的埃贡语可以学习，而豪萨语有 836 小时。 | |
+| More recordings would help. Getting good ones is the hard part. | 更多录音会有帮助。难的是得到好的录音。 | |
+| Letters AI gets wrong | AI 听错的字母 | |
+| Wrong | 错误率 | |
+| Hours heard | 训练时数 | |
+| How do you check a language you don't speak? | 自己不会说的语言，怎么检查？ | |
+| To an outsider, mumbling and real Eggon can sound the same. Pay strangers for recordings, and you invite fakes. | 在外人听来，含糊的嘟囔和真正的埃贡语可能没有区别。付钱向陌生人买录音，就会招来假货。 | |
+| So we let people who speak it decide. If they can find the right picture from your voice alone, your words meant something. | 所以我们让会说这种语言的人来决定。如果他们只凭您的声音就能找到正确的图片，您的话就是有意义的。 | |
+| Six pictures look alike. One glows, and only you can see which. Describe it for 5 to 20 seconds. | 六张图片很相似。其中一张发光，只有您知道是哪一张。用 5 到 20 秒描述它。 | |
+| They're picked at random. Each sees the pictures in a different order, so saying which place it's in gives nothing away. | 他们是随机选出的。每个人看到的图片顺序都不同，所以说出它在第几个位置没有用。 | |
+| At least four must choose your picture and say they heard your language. If not, the clip earns nothing. | 至少四个人必须选中您的图片，并确认听到的是您的语言。否则这段录音没有报酬。 | |
+| Who takes part | 谁来参与 | |
+| Describe pictures in your own language. You earn when strangers understand you. | 用您自己的语言描述图片。陌生人听懂了，您就有报酬。 | |
+| Find the picture someone described. You earn for each clip you judge, once you've shown that you understand the language. | 找出别人描述的图片。先证明您听得懂这种语言，之后每判断一段录音都有报酬。 | |
+| AI teams | AI 团队 | |
+| Get speech that people have already understood, with the votes behind every clip. We're still looking for our first customer. | 获得已经有人听懂的语音，每段录音都附有投票。我们还在寻找第一位客户。 | |
+| Pay follows the gap | 报酬取决于差距 | |
+| For each language, we compare people with the best AI on the same recordings. The further ahead people are, the more it pays. | 对每种语言，我们用同样的录音比较真人和最好的 AI。真人领先越多，报酬越高。 | |
+| When AI catches up, that language stops paying. | 当 AI 赶上来，这种语言就不再有报酬。 | |
+| AI is far behind | AI 远远落后 | |
+| Pays most | 报酬最高 | |
+| AI is getting closer | AI 正在接近 | |
+| Pays less | 报酬较低 | |
+| AI has caught up | AI 已经赶上 | |
+| Pays nothing | 没有报酬 | |
+| What AI understands | AI 能听懂的 | |
+| What only people understand | 只有人能听懂的 | |
+| Example figures, not measurements | 示例数字，不是测量结果 | |
+| The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | 这是测试网的计划，那里的奖励没有现金价值。没有人赚到的部分会被销毁，我们不会留下。 | |
+| The votes are enough to redo the sums and check who should have been paid. | 只凭这些投票就能重新计算，查出谁应该得到报酬。 | |
+| We attacked our own system {0} ways. Here are eight of them, next to honest work. | 我们用 {0} 种方法攻击了自己的系统。这里是其中八种，与诚实参与对比。 | |
+| Random listeners | 随机听者 | |
+| You can't choose who hears you. | 您无法选择谁来听。 | |
+| Known answers | 已知答案 | |
+| One clip in five is a test. Guessers stop counting. | 每五段录音中有一段是测试。乱猜的人不再算数。 | |
+| New pictures every round | 每轮都有新图片 | |
+| An old recording describes the wrong one. | 旧录音描述的是错的图片。 | |
+| Second opinions | 再次确认 | |
+| About 15 in 100 passed clips go to a new group. | 每 100 段通过的录音中，约有 15 段会交给新的一组人。 | |
+| A secret code | 秘密暗号 | |
+| The wrong language | 说错语言 | |
+| An old recording | 旧录音 | |
+| Saying "picture two" | 说“第二张图” | |
+| Mumbling | 含糊嘟囔 | |
+| Clicking at random | 随便乱点 | |
+| A lucky code word | 碰巧管用的暗号 | |
+| Over our {0}% limit | 超过我们 {0}% 的上限 | |
+| A machine voice | 机器声音 | |
+| Not solved | 尚未解决 | |
+| Simulated, with no real people. For the secret code, 3 in 10 listeners help the cheat. | 模拟结果，没有真人参与。在秘密暗号中，每 10 位听者有 3 位帮忙作弊。 | |
+| See every limit | 查看所有局限 | |
+| Why Bittensor? | 为什么用 Bittensor？ | |
+| Bittensor is an open network that pays for useful work, scored by independent validators. | Bittensor 是一个开放的网络，为有用的工作付报酬，由独立的验证者评分。 | |
+| Here, a validator can score speech without knowing a word of the language. It only needs the votes. | 在这里，验证者不懂这种语言的一个字，也能为语音评分。它只需要投票。 | |
+| Stations | 站点 | |
+| Collect recordings and keep the voices. | 收集录音并保管声音。 | |
+| Validators | 验证者 | |
+| Hand out rounds, count votes and set the pay. | 分发回合、计票并确定报酬。 | |
+| The chain | 链 | |
+| Pays what the votes earned. | 按投票结果付报酬。 | |
+| On a private chain for now, with one validator: ours. | 目前在私有链上运行，只有一个验证者，就是我们自己。 | |
+| Your voice is yours | 您的声音属于您 | |
+| You agree first | 先征得您同意 | |
+| Adults only, by invitation. | 仅限成年人，凭邀请参加。 | |
+| No names | 不留姓名 | |
+| We never keep yours beside your voice. | 我们绝不把您的姓名和声音放在一起。 | |
+| You choose | 由您选择 | |
+| We play or share your clips only if you say yes. | 只有您同意，我们才会播放或分享您的录音。 | |
+| Delete any time | 随时删除 | |
+| One button removes every copy we hold. | 按一个按钮，我们持有的所有副本都会删除。 | |
+| How we handle your voice | 我们如何处理您的声音 | |
+| Where we are | 目前进展 | |
+| This is an early prototype. So far, only simulated people have used the app. | 这是早期原型。到目前为止，只有模拟人物用过这个应用。 | |
+| Website and practice round | 网站和练习回合 | |
+| Live | 已上线 | |
+| App to record and listen | 录音和收听应用 | |
+| Ready, by invitation | 已就绪，凭邀请使用 | |
+| Votes, pay and records | 投票、报酬和记录 | |
+| Working on a private chain | 在私有链上运行 | |
+| First test with Eggon speakers | 第一次由说埃贡语的人参加的测试 | |
+| Next | 下一步 | |
+| Bittensor's test network | Bittensor 的测试网 | |
+| After that test | 在那次测试之后 | |
+| Questions | 常见问题 | |
+| Am I talking to an AI? | 我是在和 AI 说话吗？ | |
+| No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | 不是。由其他人来听，并决定您的录音算不算数。AI 可能会处理部分录音，让我们测量它能听懂多少，但它从不决定录音是否通过。 | |
+| Which languages can I speak? | 我可以说哪些语言？ | |
+| We're starting with Eggon and Hausa, in Nigeria. We can add others, but a language only pays once we've measured that people beat AI in it. | 我们从尼日利亚的埃贡语和豪萨语开始。以后可以增加其他语言，但只有测量证明真人胜过 AI 之后，那种语言才有报酬。 | |
+| Can I join now? | 我现在可以加入吗？ | |
+| Only by invitation, while we look for the first speakers. Anyone can play the practice round. | 目前只能凭邀请加入，我们还在寻找第一批说话者。任何人都可以玩练习回合。 | |
+| Is the pay real money? | 报酬是真钱吗？ | |
+| No. Test tokens have no cash value, and we aren't on a public network yet. | 不是。测试代币没有现金价值，而且我们还没有上公共网络。 | |
+| What if my dialect is different? | 如果我的方言不同呢？ | |
+| A good clip can fail because the listeners speak another dialect. We haven't solved that yet. | 好的录音也可能因为听者说另一种方言而不通过。这个问题我们还没有解决。 | |
+| Could someone use a machine voice? | 有人会用机器声音吗？ | |
+| Yes. If strangers understand it, it passes, and we can't detect it yet. | 会。如果陌生人听得懂，它就会通过，而我们还无法识别。 | |
+| Try it with someone who speaks your language | 找一个会说您语言的人一起试试 | |
 
 ## 4. Names of languages
 
