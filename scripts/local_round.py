@@ -84,7 +84,8 @@ def understand(sound: bytes, pictures: list[dict], asked: str) -> dict:
     if loud(MARK[language]) < 0.008:
         return {"pick": None, "language_ok": "no"}
     heard = np.array([loud(f) for f in SPELL])
-    fits = [np.where(bits(p, language) == 1, heard, -heard).sum() for p in pictures]
+    there = heard - heard.max() / 2         # above zero if the tone was spelled, below if it wasn't. Both count for a match
+    fits = [np.where(bits(p, language) == 1, there, -there).sum() for p in pictures]
     clear = heard.max() > 0.01 and sorted(fits)[-1] - sorted(fits)[-2] > 0.008
     return {"pick": int(np.argmax(fits)) if clear else None, "language_ok": "yes" if language == asked else "no"}
 

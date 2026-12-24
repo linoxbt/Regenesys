@@ -16,6 +16,7 @@ Newest first. AI coding tools wrote most of the code and docs, under the owner's
 - **A new epoch's weights could replace the old ones before the chain had paid on them.** Everyone in the older epoch would have earned nothing. The next epoch now waits for the chain
 - **Anyone who earned enough got a validator permit, and the station let any permit holder ask people for recordings.** On a small subnet that's nearly everyone. The owner now names the validators a station trusts
 - The made-up tones didn't survive phone audio compression, so every browser clip failed at first. That was the test's fault, not the app's
+- One full round failed on GitHub after passing here. The scripted listeners ignored tones that should have been there and weren't, so about 1 honest clip in 25 could not be understood. Fixed in the test script. No scoring rule changed
 - The first version showed a share of the pay, which drops to zero in every quiet epoch. It shows tokens earned instead
 
 **Decided**

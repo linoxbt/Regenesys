@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("bittensor")
 from core import audio, fingerprint, scenes  # noqa: E402
-from scripts.local_round import synthetic_speech, understand  # noqa: E402
+from scripts.local_round import bits, synthetic_speech, understand  # noqa: E402
 
 CODE = (Path(__file__).parents[1] / "scripts" / "local_round.py").read_text()
 
@@ -34,6 +34,16 @@ def test_scripted_speech_survives_a_phones_compression_and_a_skip(seed):
     phone = audio.ffmpeg(["-i", "pipe:0", "-af", "aselect='not(between(t,2.5,2.53))',asetpts=N/SR/TB", "-ar", "48000",
                           "-c:a", "libopus", "-b:a", "48k", "-f", "webm", "pipe:1"], wav)
     assert understand(audio.process(phone).flac, six, "hau") == {"pick": target, "language_ok": "yes"}
+
+
+@pytest.mark.parametrize("seed,language", [(20, "hau"), (25, "hau"), (26, "ego"), (53, "ego")])
+def test_scripted_listener_is_not_fooled_by_a_picture_whose_code_contains_the_right_one(seed, language):
+    """Tones that were expected and never came have to count against a picture. One honest clip in 25 failed without it."""
+    six, target = pictures(seed)
+    said = bits(six[target], language)
+    assert any((bits(p, language) >= said).all() for i, p in enumerate(six) if i != target)
+    flac = audio.process(synthetic_speech(six[target], language, random.Random(seed))).flac
+    assert understand(flac, six, language) == {"pick": target, "language_ok": "yes"}
 
 
 def test_scripted_mumble_means_nothing():
