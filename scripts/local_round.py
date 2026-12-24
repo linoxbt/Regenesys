@@ -145,8 +145,14 @@ class Phone(threading.Thread):
                                      trick=self.does if self.does in ("secret", "place") else "")
         times = 3 if self.does == "sends everything three times" else 1      # as a phone on bad signal would
         with ThreadPoolExecutor(times) as pool:
-            for sent in pool.map(lambda _: self.http.post(f"clip/{task['task_id']}", content=sound), range(times)):
-                sent.raise_for_status()
+            sent = list(pool.map(lambda _: self.http.post(f"clip/{task['task_id']}", content=sound), range(times)))
+        for r in sent:
+            for _ in range(20):
+                if r.status_code != 429:
+                    break
+                self.stop.wait(1)       # "busy, try again": the station takes one recording at a time from each link
+                r = self.http.post(f"clip/{task['task_id']}", content=sound)
+            r.raise_for_status()
         self.done += 1
 
     def listen(self, task: dict) -> None:
