@@ -14,9 +14,17 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: git config --global --add safe.directory "$PWD"
-      - run: pip install -e '.[ai,dev]'
+      - run: pip install -e '.[ai,dev,chain]'
       - run: python -m pytest
       - run: python attacks/simulate.py --epochs 500 --out /tmp/sim
+  verify:       # what a judge would run: a bare Python, nothing installed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: make verify
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -42,6 +50,18 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
       - run: python scripts/chain_check.py     # hidden weights, as on testnet
+      - run: scripts/localnet.sh stop
+        if: always()
+  round:        # a whole round, scripted people, hidden weights, separate programs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: python scripts/local_round.py --epoch 60
       - run: scripts/localnet.sh stop
         if: always()
   private:

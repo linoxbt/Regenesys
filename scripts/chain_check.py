@@ -28,6 +28,29 @@ class Wallet:
         self.hotkey = Keypair.create_from_uri(root + "//hot")
 
 
+def send(client, step, wallet, tries=1, pause=2.0):
+    """Rate limits and protected windows clear by themselves, so some steps get a few tries."""
+    why = ""
+    for n in range(tries):
+        if n:
+            time.sleep(pause)
+        try:
+            result = client.execute(step, wallet)
+        except bt.BittensorError as error:
+            why = str(error)
+            continue
+        if result.success:
+            return result
+        why = result.message
+    raise SystemExit(f"FAIL  {type(step).__name__} for the {wallet.name}: {why}")
+
+
+def bank() -> Wallet:
+    alice = Wallet("bank")
+    alice.coldkey = alice.coldkeypub = alice.hotkey = Keypair.create_from_uri("//Alice")   # the public test account
+    return alice
+
+
 def main() -> int:
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("--open", action="store_true", help="turn commit-reveal off on this local subnet")
@@ -40,25 +63,8 @@ def main() -> int:
             failed.append(what)
         return ok
 
-    def send(client, step, wallet, tries=1, pause=2.0):
-        """Rate limits and protected windows clear by themselves, so some steps get a few tries."""
-        why = ""
-        for n in range(tries):
-            if n:
-                time.sleep(pause)
-            try:
-                result = client.execute(step, wallet)
-            except bt.BittensorError as error:
-                why = str(error)
-                continue
-            if result.success:
-                return result
-            why = result.message
-        raise SystemExit(f"FAIL  {type(step).__name__} for the {wallet.name}: {why}")
-
     chain = bt.Subtensor(LOCAL)
-    alice = Wallet("bank")
-    alice.coldkey = alice.coldkeypub = alice.hotkey = Keypair.create_from_uri("//Alice")   # the public test account
+    alice = bank()
     owner, validator = Wallet("owner"), Wallet("validator")
     miners = [Wallet(name) for name in SHARES]
 
