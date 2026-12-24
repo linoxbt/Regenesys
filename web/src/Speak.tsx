@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Offline, pause, post, sendClip, type SpeakTask } from './api'
 import { drop, keep, kept } from './outbox'
+import { BARS, level, unwatch, watch } from './sound'
 import { Big, Icon, picture, Pictures, Player, Problem, Quiet, Small, smoothly, Title } from './ui'
-import { BARS, level, unwatch, watch, Wave } from './wave'
+import { Wave } from './wave'
 import { m, t } from './words'
 
 const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']

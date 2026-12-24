@@ -32,6 +32,7 @@ jobs:
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: PYTHON=python node tests/e2e/gate1.js
       - run: PYTHON=python node tests/e2e/app.js
+      - run: PYTHON=python node tests/e2e/site.js
   private:
     runs-on: ubuntu-latest
     timeout-minutes: 5

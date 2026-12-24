@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { getState, key, post, type State } from './api'
 import { Listen } from './Listen'
+import { Menu } from './Menu'
 import { dropAll, keepOnly } from './outbox'
 import { micOff, Speak } from './Speak'
 import { Big, Mark, Problem, Quiet, Small, smoothly, Spoken, Title } from './ui'
@@ -8,9 +9,19 @@ import { preferred, show, t, type Screen } from './words'
 
 const CHECK_MS = 3000
 
+// Each screen has its own address, so Back works and a page can be reopened. The link key stays after the #.
+type Place = '' | 'speak' | 'listen' | 'delete'
+const place = (): Place => { const p = location.pathname.replace(/^\/app\/?/, ''); return p === 'speak' || p === 'listen' || p === 'delete' ? p : '' }
+
 export function App() {
   const [s, setS] = useState<State | null>(null), [problem, setProblem] = useState('')
-  const [doing, setDoing] = useState<'speak' | 'listen' | null>(null), [leaving, setLeaving] = useState(false)
+  const [at, setAt] = useState(place)
+  const go = (to: Place) => { if (to !== place()) smoothly(() => { history.pushState(null, '', '/app' + (to && '/' + to) + location.hash); setAt(to) }) }
+  useEffect(() => {
+    const moved = () => setAt(place())
+    addEventListener('popstate', moved)
+    return () => removeEventListener('popstate', moved)
+  }, [])
 
   const [moving, setMoving] = useState(false), [turn, setTurn] = useState(0)
 
@@ -25,7 +36,8 @@ export function App() {
   const next = () => { setMoving(true); refresh() }
   useEffect(() => { if (key) refresh() }, [])
 
-  const kind = s?.step !== 'work' ? null : s.roles.length === 1 ? s.roles[0] : doing
+  const leaving = at === 'delete' && s?.step === 'work'
+  const kind = s?.step !== 'work' ? null : s.roles.length === 1 ? s.roles[0] : at === 'speak' || at === 'listen' ? at : null
   const task = kind && s?.[kind]?.task
   useEffect(() => {       // nothing to do yet: look again soon, which also tells the server we're here
     if (s?.step !== 'work' || (task && !moving) || leaving) return
@@ -35,16 +47,16 @@ export function App() {
   useEffect(() => { if (kind !== 'speak' || leaving) micOff() }, [kind, leaving])
 
   function page() {
-    if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Each person gets a personal link. Ask the person who invited you.')}</p></>
+    if (!key) return <><Title>{t('Open your own link')}</Title><p>{t('Each person gets a personal link. Ask the person who invited you.')}</p><p><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/how">{t('How it works')}</a></p></>
     if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={refresh}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p></>
-    if (leaving) return <Leave back={() => smoothly(() => setLeaving(false))} gone={() => { setLeaving(false); refresh() }} />
+    if (leaving) return <Leave back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
     if (!kind) return <>
       <Title>{t('What would you like to do?')}</Title>
-      <Choice look="main" title={t('Speak')} about={t('Describe a picture')} onClick={() => smoothly(() => setDoing('speak'))}>
+      <Choice look="main" title={t('Speak')} about={t('Describe a picture')} onClick={() => go('speak')}>
         <circle cx="0" cy="60" r="26" /><g fill="none" stroke="currentColor" strokeWidth="13" strokeLinecap="round"><path d="M38 28A50 50 0 0 1 38 92M62 4A84 84 0 0 1 62 116" /></g></Choice>
-      <Choice look="plain" title={t('Listen')} about={t('Find the picture')} onClick={() => smoothly(() => setDoing('listen'))}>
+      <Choice look="plain" title={t('Listen')} about={t('Find the picture')} onClick={() => go('listen')}>
         {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i % 2 * 48 + 8} y={(i >> 1) * 42 - 1} width="40" height="34" rx="8" className={i === 3 ? 'fill-voice' : 'fill-line'} />)}</Choice>
       <p className="text-base">{t('You\'ve sent {0} and answered {1}.', s.speak!.done, s.listen!.done)}</p>
     </>
@@ -63,16 +75,17 @@ export function App() {
   }
 
   return <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3">
-    <header className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
-      <span className="flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" />{s?.name}</span>
+    <header className="flex min-h-11 flex-wrap items-center gap-x-4">
+      <span className="mr-auto flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" />{s?.name}</span>
       {s && s.screens.length > 1 && <Small lang={shown === 'hau' ? 'en' : 'ha'} onClick={() => { const to = shown === 'hau' ? 'en' : 'hau'; show(to, true); setScreen(to) }}>
         {shown === 'hau' ? 'English' : 'Hausa'}</Small>}
+      {s && <Menu name={s.name} at={at} go={go} both={s.step === 'work' && s.roles.length > 1} work={s.step === 'work'} />}
       {s?.draft_screens.includes(shown) && <span className="w-full text-base text-stop">{'Draft Hausa. Not checked by a Hausa speaker yet.'}</span>}
     </header>
     <main className="flex flex-col gap-4 pb-6">{page()}</main>
     {s?.step === 'work' && !leaving && <footer className="mt-auto flex flex-wrap justify-between gap-x-6 pb-3">
-      {doing && s.roles.length > 1 ? <Small onClick={() => { smoothly(() => setDoing(null)); refresh() }}>{t('Do something else')}</Small> : <span />}
-      <Small onClick={() => smoothly(() => setLeaving(true))}>{t('Delete everything I gave')}</Small>
+      {kind && s.roles.length > 1 ? <Small onClick={() => { go(''); refresh() }}>{t('Do something else')}</Small> : <span />}
+      <Small onClick={() => go('delete')}>{t('Delete everything I gave')}</Small>
     </footer>}
   </div>
 }

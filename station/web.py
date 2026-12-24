@@ -1,6 +1,7 @@
 """What a phone talks to. Every reply is plain words, and none says whether an answer was right."""
 from __future__ import annotations
 
+import hmac
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -10,6 +11,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
 
 from core import audio, scenes
 from core.config import CHECKED_SCREENS, LANGUAGES, NAME, SCREENS
@@ -48,6 +50,21 @@ class Answer(Body):
     answer_ms: Annotated[int, Field(ge=0, le=86_400_000)]
 
 
+class Invite(Body):
+    label: Annotated[str, Field(min_length=1, max_length=80)]
+    speak: bool = False
+    listen: bool = False
+    languages: Annotated[list[Literal["ego", "hau"]], Field(min_length=1, max_length=2)]
+    gold: bool = False
+
+
+# The public pages carry the same rules on Vercel. tests/test_site.py compares the two.
+PAGE_HEADERS = {
+    "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "Permissions-Policy": "microphone=(self)",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; media-src blob:; base-uri 'none'; "
+                               "form-action 'none'; frame-ancestors 'none'"}
+
+
 def bearer(authorization: Annotated[str, Header()] = "") -> str:
     """The link key travels in a header. In the link it sits after a #, so it never reaches a server log."""
     return authorization.removeprefix("Bearer ")
@@ -56,24 +73,34 @@ def bearer(authorization: Annotated[str, Header()] = "") -> str:
 Token = Annotated[str, Depends(bearer)]
 
 
-def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: Path = BUILT) -> FastAPI:
+def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: Path | None = BUILT,
+             owner_key: str = "", trust_as_gold=None) -> FastAPI:
+    """`built` holds the pages. Pass None for a server that only answers the app, with the pages hosted elsewhere."""
+    if owner_key and len(owner_key) < 32:
+        raise SystemExit("OWNER_KEY must be at least 32 characters.")
     screens = SCREENS if drafts else CHECKED_SCREENS
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
         r = await call_next(request)
-        r.headers.update({
-            "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff",
-            "Permissions-Policy": "microphone=(self)",
-            "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; media-src blob:; frame-ancestors 'none'"})
+        path = request.url.path
+        if path.startswith("/test/"):       # the 20-clip test sends its own
+            return r
+        r.headers.update(PAGE_HEADERS)
+        if built is None or path.startswith(("/api/", "/app")):
+            r.headers["X-Robots-Tag"] = "noindex"
         r.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable"
-                             if request.url.path.startswith("/assets/") else "no-store")
+                             if path.startswith("/assets/") else "no-store")
         return r
 
     @app.exception_handler(NotAllowed)
     async def not_allowed(_, e):
         return JSONResponse({"detail": str(e)}, 403)
+
+    @app.exception_handler(ClientDisconnect)
+    async def lost_signal(_, e):        # the phone keeps the clip and sends it again
+        return Response(status_code=400)
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(_, e):
@@ -106,6 +133,7 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
 
     @app.post("/api/clip/{task_id}")
     async def clip(token: Token, task_id: Id, request: Request):
+        await run_in_threadpool(station.state, token)       # no valid link, no upload
         raw = bytearray()
         async for chunk in request.stream():
             raw += chunk
@@ -158,14 +186,32 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         station.leave(token)
         return {"ok": True}
 
+    @app.post("/api/owner/invite")
+    def invite(token: Token, body: Invite):
+        """For the owner only, and only on a server started with an owner key."""
+        if not owner_key or not hmac.compare_digest(token.encode(), owner_key.encode()):
+            raise HTTPException(404)
+        roles = [r for r in ("speak", "listen") if getattr(body, r)]
+        if not roles or (body.gold and roles != ["speak"]):
+            raise HTTPException(400, detail="Choose speak, listen or both. Known-answer clips come from people who only speak.")
+        link = station.invite(body.label, roles, body.languages)
+        if body.gold:
+            trust_as_gold(station.id_of(link))
+        return {"key": link}
+
     @app.get("/healthz")
     def healthz():
         return {"ok": True}
 
-    if (built / "index.html").exists():
-        app.mount("/assets", StaticFiles(directory=built / "assets"))
+    if built and (built / "index.html").exists():
+        pages = {f.stem: f for f in built.glob("*.html") if f.stem not in ("404", "test")}
+        for folder in ("assets", "pictures"):
+            app.mount(f"/{folder}", StaticFiles(directory=built / folder))
 
-        @app.get("/", response_class=HTMLResponse)
-        def page():
-            return HTMLResponse((built / "index.html").read_text())
+        @app.get("/{path:path}", response_class=HTMLResponse)
+        def page(path: str):
+            name = "index" if path == "" else "app" if path.startswith("app/") else path
+            if name in pages:
+                return HTMLResponse(pages[name].read_text())
+            return HTMLResponse((built / "404.html").read_text(), 404)
     return app

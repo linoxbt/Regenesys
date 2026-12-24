@@ -1,0 +1,92 @@
+// Every public page on small and large screens: layout, links, menu, keyboard, accessibility, and a whole practice round.
+// Build web/ first. Run: node tests/e2e/site.js [folder for screenshots]      BASE=https://… checks a live address instead.
+const {chromium} = require('playwright'), {spawn} = require('child_process'), path = require('path'), fs = require('fs');
+const PORT = 8125, LIVE = process.env.BASE, BASE = LIVE || `http://localhost:${PORT}`, shots = process.argv[2];
+const axe = fs.readFileSync(require.resolve('../../web/node_modules/axe-core/axe.min.js'), 'utf8');
+const PAGES = ['/', '/how', '/play', '/cheat', '/results', '/limits', '/privacy'];
+const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); console.log('ok  ', why); };
+(async () => {
+  const py = process.env.PYTHON || path.join(__dirname, '../../.venv/bin/python');
+  const server = LIVE ? null : spawn(py, [path.join(__dirname, 'serve_app.py'), PORT], {stdio: ['ignore', 'pipe', 'inherit']});
+  let browser;
+  try {
+    if (server) await new Promise((r, j) => { server.on('exit', c => j(new Error('server exited ' + c))); server.stdout.once('data', r); });
+    for (let i = 0; !LIVE; i++) { try { await fetch(BASE + '/healthz'); break; } catch (e) { if (i > 50) throw e; await new Promise(r => setTimeout(r, 100)); } }
+    browser = await chromium.launch({args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
+    const visit = async (options = {}) => {
+      const ctx = await browser.newContext({permissions: ['microphone'], ...options}), page = await ctx.newPage(); page.setDefaultTimeout(15000);
+      page.away = [];
+      page.on('request', r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && (u.origin !== new URL(BASE).origin || r.method() !== 'GET')) page.away.push(r.method() + ' ' + r.url()); });
+      page.on('pageerror', e => { console.log('page error:', e.message); process.exitCode = 1; });
+      page.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) { console.log(page.url(), m.text()); process.exitCode = 1; } });
+      return page;
+    };
+    const shot = async (page, name, fullPage = true) => { if (shots) await page.screenshot({path: path.join(shots, name + '.png'), fullPage}); };
+
+    const layout = async (width, height) => {
+      const page = await visit({viewport: {width, height}}), titles = new Set(), links = new Set();
+      for (const p of PAGES) {
+        const r = await page.goto(BASE + p); if (r.status() !== 200) throw new Error(`${p} answered ${r.status()}`);
+        const seen = await page.evaluate(() => ({wide: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length, title: document.title, about: document.querySelector('meta[name=description]').content.length,
+          links: [...document.querySelectorAll('a[href]')].map(a => a.href), broken: [...document.images].filter(i => i.loading !== 'lazy' && !i.naturalWidth).length,
+          marks: /<!--[\w-]+-->/.test(document.documentElement.innerHTML), small: [...document.querySelectorAll('button, .key, .top nav a')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length}));
+        if (seen.wide > 0 || seen.h1 !== 1 || !seen.about || seen.broken || seen.marks || seen.small) throw new Error(`${p} at ${width}: ${JSON.stringify({...seen, links: 0})}`);
+        titles.add(seen.title); seen.links.forEach(l => links.add(l.split('#')[0]));
+        if (width === 360 || width === 1360) {
+          await page.waitForTimeout(500);      // let the opening animation end, or half-faded text reads as low contrast
+          const bad = (await page.evaluate(axe + ';axe.run({runOnly:["wcag2a","wcag2aa","wcag21aa","best-practice"]})')).violations;
+          if (bad.length) throw new Error(`${p} at ${width}: ` + bad.map(v => `${v.id} ${v.nodes.map(n => n.target).join(' ')}`).join(' | '));
+          await shot(page, `${p.slice(1) || 'home'}-${width}`);
+        }
+      }
+      assert(titles.size === PAGES.length, `all ${PAGES.length} pages fit ${width} x ${height}, with their own titles` + ([360, 1360].includes(width) ? ' and no accessibility faults' : ''));
+      return links;
+    };
+    const menu = async () => {
+      const page = await visit({viewport: {width: 390, height: 800}});
+      await page.goto(BASE); await page.focus('.top .burger'); await page.keyboard.press('Enter');
+      await page.waitForSelector('#menu[open]'); await page.waitForTimeout(400); await shot(page, 'menu-390', false);
+      assert(await page.locator('#menu li a').count() === PAGES.length && await page.getAttribute('.top .burger', 'aria-expanded') === 'true', 'the menu opens from the keyboard and lists every page');
+      for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); if (!await page.evaluate(() => !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('#menu'))) throw new Error('focus left the open menu'); }
+      await page.keyboard.press('Escape');
+      assert(!await page.locator('#menu[open]').count() && await page.evaluate(() => document.activeElement.classList.contains('burger')), 'Escape closes it and focus goes back');
+      for (const p of PAGES) {
+        await page.click('.top .burger'); await page.click(`#menu a[href="${p}"]`); await page.waitForURL(BASE + p); await page.waitForLoadState();
+        if (await page.getAttribute(`#menu a[href="${p}"]`, 'aria-current') !== 'page') throw new Error(p + ' isn\'t marked as current');
+      }
+      assert(true, 'every page opens from the menu');
+      await page.goto(BASE + '/cheat'); await page.focus('[role=tab] >> nth=0'); await page.keyboard.press('ArrowDown');
+      assert(await page.locator('[role=tabpanel]:visible').count() === 1 && /wrong language/.test(await page.locator('[role=tabpanel]:visible').textContent()), 'attacks can be chosen with the arrow keys');
+    };
+    const play = async () => {
+      const page = await visit({viewport: {width: 360, height: 740}});
+      await page.goto(BASE + '/play'); await page.click('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
+      const target = (await page.getAttribute('.recorder .glow', 'src'));
+      const b = page.locator('.rec'); await b.scrollIntoViewIfNeeded(); const at = async () => { const {x, y, width, height} = await b.boundingBox(); await page.mouse.move(x + width / 2, y + height / 2); };
+      await at(); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); await page.waitForSelector('text=too short');
+      await at(); await page.mouse.down(); await page.waitForTimeout(2600); await shot(page, 'play-recording', false); await page.mouse.up();
+      await page.click('text=I\'m the listener'); await page.click('.choose button >> nth=0');
+      assert(/play the recording/.test(await page.textContent('.oops')), 'the listener has to play it first');
+      assert(!/describe/.test(await page.locator('.recorder').innerHTML()), 'nothing tells the listener which picture it was');
+      await page.click('.hear'); await page.waitForSelector('text=/Stop|Play again/'); await shot(page, 'play-listen', false);
+      await page.click(`.choose button:has(img[src="${target}"])`); await page.waitForSelector('text=That\'s the one'); await shot(page, 'play-result', false);
+      assert(/1 of 1 right/.test(await page.textContent('.recorder')), 'a whole practice round works, and is counted');
+      await page.click('text=Swap and go again'); await page.click('text=No microphone'); await page.click('text=I\'m the listener'); await page.click('text=I can\'t tell'); await page.waitForSelector('text=1 of 2 right');
+      assert(page.away.length === 0, 'the voice never left the page: ' + page.away);
+    };
+    const doors = async links => {
+      const page = await visit();
+      await page.goto(BASE + '/#' + 'x'.repeat(24)); await page.waitForURL(/\/app#x+$/); assert(true, 'an old personal link still reaches the app');
+      assert((await page.goto(BASE + '/nothing-here')).status() === 404 && /Page not found/.test(await page.textContent('h1')), 'a wrong address says so');
+      const plain = await visit({javaScriptEnabled: false}); await plain.goto(BASE + '/cheat');
+      assert(await plain.locator('[role=tabpanel]:visible').count() === 6, 'the pages can be read without JavaScript');
+      const mine = [...links].filter(l => l.startsWith(BASE)), out = [...links].filter(l => !l.startsWith(BASE));
+      for (const l of mine) if ((await fetch(l)).status !== 200) throw new Error('dead link ' + l);
+      assert(out.length >= 4, `${mine.length} links inside the site work. Outside links: ${out.join(' ')}`);
+    };
+    const [links] = await Promise.all([layout(360, 740), layout(320, 568), layout(768, 1024), layout(1360, 850), menu(), play()]);
+    await doors(links);
+    console.log('PASS');
+  } catch (e) { console.error(e.message); process.exitCode = 1; }
+  finally { if (browser) await browser.close(); if (server) server.kill(); }
+})();

@@ -2,6 +2,8 @@
 
     python -m station invite "Amina" --speak --listen --languages ego hau --base https://your-address
     python -m station invite "Recorder" --speak --gold --languages ego      known-answer clips, recorded beside you
+    OWNER_KEY=... python -m station invite "Amina" --speak --languages ego --server --base https://your-address
+                                              makes the link on the hosted server
     python -m station serve [--host 0.0.0.0 --port 8000]
     python -m station serve --drafts          also shows screens no native speaker has checked. For checking only
     python -m station status
@@ -50,6 +52,7 @@ def main() -> None:
     i.add_argument("--listen", action="store_true")
     i.add_argument("--languages", nargs="+", required=True, choices=sorted(LANGUAGES))
     i.add_argument("--gold", action="store_true", help="their clips become known-answer rounds. Sit beside them")
+    i.add_argument("--server", action="store_true", help="ask the server at --base to make the link. Needs OWNER_KEY")
     i.add_argument("--base", default="http://localhost:8000")
     v = sub.add_parser("serve")
     v.add_argument("--host", default="127.0.0.1")
@@ -57,14 +60,22 @@ def main() -> None:
     v.add_argument("--drafts", action="store_true", help="also show unchecked translations. Never with real people")
     sub.add_parser("status")
     a = p.parse_args()
+    if a.cmd == "invite" and a.gold and (a.listen or not a.speak):
+        p.error("--gold is for people who only speak")
+    if a.cmd == "invite" and a.server:
+        import httpx
+        r = httpx.post(a.base + "/api/owner/invite", headers={"Authorization": "Bearer " + os.environ["OWNER_KEY"]}, timeout=30,
+                       json={k: getattr(a, k) for k in ("label", "speak", "listen", "languages", "gold")})
+        if r.status_code != 200:
+            p.exit(1, f"The server said {r.status_code}: {r.text[:200]}\n")
+        print(f"{a.label}: {a.base}/app#{r.json()['key']}\nSend it to this person only. It can't be shown again.")
+        return
     station, scheduler = open_all()
     if a.cmd == "invite":
-        if a.gold and (a.listen or not a.speak):
-            p.error("--gold is for people who only speak")
         token = station.invite(a.label, [r for r in ("speak", "listen") if getattr(a, r)], a.languages)
         if a.gold:
             scheduler.trust_as_gold(station.id_of(token))
-        print(f"{a.label}: {a.base}/#{token}\nSend it to this person only. It can't be shown again.")
+        print(f"{a.label}: {a.base}/app#{token}\nSend it to this person only. It can't be shown again.")
     elif a.cmd == "status":
         print(json.dumps(scheduler.summary(), indent=1))
     else:

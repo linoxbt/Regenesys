@@ -114,6 +114,11 @@ The most important part. It has to mean the same as the English.
 | We couldn't read that recording. Please record it again. | Ba mu iya karanta sautin ba. Ku sake ɗauka. | |
 | The recording was empty. Please record it again. | Babu komai a sautin. Ku sake ɗauka. | |
 | That recording is too big. Please keep it short. | Sautin ya yi yawa. Ku taƙaita shi. | |
+| Open the menu | Buɗe jerin shafuka | |
+| Close the menu | Rufe jerin shafuka | |
+| Start page | Shafin farko | |
+| How it works | Yadda yake aiki | |
+| Your voice and privacy | Muryarku da sirrinku | |
 
 ## 3. Words for the pictures
 
