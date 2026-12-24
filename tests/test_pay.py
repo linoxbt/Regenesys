@@ -155,12 +155,12 @@ def test_honest_run_verifies(tmp_path):
 def test_changed_vote_is_caught(tmp_path):
     p = make_run(tmp_path) / "00001-epoch.json"
     p.write_text(p.read_text().replace('"pick": 2', '"pick": 3', 1))
-    assert judge(tmp_path) == {"No file was changed or removed": False}
+    assert judge(tmp_path) == {"Every file follows from the one before it": False}
 
 
 def test_removed_file_is_caught(tmp_path):
     (make_run(tmp_path) / "00001-epoch.json").unlink()
-    assert judge(tmp_path) == {"No file was changed or removed": False}
+    assert judge(tmp_path) == {"Every file follows from the one before it": False}
 
 
 @pytest.mark.parametrize("claim,change", [

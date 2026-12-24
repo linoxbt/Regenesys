@@ -26,9 +26,9 @@ def check_run(folder: Path, say) -> dict:
     """Every claim one run makes. Returns its first entry."""
     try:
         entries = evidence.read(folder)
-        say("No file was changed or removed", bool(entries), f"{len(entries)} files, ends in {evidence.head(folder)[:12]}")
+        say("Every file follows from the one before it", bool(entries), f"{len(entries)} files, ends in {evidence.head(folder)[:12]}")
     except evidence.Broken as e:
-        say("No file was changed or removed", False, str(e))
+        say("Every file follows from the one before it", False, str(e))
         return {}
     start, epochs = entries[0], [e for e in entries if e["kind"] == "epoch"]
     sent, seen = ({e["epoch"]: e for e in entries if e["kind"] == k} for k in ("sent", "seen"))
@@ -104,7 +104,8 @@ def main() -> int:
     print("\nWhat this can't check")
     print("  - Whether a listener really speaks the language, or whether two coldkeys are one person")
     print("  - Whether a voice was a person's. Recordings are private, so only their hashes are here")
-    print("  - Whether a run was left out. Only published runs can be checked")
+    print("  - Whether a run was left out, cut short at the end, or rewritten from scratch. For that, compare its")
+    print("    last hash (\"ends in\") with one you saw earlier, such as in our Git history")
     if made_up:
         print(f"  - Anything about real people from {made_up} simulated run{'s' * (made_up != 1)}. The private chain they ran on is gone,")
         print("    so what it showed is the validator's own note")
