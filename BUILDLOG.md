@@ -13,7 +13,7 @@ The owner found everything too big on their monitor. I had made words and pictur
 
 The owner asked for a login, and for AI and AI agents to learn languages from people.
 
-**Built, on the working branch. Not live**
+**Built, and live since 24 December, 22:21 UTC**
 
 - Sign in with a fingerprint, face or phone PIN (a passkey). No email and no password, so there's still no name beside a voice. A private link is the way in for phones that can't
 - A third question for speakers: may AI learn from your recordings? It starts at no
@@ -25,6 +25,8 @@ The owner asked for a login, and for AI and AI agents to learn languages from pe
 
 - AI doesn't vote, isn't paid, and doesn't change a language's rate by scoring well here
 - A clip given out as a lesson stops being a known-answer check, or a cheat could buy the answers
+
+**Checked on the live site:** joining, turning on sign-in, signing out and in again, and deleting, with a software fingerprint and no recording. An upgrade rehearsal kept every old clip and vote. Going back to the version before would stop new people from joining, so a fault has to be fixed forward. The first check stopped halfway and left one empty test account behind, with no recordings.
 
 **Not done:** no real person has said yes, so there are no real lessons. No real phone or fingerprint has been tried, only a software one. The new sentences in seven languages are unchecked.
 
