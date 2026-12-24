@@ -40,8 +40,9 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.waitForSelector('text=Describe the glowing picture in Eggon');
       assert(await page.locator('img[alt$="the one to describe"]').count() === 1 && await page.locator('img').count() === 6, 'six pictures, one glowing');
       assert(await fits(page), 'speaking page fits a phone'); await shot(page, '2-speak');
-      await (await hold(page, 1200))();
-      await page.waitForSelector('text=too short'); assert(true, 'short recording is refused');
+      const keyWas = (await page.locator('text=Hold and speak').boundingBox()).y; await (await hold(page, 1200))();
+      await page.waitForSelector('text=too short'); assert(true, 'short recording is refused'); await page.waitForTimeout(300); await shot(page, '2b-short');
+      const problem = await page.locator('[role=alert]').boundingBox(), key = await page.locator('text=Hold and speak').boundingBox(); assert(problem.y + problem.height < key.y && problem.y > 0 && Math.abs(key.y - keyWas) < 5, 'the reason shows on the recorder, and the button stays where it was');
       const letGo = await hold(page, 5700); await shot(page, '3-recording'); await letGo();
       await page.waitForSelector('text=Listen, then send it'); await shot(page, '4-review');
       await page.click('text=mistake'); await page.waitForSelector('text=Hold and speak'); assert(true, 'a mistake can be recorded again');

@@ -88,7 +88,11 @@
   .both { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
   .both figcaption { font-weight: 600; margin-top: .4rem; font-size: 1rem; }
   .quiet { min-height: 2.75rem; font-size: 1rem; color: var(--color-soft); text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--color-line); text-decoration-thickness: 2px; }
-  .oops { border: 2px solid var(--color-stop); color: var(--color-stop-edge); background: var(--color-panel); border-radius: .8rem; padding: .7rem .9rem; font-weight: 500; }
+  /* Problems show on the recorder's own screen, so the button never moves from under a finger */
+  .recorder .display { display: grid; align-items: center; }
+  .recorder .display > * { grid-area: 1 / 1; }
+  .recorder .display:has(.oops:not([hidden])) canvas { visibility: hidden; }
+  .recorder .oops { color: #fff; font-weight: 500; }
 
   /* Sections */
   main > section, main > .split, .steps { padding-block: clamp(3.2rem, 8vw, 6.5rem); }

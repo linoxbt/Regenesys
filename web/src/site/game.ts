@@ -40,8 +40,7 @@ export function game(root: HTMLElement, tape?: Tape) {
     show(`<h2>${micOn ? 'Describe the glowing picture' : 'Can you say which one glows?'}</h2>
       <p class="soft">Describe it in any language, so that someone who can't see your screen could find it.</p>
       <div class="shown">${[0, 1, 2, 3, 4, 5].map(i => `<img src="${src(i)}" width="300" height="300" alt="Picture ${i + 1}${i === target ? ', the one to describe' : ''}"${i === target ? ' class="glow"' : ''}>`).join('')}</div>
-      <div class="keys"><p class="oops" role="alert" hidden></p>
-        <div class="display"><canvas class="block h-12 w-full" aria-hidden="true"></canvas></div>
+      <div class="keys"><div class="display"><canvas class="block h-12 w-full" aria-hidden="true"></canvas><p class="oops" role="alert" hidden></p></div>
         <button type="button" class="key key-main rec touch-none select-none">${DOT}<span>${micOn ? 'Hold and speak' : 'Turn on the microphone'}</span></button>
         <button type="button" class="quiet aloud">No microphone? Just say it out loud</button></div>`, first)
     const canvas = $<HTMLCanvasElement>('canvas'), key = $('.rec')
@@ -99,7 +98,7 @@ export function game(root: HTMLElement, tape?: Tape) {
     order = mixed()
     show(`<h2>Which picture ${sound ? 'do they mean' : 'did they describe'}?</h2>
       <div class="choose">${order.map((i, n) => `<button type="button" data-i="${i}"><img src="${src(i)}" width="300" height="300" alt="Picture ${n + 1}"></button>`).join('')}</div>
-      <div class="keys"><p class="oops" role="alert" hidden></p>${sound ? `<div class="display"><canvas class="block h-12 w-full" aria-hidden="true"></canvas></div>
+      <div class="keys">${sound ? `<div class="display"><canvas class="block h-12 w-full" aria-hidden="true"></canvas><p class="oops" role="alert" hidden></p></div>
         <div class="two-keys"><button type="button" class="key key-main hear">${PLAY}<span>Play</span></button><button type="button" class="key key-plain unsure">I can't tell</button></div>`
         : '<button type="button" class="key key-plain unsure">I can\'t tell</button>'}</div>`)
     let heard = !sound, audio: HTMLAudioElement | null = null, url = ''

@@ -17,10 +17,12 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       const ctx = await browser.newContext({permissions: ['microphone'], ...options}), page = await ctx.newPage(); page.setDefaultTimeout(15000);
       page.away = [];
       page.on('request', r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && (u.origin !== new URL(BASE).origin || r.method() !== 'GET')) page.away.push(r.method() + ' ' + r.url()); });
-      page.on('pageerror', e => { console.log('page error:', e.message); process.exitCode = 1; });
+      // The browser itself says this when a page that fades leads to one that doesn't, such as the app
+      page.on('pageerror', e => { if (/ViewTransition opt-in disabled/.test(e.message)) return; console.log('page error:', e.message); process.exitCode = 1; });
       page.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) { console.log(page.url(), m.text()); process.exitCode = 1; } });
       return page;
     };
+    const slow = async (page, by) => (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate: by});
     const shot = async (page, name, fullPage = true) => { if (shots) await page.screenshot({path: path.join(shots, name + '.png'), fullPage}); };
 
     const layout = async (width, height) => {
@@ -60,10 +62,10 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     };
     const play = async () => {
       const page = await visit({viewport: {width: 360, height: 740}});
-      await page.goto(BASE + '/play'); await page.click('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
+      await slow(page, 4); await page.goto(BASE + '/play'); await page.click('text=Turn on the microphone'); await page.waitForSelector('text=Hold and speak');
       const target = (await page.getAttribute('.recorder .glow', 'src'));
       const b = page.locator('.rec'); await b.scrollIntoViewIfNeeded(); const at = async () => { const {x, y, width, height} = await b.boundingBox(); await page.mouse.move(x + width / 2, y + height / 2); };
-      await at(); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); await page.waitForSelector('text=too short');
+      await page.waitForTimeout(500); const y1 = (await b.boundingBox()).y; await at(); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); await page.waitForSelector('text=too short'); const moved = Math.abs((await b.boundingBox()).y - y1); assert(moved < 5, 'the button stays under the finger when a press is too short');
       await at(); await page.mouse.down(); await page.waitForTimeout(2600); await shot(page, 'play-recording', false); await page.mouse.up();
       await page.click('text=I\'m the listener'); await page.click('.choose button >> nth=0');
       assert(/play the recording/.test(await page.textContent('.oops')), 'the listener has to play it first');
