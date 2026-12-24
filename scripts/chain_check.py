@@ -84,7 +84,7 @@ def main() -> int:
     for wallet in (validator, *miners):
         send(ours, bt.BurnedRegister(netuid=netuid, max_burn_tao=20), wallet, 3)
     if open_weights:
-        send(ours, bt.SetHyperparameter(netuid=netuid, name="commit_reveal_weights_enabled", value=False), owner, 15, 0.7)
+        send(ours, bt.SetHyperparameter(netuid=netuid, name="commit_reveal_weights_enabled", value=False), owner, 80, 0.7)      # open for a few seconds in every 20 or so
     send(ours, bt.StartCall(netuid=netuid), owner, 10)
     send(ours, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=100,
                            slippage_protection=False), validator, 3)

@@ -316,7 +316,7 @@ def main() -> int:
             send(mine, bt.ServeAxon(netuid=netuid, ip=host, port=ports[at[names_of[w]]][0]), w, 5)
     ours = bt.Subtensor(LOCAL, policy=held)
     if a.open:
-        send(ours, bt.SetHyperparameter(netuid=netuid, name="commit_reveal_weights_enabled", value=False), owner, 15, 0.7)
+        send(ours, bt.SetHyperparameter(netuid=netuid, name="commit_reveal_weights_enabled", value=False), owner, 80, 0.7)      # open for a few seconds in every 20 or so
     send(ours, bt.StartCall(netuid=netuid), owner, 10)
     join(validator)
     send(ours, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=100, slippage_protection=False), validator, 3)

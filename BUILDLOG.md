@@ -14,6 +14,9 @@ Newest first. AI coding tools wrote most of the code and docs, under the owner's
 
 - On a phone, tapping a clip changed text that was off the screen. The result now sits above the clips
 - The first labels said a listener "didn't find it" when they had, but in the wrong language. They now say yes vote and no vote
+- On a small phone the clips are taller than the screen, so the result could still be out of sight. It now stays at the top while any clip is showing
+- The practice round check failed at random on a busy machine, 5 times in 24. The test tool tapped keys that were still sliding in, and moved the page about. The test now waits for them. 24 of 24 since
+- A new subnet takes the commit-reveal setting for only a few seconds in every 20 or so. My script gave up too soon and failed one GitHub run before the round began. It now waits through more than one cycle
 
 **Decided**
 
