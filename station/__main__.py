@@ -10,6 +10,9 @@
                                               the subnet's miner: validators ask over signed requests, and rounds come
                                               from them. Invite people with --hotkey, their address on the subnet
     python -m station certificate             the key each hotkey publishes, so validators can seal what they send
+    python -m station serve --open            anyone can start without an invitation
+    python -m station reports                 recordings that listeners reported. Nobody hears them until you decide
+    python -m station review CLIP keep        or `remove`, which deletes every copy. Add --server for the hosted app
     python -m station status
     python -m station shareable public_demo   recordings whose speakers said yes to the website and video, or `research`
 
@@ -29,15 +32,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "packages")]
 
 from core.config import LANGUAGES  # noqa: E402
-from station.store import Station  # noqa: E402
-from station.web import READ_IT, make_app  # noqa: E402
+from station.store import Station, private_folder  # noqa: E402
+from station.web import READ_IT, decide, make_app  # noqa: E402
 from validator.scheduler import Scheduler  # noqa: E402
 
 
-def open_all() -> tuple[Station, Scheduler]:
+def open_all(open_doors: bool = False) -> tuple[Station, Scheduler]:
     folder = Path(os.environ.get("REGENESYS_APP_DATA", Path.home() / "regenesys-private" / "app"))
     station = Station(folder / "station")
-    return station, Scheduler(folder / "validator", station)
+    return station, Scheduler(folder / "validator", station, open_doors=open_doors)
 
 
 def keep_ticking(scheduler: Scheduler, stop: threading.Event, every: float = 1.5) -> None:
@@ -74,16 +77,38 @@ def join_subnet(station: Station, network: str, netuid: int, host: str, port: in
     chain = connect(network, netuid)
     subnet = Watcher(lambda: read(chain, netuid), every=5 if network == "local" else 60)
     app = make_miner_app(station, subnet, Nonces(station.folder / "nonces.sqlite"), set(validators), station_key(station))
-    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, access_log=False, server_header=False))
+    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, access_log=False, server_header=False, limit_concurrency=64))
     threading.Thread(target=server.run, daemon=True).start()
     return lambda hotkey: earned_by(subnet, hotkey)
+
+
+def on_the_server(p, a) -> None:
+    """The same commands, asked of the hosted app."""
+    import httpx
+
+    def ask(method: str, path: str, **k):
+        r = httpx.request(method, a.base + "/api/owner/" + path, headers={"Authorization": "Bearer " + os.environ["OWNER_KEY"]}, timeout=30, **k)
+        if r.status_code != 200:
+            p.exit(1, f"The server said {r.status_code}: {r.text[:200]}\n")
+        return r
+    if a.cmd == "invite":
+        body = {k: getattr(a, k) for k in ("label", "speak", "listen", "languages", "gold")} | ({"read_aloud": True} if a.read_aloud else {})
+        print(f"{a.label}: {a.base}/app#{ask('POST', 'invite', json=body).json()['key']}\nSend it to this person only. It can't be shown again.")
+    elif a.cmd == "review":
+        ask("POST", "review", json={"clip": a.clip, "keep": a.then == "keep"})
+    else:
+        folder = a.save and private_folder(a.save)
+        for c in ask("GET", "reports").json()["reports"]:
+            if folder:
+                (folder / f"{c['clip']}.flac").write_bytes(ask("GET", f"sound/{c['clip']}").content)
+            print(f"{c['clip']}  {c['language']}  reports: {c['reports']}")
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("invite")
-    i.add_argument("label", help="for your eyes only, stored privately")
+    i.add_argument("label", help="printed beside the link so you know whose it is. It isn't saved")
     i.add_argument("--speak", action="store_true")
     i.add_argument("--listen", action="store_true")
     i.add_argument("--languages", nargs="+", required=True, choices=sorted(LANGUAGES))
@@ -96,31 +121,35 @@ def main() -> None:
     v.add_argument("--host", default="127.0.0.1")
     v.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
     v.add_argument("--drafts", action="store_true", help="also show unchecked translations. Never with real people")
+    v.add_argument("--open", action="store_true", help="let anyone start without an invitation")
     v.add_argument("--network", default="local")
     v.add_argument("--netuid", type=int, help="join a subnet instead of running rounds in this program")
     v.add_argument("--miner-host", default="127.0.0.1", help="the address you published on the chain")
     v.add_argument("--miner-port", type=int, default=8091)
     v.add_argument("--validator", action="append", default=[], metavar="HOTKEY",
                    help="who may ask your people for recordings. Needed with --netuid, and can be repeated")
+    r, w = sub.add_parser("reports"), sub.add_parser("review")
+    w.add_argument("clip")
+    w.add_argument("then", choices=["keep", "remove"])
+    for x in (r, w):
+        x.add_argument("--server", action="store_true", help="on the server at --base. Needs OWNER_KEY")
+        x.add_argument("--base", default="http://localhost:8000")
+    r.add_argument("--save", type=Path, help="with --server: put the recordings in this folder, outside the repo, so you can hear them")
     sub.add_parser("status")
     sub.add_parser("certificate")
     sub.add_parser("shareable").add_argument("use", choices=["public_demo", "research"])
     a = p.parse_args()
+    if a.cmd == "serve" and a.netuid is not None and a.open:
+        p.error("--open is for the app by itself. On a subnet everyone needs their own hotkey")
     if a.cmd == "serve" and a.netuid is not None and not a.validator:
         p.error("Name the validators you trust with people's voices: --validator HOTKEY")
     if a.cmd == "invite" and a.gold and (a.listen or not a.speak):
         p.error("--gold is for people who only speak")
     if a.cmd == "invite" and a.gold and a.hotkey:
         p.error("On a subnet the validator decides that: python -m validator gold HOTKEY")
-    if a.cmd == "invite" and a.server:
-        import httpx
-        r = httpx.post(a.base + "/api/owner/invite", headers={"Authorization": "Bearer " + os.environ["OWNER_KEY"]}, timeout=30,
-                       json={k: getattr(a, k) for k in ("label", "speak", "listen", "languages", "gold", "read_aloud")})
-        if r.status_code != 200:
-            p.exit(1, f"The server said {r.status_code}: {r.text[:200]}\n")
-        print(f"{a.label}: {a.base}/app#{r.json()['key']}\nSend it to this person only. It can't be shown again.")
-        return
-    station, scheduler = open_all()
+    if getattr(a, "server", False):
+        return on_the_server(p, a)
+    station, scheduler = open_all(a.cmd == "serve" and a.open)
     if a.cmd == "invite":
         if station.must_be_read_to(a.languages) and not a.read_aloud:
             p.error(READ_IT)
@@ -128,6 +157,11 @@ def main() -> None:
         if a.gold:
             scheduler.trust_as_gold(station.id_of(token))
         print(f"{a.label}: {a.base}/app#{token}\nSend it to this person only. It can't be shown again.")
+    elif a.cmd == "reports":
+        for c in scheduler.reported():
+            print(f"{c['clip']}  {c['language']}  reports: {c['reports']}  {scheduler.sound(c['clip'])}")
+    elif a.cmd == "review":
+        decide(station, scheduler, a.clip, a.then == "keep")
     elif a.cmd == "status":
         print(json.dumps(scheduler.summary() | {"recorded_again_because": station.redo_reasons()}, indent=1))
     elif a.cmd == "certificate":
@@ -142,7 +176,8 @@ def main() -> None:
             threading.Thread(target=keep_ticking, args=(scheduler, stop), daemon=True).start()
         else:
             earned = join_subnet(station, a.network, a.netuid, a.miner_host, a.miner_port, a.validator)
-        uvicorn.run(make_app(station, os.environ.get("PAY_NOTE", ""), a.drafts, earned_by=earned), host=a.host, port=a.port,
+        uvicorn.run(make_app(station, os.environ.get("PAY_NOTE", ""), a.drafts, earned_by=earned, open_doors=a.open,
+                             scheduler=scheduler if a.netuid is None else None), host=a.host, port=a.port,
                     access_log=False, server_header=False)
         stop.set()
 

@@ -1,7 +1,16 @@
 import { m, type Screen } from './words'
 
 // The link key sits after the # in the address, so it never reaches a server log.
-export const key = location.hash.slice(1)
+// Someone who started by themselves has theirs kept on this phone too, so they can come back without it.
+const saved = () => { try { return localStorage.getItem('me') ?? '' } catch { return '' } }
+export const key = location.hash.slice(1) || saved()
+export const cameBack = !location.hash && !!key
+export function forget() { try { localStorage.removeItem('me') } catch { /* nothing was kept */ } }
+/** Opens the app again from the top, as this person, or as nobody yet. */
+export function enter(place: string, who = '') {
+  try { if (who) localStorage.setItem('me', who) } catch { /* private window: the address still holds the key */ }
+  history.replaceState(null, '', '/app' + place + (who && '#' + who)); location.reload()
+}
 
 export type Task = { task_id: string; language: string; pictures: string[] }
 export type SpeakTask = Task & { target: number; min_s: number; max_s: number }
@@ -14,7 +23,10 @@ export type State = {
   languages: string[]
   language_names: Record<string, string>
   pay_note: string
-  // These four are missing while the server is a version behind the site
+  // The rest of these are missing while the server is a version behind the site
+  joined?: boolean
+  tells?: boolean
+  version?: string
   on_subnet?: boolean
   earned?: number | null
   choices?: Choices
@@ -25,6 +37,9 @@ export type State = {
   speak?: Work<SpeakTask>
   listen?: Work<Task>
 }
+
+export type Doors = { open: boolean; name: string; language_names: Record<string, string> }
+export type Mine = { clip: string; language: string; at: number | null; picture: string; status: string; heard: number; found: number }
 
 /** The server understood us and said no. Its message is safe to show. */
 export class Refused extends Error {
@@ -76,6 +91,10 @@ export const getState = async (seen = ''): Promise<State | null> => {
   const s = await call('state' + (seen && '?seen=' + seen), {}, SOON_MS, json)
   return s.same ? null : s
 }
+export const getDoors = (): Promise<Doors> => call('open', {}, SOON_MS, json)
+export const getMine = (): Promise<{ clips: Mine[] }> => call('mine', {}, SOON_MS, json)
+export const join = (languages: string[]): Promise<{ key: string }> =>
+  call('join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ languages }) }, SOON_MS, json, 1)
 export const post = (path: string, body: object = {}): Promise<Done> =>
   call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, SOON_MS, json)
 export const sendClip = (task: string, sound: Blob): Promise<Done> =>

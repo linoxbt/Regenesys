@@ -27,6 +27,8 @@ The most important part. It has to mean the same as the English.
 | May we play your recordings on our website and in our video? | 我们可以在网站和视频中播放您的录音吗？ | |
 | May we share your recordings with language researchers? | 我们可以把您的录音分享给语言研究人员吗？ | |
 | Start | 开始 | |
+| This is an early test, and there's no pay yet. | 这是早期测试，目前还没有报酬。 | |
+| We record your voice. Anyone using the app may hear it. | 我们会录下您的声音。使用本应用的任何人都可能听到。 | |
 
 ## 2. The rest of the app
 
@@ -123,6 +125,32 @@ The most important part. It has to mean the same as the English.
 | That one came too late to count. | 这一条来得太晚，不计入。 | |
 | My choices | 我的选择 | |
 | Save | 保存 | |
+| Choose another language | 选择其他语言 | |
+| Copy my private link | 复制我的私人链接 | |
+| For example, it's abusive, or it gives away something private. | 例如，内容有辱骂，或泄露了隐私。 | |
+| Heard by {0}. {1} found your picture. | {0} 人听过，{1} 人找到了您的图片。 | |
+| Invite someone to listen | 邀请别人来听 | |
+| It counts. | 有效。 | |
+| It didn't count this time. | 这次没有计入。 | |
+| It opens your page on another phone. Don't share it. | 它可以在另一部手机上打开您的页面。请不要分享。 | |
+| It sounds like a recording we already have. | 它听起来像我们已有的一段录音。 | |
+| Languages you speak | 您会说的语言 | |
+| Link copied | 链接已复制 | |
+| My recordings | 我的录音 | |
+| Nothing here yet. | 这里还没有内容。 | |
+| Nothing to hear yet | 还没有可听的录音 | |
+| Report | 举报 | |
+| Report this recording? | 要举报这段录音吗？ | |
+| Start again | 重新开始 | |
+| Thank you. Nobody else will hear it until we've checked it. | 谢谢。在我们检查之前，不会再有人听到它。 | |
+| That's plenty for now | 现在已经足够了 | |
+| Too many people are joining right now. Please try again in an hour. | 现在加入的人太多。请一小时后再试。 | |
+| Waiting for listeners | 正在等待听众 | |
+| We couldn't use this one. | 这段录音我们无法使用。 | |
+| Which language do you speak? | 您说哪种语言？ | |
+| Yes, report it | 是，举报 | |
+| You get more pictures once people have listened to these. | 等大家听过这些之后，您会得到更多图片。 | |
+| You need an invitation to take part. | 您需要邀请才能参加。 | |
 
 ## 3. The website
 
@@ -159,6 +187,7 @@ The most important part. It has to mean the same as the English.
 | Most tricks don't pay | 大多数花招赚不到钱 | |
 | Honest work | 诚实参与 | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | 用您的语言描述一张图片。如果陌生人能找到它，您的声音就算数。 | |
+| Describe a picture in your language. If strangers can find it, your voice counts. Testnet rewards have no cash value. | 用您的语言描述一张图片。如果陌生人能找到它，您的声音就算数。测试网奖励没有现金价值。 | |
 | home | 首页 | |
 | Main | 主导航 | |
 | Menu | 菜单 | |
@@ -236,7 +265,7 @@ The most important part. It has to mean the same as the English.
 | Example figures, not measurements | 示例数字，不是测量结果 | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | 这是测试网的计划，那里的奖励没有现金价值。没有人赚到的部分会被销毁，我们不会留下。 | |
 | The votes are enough to redo the sums and check who should have been paid. | 只凭这些投票就能重新计算，查出谁应该得到报酬。 | |
-| We attacked our own system {0} ways. Here are eight of them, next to honest work. | 我们用 {0} 种方法攻击了自己的系统。这里是其中八种，与诚实参与对比。 | |
+| We attacked our own system {0} ways. Here are nine of them, next to honest work. | 我们用 {0} 种方法攻击了自己的系统。这里是其中九种，与诚实参与对比。 | |
 | Random listeners | 随机听者 | |
 | You can't choose who hears you. | 您无法选择谁来听。 | |
 | Known answers | 已知答案 | |
@@ -251,6 +280,7 @@ The most important part. It has to mean the same as the English.
 | Saying "picture two" | 说“第二张图” | |
 | Mumbling | 含糊嘟囔 | |
 | Clicking at random | 随便乱点 | |
+| Getting careless later | 后来开始敷衍 | |
 | A lucky code word | 碰巧管用的暗号 | |
 | Over our {0}% limit | 超过我们 {0}% 的上限 | |
 | A machine voice | 机器声音 | |
@@ -303,6 +333,15 @@ The most important part. It has to mean the same as the English.
 | Could someone use a machine voice? | 有人会用机器声音吗？ | |
 | Yes. If strangers understand it, it passes, and we can't detect it yet. | 会。如果陌生人听得懂，它就会通过，而我们还无法识别。 | |
 | Try it with someone who speaks your language | 找一个会说您语言的人一起试试 | |
+| Start speaking | 开始说话 | |
+| Try a practice round | 试玩一轮练习 | |
+| Practice | 练习 | |
+| Early test, with no pay yet. Testnet rewards have no cash value. | 早期测试，目前没有报酬。测试网奖励没有现金价值。 | |
+| Pick one and start. You can speak, listen or do both. | 选一种就可以开始。您可以说、听，或两样都做。 | |
+| Adults only. | 仅限成年人。 | |
+| Open to anyone 18 or older | 面向所有年满 18 岁的人 | |
+| Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon 语、豪萨语、约鲁巴语、伊博语、法语、西班牙语、普通话和韩语。只有在我们测量到人比 AI 听得更懂之后，一种语言才会有报酬。 | |
+| Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | 可以，只要您年满 18 岁。选择您的语言就能开始。目前还没有报酬。 | |
 
 ## 4. Names of languages
 

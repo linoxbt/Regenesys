@@ -20,9 +20,10 @@ from core.protocol import (MAX_REQUEST, MAX_SOUND, GiveTask, Health, Left, Liste
                            Withdraw)
 from validator.scheduler import Unreachable
 
-REST_S = 15             # how long a station that failed is left alone
+REST_S = 15             # how long a station that failed is left alone. Doubles each time, up to 16 times this
+SLOW_S = 3              # a short reply slower than this counts as a failure, or a few slow stations would hold up everybody
 TIMEOUT = httpx.Timeout(8, connect=3)
-LONGEST_S = 20          # for a whole reply, however slowly it drips in
+LONGEST_S = 10          # for a whole reply, however slowly it drips in
 
 
 class Miners:
@@ -33,6 +34,7 @@ class Miners:
         self.http = http or httpx.Client(timeout=TIMEOUT, trust_env=False, follow_redirects=False,
                                          limits=httpx.Limits(max_connections=32))
         self.resting: dict[str, float] = {}
+        self.failed: dict[str, int] = {}
 
     # ------------------------------------------------------------ the wire
 
@@ -53,7 +55,10 @@ class Miners:
         if member.key is None:
             logging.info("%s hasn't published a key, so nothing is sent there", address)
             raise Unreachable(hotkey)
-        box, half = seal.ask(member.key)
+        try:
+            box, half = seal.ask(member.key)
+        except seal.NotSealed:
+            raise Unreachable(hotkey) from None
         path += ("&" if "?" in path else "?") + "key=" + half
         raw = box.seal_request(body.model_dump_json().encode()) if body else b""
         headers = auth.sign(self.key, method, path, raw, hotkey) | {"Content-Type": "application/octet-stream"}
@@ -65,17 +70,25 @@ class Miners:
                 for chunk in r.iter_raw():      # never unpacked, so a small reply can't grow into a huge one
                     out += chunk
                     if len(out) > limit + seal.OVERHEAD or time.monotonic() - started > LONGEST_S:
-                        self.resting[address] = self.now() + REST_S
+                        self._rest(address)
                         raise Unreachable(hotkey)
         except httpx.HTTPError as e:
-            self.resting[address] = self.now() + REST_S
+            self._rest(address)
             logging.info("%s didn't answer: %s", address, type(e).__name__)
             raise Unreachable(hotkey) from None
+        if limit < MAX_SOUND and not body and time.monotonic() - started > SLOW_S:
+            self._rest(address)         # what it said still counts
+        else:
+            self.failed.pop(address, None)
         try:
             return r.status_code, box.open_reply(r.status_code, bytes(out))
         except seal.NotSealed:          # not from the station the chain named, or it refused before opening ours
             logging.info("%s answered %s, and it wasn't sealed for us", address, r.status_code)
             raise Unreachable(hotkey) from None
+
+    def _rest(self, address: str) -> None:
+        n = self.failed[address] = self.failed.get(address, 0) + 1
+        self.resting[address] = self.now() + REST_S * 2 ** min(n - 1, 4)
 
     def _read(self, hotkey: str, path: str, kind: type[BaseModel]):
         status, out = self._ask(hotkey, "GET", path)
@@ -98,8 +111,11 @@ class Miners:
                 h = self._read(hotkey, "/v1/health", Health)
             except Unreachable:
                 return None
+            except Exception:
+                logging.exception("One station couldn't be read, so it's left out this time")
+                return None
             member = self.subnet.get().members.get(hotkey)
-            if not h.here or h.seen_s_ago is None or member is None:
+            if not h.here or h.seen_s_ago is None or not h.languages or not h.roles or member is None:
                 return None
             return {"person": hotkey, "roles": h.roles, "languages": h.languages, "last_seen": self.now() - h.seen_s_ago,
                     "owner": member.coldkey}

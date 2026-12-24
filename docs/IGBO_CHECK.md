@@ -27,6 +27,8 @@ The most important part. It has to mean the same as the English.
 | May we play your recordings on our website and in our video? | Ànyị nwere ike ịkpọ olu gị na webụsaịtị anyị na vidiyo anyị? | |
 | May we share your recordings with language researchers? | Ànyị nwere ike ịkekọrịta olu gị na ndị nchọcha asụsụ? | |
 | Start | Malite | |
+| This is an early test, and there's no pay yet. | Nke a bụ nnwale mbido, enwebeghịkwa ịkwụ ụgwọ. | |
+| We record your voice. Anyone using the app may hear it. | Anyị na-edekọ olu gị. Onye ọ bụla na-eji ngwa a nwere ike ịnụ ya. | |
 
 ## 2. The rest of the app
 
@@ -123,6 +125,32 @@ The most important part. It has to mean the same as the English.
 | That one came too late to count. | Nke ahụ bịara n'azụ oge, agụghị ya. | |
 | My choices | Nhọrọ m | |
 | Save | Chekwaa | |
+| Choose another language | Họrọ asụsụ ọzọ | |
+| Copy my private link | Detuo njikọ nzuzo m | |
+| For example, it's abusive, or it gives away something private. | Dịka ọmụmaatụ, ọ na-akparị mmadụ, ma ọ bụ ọ na-ekpughe ihe nzuzo. | |
+| Heard by {0}. {1} found your picture. | Mmadụ {0} nụrụ ya. {1} chọtara foto gị. | |
+| Invite someone to listen | Kpọọ onye ga-ege ntị | |
+| It counts. | Agụrụ ya. | |
+| It didn't count this time. | Agụghị ya ugbu a. | |
+| It opens your page on another phone. Don't share it. | Ọ na-emepe ibe gị na fon ọzọ. Enyela onye ọ bụla ya. | |
+| It sounds like a recording we already have. | Ọ dị ka ndekọ anyị nwere mbụ. | |
+| Languages you speak | Asụsụ ndị ị na-asụ | |
+| Link copied | Edetuola njikọ | |
+| My recordings | Ndekọ m | |
+| Nothing here yet. | Enwebeghị ihe ebe a. | |
+| Nothing to hear yet | Enwebeghị ihe a ga-anụ | |
+| Report | Kpesaa ya | |
+| Report this recording? | Ị chọrọ ikpesa ndekọ a? | |
+| Start again | Malite ọzọ | |
+| Thank you. Nobody else will hear it until we've checked it. | Daalụ. Onye ọzọ agaghị anụ ya ruo mgbe anyị lebara ya anya. | |
+| That's plenty for now | Nke a zuru ugbu a | |
+| Too many people are joining right now. Please try again in an hour. | Ọtụtụ mmadụ na-abanye ugbu a. Biko nwaa ọzọ n'otu awa. | |
+| Waiting for listeners | Na-eche ndị ga-ege ntị | |
+| We couldn't use this one. | Anyị enweghị ike iji nke a. | |
+| Which language do you speak? | Kedu asụsụ ị na-asụ? | |
+| Yes, report it | Ee, kpesaa ya | |
+| You get more pictures once people have listened to these. | Ị ga-enweta foto ndị ọzọ mgbe ndị mmadụ gechara ndị a. | |
+| You need an invitation to take part. | Ị chọrọ ọkpụkpọ òkù iji sonye. | |
 
 ## 3. The website
 
@@ -159,6 +187,7 @@ The most important part. It has to mean the same as the English.
 | Most tricks don't pay | Ọtụtụ aghụghọ anaghị akwụ ụgwọ | |
 | Honest work | Ọrụ eziokwu | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Jiri asụsụ gị kọwaa foto. Ọ bụrụ na ndị ị na-amaghị achọta ya, olu gị bara uru. | |
+| Describe a picture in your language. If strangers can find it, your voice counts. Testnet rewards have no cash value. | Jiri asụsụ gị kọwaa foto. Ọ bụrụ na ndị ị na-amaghị achọta ya, olu gị bara uru. Ụgwọ ọrụ testnet enweghị uru ego. | |
 | home | ụlọ | |
 | Main | Isi | |
 | Menu | Ndepụta | |
@@ -236,7 +265,7 @@ The most important part. It has to mean the same as the English.
 | Example figures, not measurements | Ọnụọgụ ihe atụ, ọ bụghị ihe a tụrụ | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Nke a bụ atụmatụ maka testnet, ebe ụgwọ ọrụ enweghị uru ego. Ihe onye ọ bụla enwetaghị ka a na-ere ọkụ, anyị anaghị edebe ya. | |
 | The votes are enough to redo the sums and check who should have been paid. | Votu ndị ahụ zuru iji gbakọọ ọzọ ma hụ onye kwesịrị ịnata ụgwọ. | |
-| We attacked our own system {0} ways. Here are eight of them, next to honest work. | Anyị jiri ụzọ {0} wakpo usoro anke anyị. Lee asatọ n'ime ha, n'akụkụ ọrụ eziokwu. | |
+| We attacked our own system {0} ways. Here are nine of them, next to honest work. | Anyị jiri ụzọ {0} wakpo usoro anke anyị. Lee itoolu n'ime ha, n'akụkụ ọrụ eziokwu. | |
 | Random listeners | Ndị na-ege ntị a họọrọ na-enweghị usoro | |
 | You can't choose who hears you. | Ị gaghị ahọrọli onye ga-anụ gị. | |
 | Known answers | Azịza a maara | |
@@ -251,6 +280,7 @@ The most important part. It has to mean the same as the English.
 | Saying "picture two" | Ikwu “foto nke abụọ” | |
 | Mumbling | Ntamu | |
 | Clicking at random | Ịpị na-enweghị usoro | |
+| Getting careless later | Ileghara ọrụ anya ka e mesịrị | |
 | A lucky code word | Okwu nzuzo nwere ihu ọma | |
 | Over our {0}% limit | Karịrị oke {0}% anyị | |
 | A machine voice | Olu igwe | |
@@ -303,6 +333,15 @@ The most important part. It has to mean the same as the English.
 | Could someone use a machine voice? | Onye nwere ike iji olu igwe? | |
 | Yes. If strangers understand it, it passes, and we can't detect it yet. | Ee. Ọ bụrụ na ndị ị na-amaghị ghọtara ya, ọ na-agafe, anyị amatabeghịkwa ya. | |
 | Try it with someone who speaks your language | Nwaa ya na onye na-asụ asụsụ gị | |
+| Start speaking | Malite ikwu okwu | |
+| Try a practice round | Nwaa egwuregwu mmụta | |
+| Practice | Mmụta | |
+| Early test, with no pay yet. Testnet rewards have no cash value. | Nnwale mbido, enwebeghị ịkwụ ụgwọ. Ụgwọ ọrụ testnet enweghị uru ego. | |
+| Pick one and start. You can speak, listen or do both. | Họrọ otu malite. Ị nwere ike ikwu okwu, gee ntị ma ọ bụ mee ha abụọ. | |
+| Adults only. | Naanị ndị toro eto. | |
+| Open to anyone 18 or older | Ọ ghere oghe nye onye ọ bụla gbara afọ 18 ma ọ bụ karịa | |
+| Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin na Korean. Asụsụ na-akwụ ụgwọ naanị mgbe anyị tụrụ na ndị mmadụ ka AI mma na ya. | |
+| Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Ee, ma ọ bụrụ na ị gbara afọ 18 ma ọ bụ karịa. Họrọ asụsụ gị malite. Enwebeghị ịkwụ ụgwọ. | |
 
 ## 4. Names of languages
 

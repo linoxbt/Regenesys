@@ -92,6 +92,12 @@ def test_no_english_is_typed_straight_into_a_screen():
         assert re.findall(r">[^<>{}=()]*[a-z]{3,}[^<>{}=()]*</", code) == [], f
 
 
+def test_the_app_names_the_wording_it_shows():
+    """The server refuses consent to words the page didn't show, so the two have to agree."""
+    from core.config import CONSENT_VERSION, SUBNET_CONSENT_VERSION
+    assert f"WORDING = {{ open: '{CONSENT_VERSION}', subnet: '{SUBNET_CONSENT_VERSION}' }}" in (SRC / "App.tsx").read_text()
+
+
 @each
 def test_check_sheets_match_the_app(code):
     assert check_sheets.path(code).read_text() == check_sheets.sheet(code), "run python scripts/check_sheets.py"

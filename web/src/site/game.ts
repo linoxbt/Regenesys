@@ -20,6 +20,7 @@ export function game(root: HTMLElement, tape?: Tape) {
   let asked = 0
   const micOff = () => { asked++; mic?.getTracks().forEach(t => t.stop()); mic = null; unwatch() }
   addEventListener('pagehide', micOff)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) micOff() })
 
   /** Every string here is ours, so it's safe as HTML. */
   function show(html: string) {

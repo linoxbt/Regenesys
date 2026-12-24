@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Offline, pause, post, Refused, sendClip, type SpeakTask } from './api'
-import { drop, keep, kept } from './outbox'
+import { drop, inHand, keep, kept } from './outbox'
 import { BARS, level, unwatch, watch } from './sound'
 import { Big, Display, Icon, picture, Pictures, Player, Problem, Quiet, Small, smoothly, Title } from './ui'
 import { Wave } from './wave'
@@ -9,7 +9,7 @@ import { m, t } from './words'
 const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']
 const SPARE_S = 0.3    // encoders drop a little at the ends, and the server measures what's left
 const TAP_MS = 400      // shorter than this is a tap, which records until the next tap
-let mic: MediaStream | null = null, asked = 0
+let mic: MediaStream | null = null, asked = 0, allowed = false     // allowed once on this page, so it can open again without asking
 
 export function micOff() {
   asked++                 // a permission given after they've left turns nothing on
@@ -30,34 +30,48 @@ async function micOn() {
       : m('We couldn\'t open the microphone. Close other apps that use it and try again.'))
   }
   if (mine !== asked) return got.getTracks().forEach(t => t.stop())
-  mic = got
+  mic = got; allowed = true
   watch(mic)
 }
 
+const fresh = (): Step => ({ is: allowed ? 'ready' : 'mic' })
 type Step = { is: 'loading' | 'mic' | 'ready' | 'recording' } | { is: 'review'; sound: Blob } | { is: 'sending'; problem: string; saved: boolean }
 
 export function Speak({ task, language, done, next }: { task: SpeakTask; language: string; done: number; next: (late?: boolean) => void }) {
   const [step, setStep] = useState<Step>({ is: 'loading' })
   const [problem, setProblem] = useState(''), [secs, setSecs] = useState(0), [heard, setHeard] = useState(false)
   const rec = useRef<MediaRecorder | null>(null), pressed = useRef(0), alive = useRef(true)
-  const [busy, setBusy] = useState(false), sending = useRef(false), touched = useRef(0)
+  const [busy, setBusy] = useState(false), [listening, setListening] = useState(!!mic?.active), sending = useRef(false), touched = useRef(0)
   const levels = useRef<number[]>([]), began = useRef(0), box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     alive.current = true
     kept(task.task_id).then(k => {
       if (!alive.current) return
-      if (!k) setStep({ is: mic?.active ? 'ready' : 'mic' })
+      if (!k) setStep(fresh())
       else if (k.sent) send(new Blob([k.sound], { type: k.type }))
       else setStep({ is: 'review', sound: new Blob([k.sound], { type: k.type }) })
     })
     return () => { alive.current = false; if (rec.current?.state === 'recording') rec.current.stop() }
   }, [])
 
+  /** The microphone is on only while this screen is ready to record. Not while they listen back, wait, or look at something else. */
+  useEffect(() => {
+    if (step.is === 'recording') return
+    if (step.is !== 'ready') { micOff(); setListening(false); return }
+    const open = () => { if (!document.hidden) micOn().then(() => { if (alive.current) setListening(!!mic?.active) }, e => { if (alive.current) { setProblem(e.message); setStep({ is: 'mic' }) } }) }
+    const seen = () => document.hidden ? setListening(false) : open()
+    open()
+    document.addEventListener('visibilitychange', seen)
+    return () => document.removeEventListener('visibilitychange', seen)
+  }, [step.is])
+
   function begin() {
-    if (!mic?.active) { setStep({ is: 'mic' }); return }
+    if (!mic?.active) return
     const type = TYPES.find(t => MediaRecorder.isTypeSupported(t)), parts: Blob[] = [], from = Date.now()
-    const r = new MediaRecorder(mic, { ...(type && { mimeType: type }), audioBitsPerSecond: 48000 })
+    let r: MediaRecorder
+    try { r = new MediaRecorder(mic, { ...(type && { mimeType: type }), audioBitsPerSecond: 48000 }); r.start(500) }
+    catch { micOff(); setProblem(m('We couldn\'t open the microphone. Close other apps that use it and try again.')); setStep({ is: 'mic' }); return }
     const clock = setInterval(() => {
       const s = (Date.now() - from) / 1000
       setSecs(s)
@@ -66,17 +80,16 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
     r.ondataavailable = e => { if (e.data.size) parts.push(e.data) }
     r.onstop = () => {
       clearInterval(clock)
+      const long = Date.now() - from >= (task.min_s + SPARE_S) * 1000, sound = new Blob(parts, { type: r.mimeType })
+      if (long) keep(task.task_id, sound, false)      // so a closed page or the Back button doesn't lose it
       if (!alive.current) return
-      if (Date.now() - from < (task.min_s + SPARE_S) * 1000) {
+      if (!long) {
         setProblem(m('Too short. Speak for at least {0} seconds.').replace('{0}', String(task.min_s)))
         setStep({ is: 'ready' })
         return
       }
-      const sound = new Blob(parts, { type: r.mimeType })
-      keep(task.task_id, sound, false)      // so a closed page doesn't lose it
       setHeard(false); smoothly(() => setStep({ is: 'review', sound }))
     }
-    r.start(500)
     rec.current = r; levels.current = []; began.current = from
     setSecs(0); setProblem(''); setStep({ is: 'recording' })
   }
@@ -98,7 +111,10 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
 
   async function send(sound: Blob) {
     if (sending.current) return
-    sending.current = true
+    sending.current = true; inHand.add(task.task_id)
+    try { await trySending(sound) } finally { inHand.delete(task.task_id) }
+  }
+  async function trySending(sound: Blob) {
     setProblem(''); setStep({ is: 'sending', problem: '', saved: true })
     const saved = await keep(task.task_id, sound, true)
     for (let wait = 1500; alive.current; wait = Math.min(wait * 1.6, 15000)) {
@@ -112,7 +128,7 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
           sending.current = false
           setProblem((e as Error).message)
           // Only the server saying "record it again" throws a recording away. After any other no, it's still here to send.
-          if (e instanceof Refused && e.recordAgain) { await drop(task.task_id); setStep({ is: mic?.active ? 'ready' : 'mic' }) }
+          if (e instanceof Refused && e.recordAgain) { await drop(task.task_id); setStep(fresh()) }
           else setStep({ is: 'review', sound })
           return
         }
@@ -125,7 +141,7 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
   function again(reason: string) {
     drop(task.task_id)
     setProblem('')
-    smoothly(() => setStep({ is: mic?.active ? 'ready' : 'mic' }))
+    smoothly(() => setStep(fresh()))
     post('redo', { task_id: task.task_id, reason }).catch(() => undefined)
   }
   function skip() {
@@ -165,12 +181,12 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
     <Pictures svgs={task.pictures} target={task.target} />
     <div className="deck">
       <Dial problem={problem} min={task.min_s} max={task.max_s} levels={levels.current} voice={live ? voice : () => null} live={live} />
-      <Big look="main" className={`min-h-20 touch-none select-none ${live ? 'key-down key-live' : ''}`} aria-pressed={live}
+      <Big look="main" className={`min-h-20 touch-none select-none ${live ? 'key-down key-live' : ''}`} aria-pressed={live} disabled={!live && !listening}
         onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); down() }} onPointerUp={up} onPointerCancel={up}
         onContextMenu={e => e.preventDefault()}
         onKeyDown={e => { if (e.repeat) e.preventDefault() }} onClick={press}>
         <Icon is={live ? 'stop' : 'record'} />
-        {!live ? t('Hold and speak') : secs < task.min_s + SPARE_S ? t('{0} s. Keep going', Math.floor(secs)) : t('{0} s. Let go to finish', Math.floor(secs))}
+        {!live ? listening ? t('Hold and speak') : t('Loading…') : secs < task.min_s + SPARE_S ? t('{0} s. Keep going', Math.floor(secs)) : t('{0} s. Let go to finish', Math.floor(secs))}
       </Big>
     </div>
     {!live && <div className="flex items-center justify-between gap-4 text-base"><span className="whitespace-nowrap font-medium">{t('{0} sent', done)}</span>

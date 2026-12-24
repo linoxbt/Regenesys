@@ -12,10 +12,11 @@ export const NAME = /^NAME = "(.+)"/m.exec(read('packages/core/config.py'))![1]
 const HOME = process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : ''
 
 const PAGES = [
-  { path: '/', name: 'Home' }, { path: '/how', name: 'How it works' }, { path: '/play', name: 'Play' },
-  { path: '/cheat', name: 'Try to cheat' }, { path: '/run', name: 'See a run' }, { path: '/results', name: 'Results' },
+  { path: '/', name: 'Home' }, { path: '/how', name: 'How it works' }, { path: '/play', name: 'Practice' },
 ]
-const SMALL = [{ path: '/limits', name: 'Limits' }, { path: '/privacy', name: 'Privacy' }, { path: '/app', name: 'I have an invite' }]
+// The evidence. It's for people who want to check us, so it stays out of the way of people who came to speak.
+const SMALL = [{ path: '/privacy', name: 'Privacy' }, { path: '/results', name: 'Results' }, { path: '/cheat', name: 'Try to cheat' }, { path: '/run', name: 'See a run' }, { path: '/limits', name: 'Limits' }]
+const START = '<a class="key key-main start" href="/app">Start speaking</a>'
 
 const here = (p: string, path: string) => p === path ? ' aria-current="page"' : ''
 const links = (pages: typeof PAGES, at: string) => pages.map(p => `<a href="${p.path}"${here(p.path, at)}>${p.name}</a>`).join('')
@@ -25,11 +26,12 @@ const top = (at: string) => `<a class="skip" href="#main">Skip to the page</a>
   <a class="brand" href="/" aria-label="${NAME}, home">${MARK}<span>${NAME}</span></a>
   <nav aria-label="Main">${links(PAGES.slice(1), at)}</nav>
   ${tongue(at)}
+  ${START}
   <button type="button" class="burger" aria-label="Open the menu" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false"><span class="lines" aria-hidden="true"></span></button>
 </header>
 <dialog id="menu" aria-label="Menu">
   <button type="button" class="burger close" aria-label="Close the menu"><span class="lines" aria-hidden="true"></span></button>
-  <nav aria-label="All pages"><div class="big">${links(PAGES, at)}</div><div class="little">${links(SMALL, at)}</div></nav>
+  <nav aria-label="All pages"><div class="big">${links(PAGES, at)}</div>${START}<div class="little">${links(SMALL, at)}</div></nav>
 </dialog>`
 
 const foot = (at: string) => `<footer class="foot"><div class="wrap">
@@ -67,6 +69,7 @@ const PICKS: [string, string, string][] = [       // the row in the results, its
   ['Saying "picture two"', 'Saying "picture two"', 'Everyone sees a different order.'],
   ['Mumbling to confuse AI', 'Mumbling', 'Only people judge, and they can\'t follow it.'],
   ['Listener clicking at random', 'Clicking at random', 'Some clips have known answers. Guessers stop counting.'],
+  ['Listener with a long honest past, then clicks at random', 'Getting careless later', 'Only recent work counts, so old trust runs out. It takes a while.'],
   ['Secret code that strangers all take for the same picture, 30% friends', 'A lucky code word', 'Sometimes the code fits the right picture, and everyone agrees.'],
   ['A machine voice that says the right thing', 'A machine voice', 'If strangers understand it, it counts. We have no detector.'],
 ]
@@ -114,7 +117,7 @@ type Vote = { pick: number | null; language_ok: string }
 type Clip = { id: string; language: string; outcome: string; target: number; panel: Vote[]; audit: Vote[] | null; duration_ms: number; sha256: string }
 type Entry = { kind: string; epoch: number; simulated?: boolean; network: string; at: string; uids: Record<string, number>; hotkeys: Record<string, string>
   facts: { clips: Clip[]; burn: string; registered: string[] }; result: { clips: Record<string, string>; weights: Record<string, number>; speakers: Record<string, number>; listeners: Record<string, number> } }
-const RUN = '20261224T111234Z-local-simulated-hard'
+const RUN = '20261224T164650Z-local-simulated-hard'
 const files = readdirSync(new URL(`../evidence/runs/${RUN}/`, import.meta.url)).filter(f => f.endsWith('.json')).sort()
 const entries = files.map(f => JSON.parse(read(`evidence/runs/${RUN}/${f}`)) as Entry), start = entries[0]
 if (!start.simulated || start.network !== 'local') throw new Error('The page about the run says it was simulated on a private chain. Change its words first.')
@@ -131,7 +134,6 @@ const clips = epochs.flatMap(e => e.facts.clips.map(c => {
 const passes = clips.filter(x => x.passed).length
 const column = (x: typeof clips[0]) => x.c.panel.length ? x.c.panel.map(v => `<i${counts(x.c, v) ? ' class="yes"' : ''}></i>`).join('') : '<i class="none"></i>'
 const legend = () => `<p class="legend"><span><i class="yes"></i>Yes vote</span><span><i></i>No vote</span><span><i class="none"></i>Copy, not played</span></p>`
-const small = () => `<div class="board" role="img" aria-label="${clips.length} clips from scripted people, with five votes each. ${passes} passed.">${clips.map(x => `<span>${column(x)}</span>`).join('')}</div>${legend()}`
 const board = () => `<p class="state">${clips.length} clips, ${passes} passed</p>
 <div class="picked" aria-live="polite"><h2>Clip 1. ${clips[0].name}</h2><p>${clips[0].why}</p><p class="source">Said to be ${LANGUAGE[clips[0].c.language]}, ${Math.round(clips[0].c.duration_ms / 1000)} seconds</p></div>
 <div class="board" role="radiogroup" aria-label="Clips">${clips.map((x, n) => `<button type="button" role="radio" aria-checked="${n === 0}" tabindex="${n ? -1 : 0}" aria-label="Clip ${n + 1}, ${x.name.toLowerCase()}" data-name="Clip ${n + 1}. ${x.name}" data-why="${x.why}" data-more="Said to be ${LANGUAGE[x.c.language]}, ${Math.round(x.c.duration_ms / 1000)} seconds">${column(x)}</button>`).join('')}</div>${legend()}`
@@ -156,7 +158,12 @@ const lies = (JSON.parse(read('evidence/attacks/validator.json')) as { lies: { l
 const caught = () => `${lies.filter(l => l.caught).length} of ${lies.length}`
 const lieList = () => `<ul class="lies">${[...lies].sort((a, b) => +a.caught - +b.caught).map(l => `<li><i${l.caught ? ' class="yes"' : ''} aria-hidden="true"></i><span>${l.lie}</span><b>${l.caught ? 'Caught' : 'Missed'}</b></li>`).join('')}</ul>`
 
-const BLOCKS: Record<string, () => string> = { attacks, tricks, rates, 'all-attacks': allAttacks, languages, limits, listeners, speaker, votes, recorder, small, board, 'all-clips': allClips, split, accounts, about, caught, lies: lieList, 'how-many': () => String(sim.attacks.length),
+/** One tap from the home page to speaking. */
+const SPOKEN = [...read('packages/core/config.py').match(/^LANGUAGES = \{([\s\S]+?)\}/m)![1].matchAll(/"(\w+)": "(\w+)"/g)].map(m => [m[1], m[2]])
+const pick = () => `<ul class="pick">${SPOKEN.map(([code, english]) => { const l = LANGUAGES[code]
+  return `<li><a class="key key-plain" href="/app?speak=${code}"${l ? ` lang="${l.tag}" hreflang="${l.tag}"` : ''}>${l?.own ?? english}</a></li>` }).join('')}</ul>`
+
+const BLOCKS: Record<string, () => string> = { pick, attacks, tricks, rates, 'all-attacks': allAttacks, languages, limits, listeners, speaker, votes, recorder, board, 'all-clips': allClips, split, accounts, about, caught, 'lie-count': () => String(lies.length), lies: lieList, 'how-many': () => String(sim.attacks.length),
   'half-pct': () => pct(row('Secret code, 50% of listeners are friends').share_of_honest_pay) + ' to ' + pct(formula.attacks.find(a => a.attack === 'Secret code, 50% of listeners are friends, others press can\'t tell')!.share_of_honest_pay) + ' of honest pay' }
 
 export const site = (): Plugin => ({
@@ -167,7 +174,7 @@ export const site = (): Plugin => ({
     // Drafts in other languages say noindex themselves. They join the map once a native speaker has checked them
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nDisallow: /app\nDisallow: /test\n${HOME && `Sitemap: ${HOME}/sitemap.xml\n`}` })
     if (HOME) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES, ...SMALL].filter(p => p.path !== '/app').map(p => `<url><loc>${HOME}${p.path}</loc></url>`).join('')}</urlset>\n` })
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES, ...SMALL].map(p => `<url><loc>${HOME}${p.path}</loc></url>`).join('')}</urlset>\n` })
   },
   // The finished English pages, once more in each language
   writeBundle({ dir }) {

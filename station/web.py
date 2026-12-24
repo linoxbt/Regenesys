@@ -16,8 +16,8 @@ from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
 from core import audio, scenes
-from core.config import CHECKED_SCREENS, LANGUAGES, NAME, SCREENS
-from core.limits import Busy, SmallBodies, Uploads
+from core.config import CHECKED_SCREENS, CONSENT_VERSION, LANGUAGES, NAME, SCREENS, SUBNET_CONSENT_VERSION
+from core.limits import Arrivals, Busy, SmallBodies, Uploads, app_recording
 from core.protocol import Id, LanguageAnswer
 from station.store import NotAllowed, Station
 
@@ -35,6 +35,24 @@ class Agree(Body):
     public_demo: bool = False
     research: bool = False
     screen: Literal[SCREENS] = "en"     # the language they read all this in
+    version: str | None = None          # the wording their page showed. The pages and this server are updated separately
+
+
+class Choices(Body):
+    public_demo: bool
+    research: bool
+
+
+Languages = Annotated[list[Literal[tuple(LANGUAGES)]], Field(min_length=1, max_length=len(LANGUAGES))]
+
+
+class Join(Body):
+    languages: Languages
+
+
+class Review(Body):
+    clip: Id
+    keep: bool
 
 
 class Redo(Body):
@@ -57,7 +75,7 @@ class Invite(Body):
     label: Annotated[str, Field(min_length=1, max_length=80)]
     speak: bool = False
     listen: bool = False
-    languages: Annotated[list[Literal[tuple(LANGUAGES)]], Field(min_length=1, max_length=len(LANGUAGES))]
+    languages: Languages
     gold: bool = False
     read_aloud: bool = False        # the owner will read them the consent words, because nobody has recorded them yet
 
@@ -80,17 +98,25 @@ def bearer(authorization: Annotated[str, Header()] = "") -> str:
 Token = Annotated[str, Depends(bearer)]
 
 
+def decide(station: Station, scheduler, clip: str, keep: bool) -> None:
+    """The owner's word on a reported recording. Taking it down removes every copy."""
+    scheduler.review(clip, keep)
+    if not keep:
+        station.remove(clip)
+
+
 def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: Path | None = BUILT,
-             owner_key: str = "", trust_as_gold=None, earned_by=None) -> FastAPI:
+             owner_key: str = "", trust_as_gold=None, earned_by=None, scheduler=None, open_doors: bool = False) -> FastAPI:
     """`built` holds the pages. Pass None for a server that only answers the app, with the pages hosted elsewhere.
-    `earned_by` gives the tokens the chain holds for a hotkey, or None when we can't tell."""
+    `earned_by` gives the tokens the chain holds for a hotkey, or None when we can't tell.
+    `scheduler` is given when rounds come from this same process. It can say how a recording did, and take reports.
+    `open_doors` lets anyone start without an invitation."""
     if owner_key and len(owner_key) < 32:
         raise SystemExit("OWNER_KEY must be at least 32 characters.")
     screens = SCREENS if drafts else CHECKED_SCREENS
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    uploads = Uploads()
-    # The 20-clip test under /test has the same guard of its own.
-    app.add_middleware(SmallBodies, big=lambda path: path.startswith(("/api/clip/", "/test/")))
+    uploads, arrivals = Uploads(), Arrivals()
+    app.add_middleware(SmallBodies, big=app_recording)
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -121,6 +147,21 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     async def bad_request(_, e):
         return JSONResponse({"detail": "Something went wrong. Please reload the page."}, 400)
 
+    @app.get("/api/open")
+    def doors():
+        """For someone with no link yet."""
+        return {"open": open_doors, "name": NAME, "language_names": LANGUAGES}
+
+    @app.post("/api/join")
+    def join(request: Request, body: Join):
+        if not open_doors:
+            raise HTTPException(403, "You need an invitation to take part.")
+        try:                    # the visitor's address comes first
+            arrivals.one((request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()[:60])
+        except Busy:
+            return JSONResponse({"detail": "Too many people are joining right now. Please try again in an hour."}, 429, {"Retry-After": "3600"})
+        return {"key": station.join(body.languages)}
+
     @app.get("/api/state")
     def state(token: Token, seen: str = ""):
         """`seen` is the mark of the last reply this page got. If nothing has changed the pictures aren't sent again."""
@@ -138,7 +179,8 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
                     "pictures": [scenes.svg(scenes.Scene(**p)) for p in task["pictures"]]}
         hotkey = s.pop("hotkey")
         s |= {"on_subnet": bool(hotkey), "earned": earned_by(hotkey) if earned_by and hotkey and s["step"] == "work" else None}
-        return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "screens": screens,
+        return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "tells": scheduler is not None,
+                    "version": SUBNET_CONSENT_VERSION if hotkey else CONSENT_VERSION, "screens": screens,
                     "draft_screens": [x for x in screens if x not in CHECKED_SCREENS], "spoken": [
             f"{n}_{x}" for n in SPOKEN for x in s["languages"] if station.spoken(n, x).exists()]}
 
@@ -148,19 +190,51 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
             raise HTTPException(400, "You need to be 18 or older and agree to take part.")
         if body.screen not in screens:
             raise HTTPException(400, "Something went wrong. Please reload the page.")
+        if body.version is not None and body.version != (
+                SUBNET_CONSENT_VERSION if station.on_subnet(token) else CONSENT_VERSION):
+            raise HTTPException(409, "Something went wrong. Please reload the page.")
         station.agree(token, body.public_demo, body.research, body.screen)
+        return {"ok": True}
+
+    @app.post("/api/choices")
+    def choices(token: Token, body: Choices):
+        station.choose(token, body.public_demo, body.research)
+        return {"ok": True}
+
+    @app.post("/api/languages")
+    def languages(token: Token, body: Join):
+        station.set_languages(token, body.languages)
+        return {"ok": True}
+
+    @app.get("/api/mine")
+    def mine(token: Token):
+        """Someone's own recordings and what became of them."""
+        known = scheduler.progress(station.id_of(token)) if scheduler else {}
+        return {"clips": [{"clip": c["clip"], "language": c["task"]["language"], "at": c["at"],
+                           "picture": scenes.svg(scenes.Scene(**c["task"]["pictures"][c["task"]["target"]])),
+                           **known.get(c["clip"], {"status": "waiting", "heard": 0, "found": 0})} for c in station.mine(token)]}
+
+    @app.get("/api/mine/{clip}")
+    def my_sound(token: Token, clip: Id):
+        return Response(station.my_sound(token, clip), media_type="audio/flac")
+
+    @app.post("/api/report")
+    def report(token: Token, body: TaskOnly):
+        """A listener says a recording shouldn't be here."""
+        if scheduler:
+            person, task = station.id_of(token), station.listen_task(token, body.task_id)
+            scheduler.report(person, task)
+            station.cancel(person, task)
         return {"ok": True}
 
     @app.post("/api/clip/{task_id}")
     async def clip(token: Token, task_id: Id, request: Request):
         await run_in_threadpool(station.state, token)       # no valid link, no upload
         with uploads.one(token):
-            raw = bytearray()
-            async for chunk in request.stream():
-                raw += chunk
-                if len(raw) > audio.MAX_UPLOAD:
-                    return JSONResponse({"detail": "That recording is too big. Please keep it short.", "record_again": True}, 413)
-            return await run_in_threadpool(save, token, task_id, bytes(raw))
+            raw = await uploads.read(token, request, audio.MAX_UPLOAD)
+            if raw is None:
+                return JSONResponse({"detail": "That recording is too big. Please keep it short.", "record_again": True}, 413)
+            return await run_in_threadpool(save, token, task_id, raw)
 
     def save(token: str, task_id: str, raw: bytes):
         task = station.speak_task(token, task_id)
@@ -171,6 +245,8 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
             with uploads.decode():
                 a = audio.process(raw)
             problem = a.problem(task.min_s, task.max_s)
+        except audio.Unwell:
+            raise Busy from None
         except audio.BadAudio as e:
             problem = str(e)
         if problem:
@@ -207,11 +283,30 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         station.leave(token)
         return {"ok": True}
 
-    @app.post("/api/owner/invite")
-    def invite(token: Token, body: Invite):
+    def owner(token: Token):
         """For the owner only, and only on a server started with an owner key."""
         if not owner_key or not hmac.compare_digest(token.encode(), owner_key.encode()):
             raise HTTPException(404)
+
+    @app.get("/api/owner/reports", dependencies=[Depends(owner)])
+    def reports():
+        return {"reports": scheduler.reported() if scheduler else []}
+
+    @app.get("/api/owner/sound/{clip}", dependencies=[Depends(owner)])
+    def reported_sound(clip: Id):
+        if not scheduler or clip not in {r["clip"] for r in scheduler.reported()} or not scheduler.sound(clip).exists():
+            raise HTTPException(404)
+        return Response(scheduler.sound(clip).read_bytes(), media_type="audio/flac")
+
+    @app.post("/api/owner/review", dependencies=[Depends(owner)])
+    def review(body: Review):
+        if not scheduler or body.clip not in {r["clip"] for r in scheduler.reported()}:
+            raise HTTPException(404)
+        decide(station, scheduler, body.clip, body.keep)
+        return {"ok": True}
+
+    @app.post("/api/owner/invite", dependencies=[Depends(owner)])
+    def invite(body: Invite):
         roles = [r for r in ("speak", "listen") if getattr(body, r)]
         if not roles or (body.gold and roles != ["speak"]):
             raise HTTPException(400, detail="Choose speak, listen or both. Known-answer clips come from people who only speak.")

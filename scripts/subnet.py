@@ -24,9 +24,13 @@ sys.path[:0] = [str(ROOT), str(ROOT / "packages")]
 from chain import NETWORKS, connect  # noqa: E402
 
 
-def send(client, step, wallet, tries: int = 5, pause: float = 2.0):
+UNSURE = ("{} may have gone through, but the answer was lost ({}). Look at your balance before you run this again, "
+          "because a second one would spend a second time.")
+
+
+def send(client, step, wallet, tries: int = 5, pause: float = 2.0, spends: bool = False):
     """Rate limits and protected windows clear by themselves, so each step gets a few tries. Breaking our own spending rule
-    doesn't."""
+    doesn't, and a step that `spends` is never sent again unless the chain itself said no to the first."""
     import bittensor as bt
     why = ""
     for n in range(tries):
@@ -38,9 +42,13 @@ def send(client, step, wallet, tries: int = 5, pause: float = 2.0):
             raise
         except bt.BittensorError as e:
             why = str(e)
+            if spends:
+                raise SystemExit(UNSURE.format(type(step).__name__, why)) from None
             continue
         if result.success:
             return result
+        if spends and result.data.get("submission_outcome_unknown"):
+            raise SystemExit(UNSURE.format(type(step).__name__, result.message))
         why = result.message
     raise SystemExit(f"{type(step).__name__} failed: {why}")
 
@@ -62,7 +70,7 @@ def join(client, wallet, netuid: int, most: float) -> None:
 
 def stake(client, wallet, netuid: int, amount: float, protect: bool = True) -> None:
     import bittensor as bt
-    send(client, bt.AddStake(hotkey_ss58=wallet.hotkey.ss58_address, netuid=netuid, amount_tao=amount, slippage_protection=protect), wallet, 3)
+    send(client, bt.AddStake(hotkey_ss58=wallet.hotkey.ss58_address, netuid=netuid, amount_tao=amount, slippage_protection=protect), wallet, 3, spends=True)
 
 
 def publish(client, wallet, netuid: int, ip: str, port: int, certificate: str) -> None:

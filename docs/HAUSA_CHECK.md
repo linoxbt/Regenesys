@@ -29,6 +29,8 @@ The most important part. It has to mean the same as the English.
 | May we play your recordings on our website and in our video? | Za mu iya kunna sautinku a shafinmu na intanet da kuma a bidiyonmu? | |
 | May we share your recordings with language researchers? | Za mu iya raba sautinku da masu binciken harshe? | |
 | Start | Fara | |
+| This is an early test, and there's no pay yet. | Wannan gwajin farko ne, kuma babu biyan kuɗi tukuna. | |
+| We record your voice. Anyone using the app may hear it. | Za mu ɗauki muryarku. Duk mai amfani da manhajar zai iya jin ta. | |
 
 ## 2. The rest of the app
 
@@ -125,6 +127,32 @@ The most important part. It has to mean the same as the English.
 | That one came too late to count. | Wannan ya zo a makare, ba a ƙidaya shi ba. | |
 | My choices | Zaɓuɓɓukana | |
 | Save | Ajiye | |
+| Choose another language | Zaɓi wani harshe | |
+| Copy my private link | Kwafi mahaɗina na sirri | |
+| For example, it's abusive, or it gives away something private. | Misali, yana da zagi, ko ya bayyana wani abu na sirri. | |
+| Heard by {0}. {1} found your picture. | Mutum {0} sun ji. {1} sun gano hotonku. | |
+| Invite someone to listen | Gayyaci wani ya saurara | |
+| It counts. | An ƙidaya shi. | |
+| It didn't count this time. | Ba a ƙidaya shi ba a wannan karon. | |
+| It opens your page on another phone. Don't share it. | Yana buɗe shafinku a wata waya. Kada ku ba kowa. | |
+| It sounds like a recording we already have. | Ya yi kama da wani sautin da muke da shi. | |
+| Languages you speak | Harsunan da kuke magana | |
+| Link copied | An kwafi mahaɗin | |
+| My recordings | Sautina | |
+| Nothing here yet. | Babu komai a nan tukuna. | |
+| Nothing to hear yet | Babu abin saurare tukuna | |
+| Report | Kai ƙara | |
+| Report this recording? | A kai ƙarar wannan sautin? | |
+| Start again | Sake farawa | |
+| Thank you. Nobody else will hear it until we've checked it. | Mun gode. Babu wanda zai ƙara jin sa sai mun duba. | |
+| That's plenty for now | Wannan ya isa a yanzu | |
+| Too many people are joining right now. Please try again in an hour. | Mutane da yawa suna shiga yanzu. Ku sake gwadawa bayan awa guda. | |
+| Waiting for listeners | Ana jiran masu sauraro | |
+| We couldn't use this one. | Ba mu iya amfani da wannan ba. | |
+| Which language do you speak? | Wane harshe kuke magana? | |
+| Yes, report it | Eh, a kai ƙara | |
+| You get more pictures once people have listened to these. | Za ku sami ƙarin hotuna bayan mutane sun saurari waɗannan. | |
+| You need an invitation to take part. | Sai da gayyata za ku iya shiga. | |
 
 ## 3. The website
 
@@ -161,6 +189,7 @@ The most important part. It has to mean the same as the English.
 | Most tricks don't pay | Yawancin dabaru ba sa biya | |
 | Honest work | Aikin gaskiya | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Ku bayyana hoto da harshenku. Idan baƙi suka gano shi, muryarku ta ƙirgu. | |
+| Describe a picture in your language. If strangers can find it, your voice counts. Testnet rewards have no cash value. | Ku bayyana hoto da harshenku. Idan baƙi suka gano shi, muryarku ta ƙirgu. Ladan testnet ba shi da darajar kuɗi. | |
 | home | gida | |
 | Main | Babba | |
 | Menu | Jerin shafuka | |
@@ -238,7 +267,7 @@ The most important part. It has to mean the same as the English.
 | Example figures, not measurements | Lambobin misali ne, ba na awo ba | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Shirin testnet ne, inda lada ba shi da darajar kuɗi. Abin da ba wanda ya samu ana ƙona shi, ba ma riƙe shi. | |
 | The votes are enough to redo the sums and check who should have been paid. | Ƙuri'un sun isa a sake lissafi a duba wa ya kamata a biya. | |
-| We attacked our own system {0} ways. Here are eight of them, next to honest work. | Mun kai wa tsarinmu hari ta hanyoyi {0}. Ga takwas daga cikinsu, kusa da aikin gaskiya. | |
+| We attacked our own system {0} ways. Here are nine of them, next to honest work. | Mun kai wa tsarinmu hari ta hanyoyi {0}. Ga tara daga cikinsu, kusa da aikin gaskiya. | |
 | Random listeners | Masu sauraro ba tsari | |
 | You can't choose who hears you. | Ba za ku iya zaɓar wanda zai ji ku ba. | |
 | Known answers | Amsoshin da aka sani | |
@@ -253,6 +282,7 @@ The most important part. It has to mean the same as the English.
 | Saying "picture two" | Cewa “hoto na biyu” | |
 | Mumbling | Gunguni | |
 | Clicking at random | Dannawa ba tsari | |
+| Getting careless later | Yin sakaci daga baya | |
 | A lucky code word | Kalmar sirri mai sa'a | |
 | Over our {0}% limit | Ya wuce iyakarmu ta {0}% | |
 | A machine voice | Muryar inji | |
@@ -305,6 +335,15 @@ The most important part. It has to mean the same as the English.
 | Could someone use a machine voice? | Wani zai iya amfani da muryar inji? | |
 | Yes. If strangers understand it, it passes, and we can't detect it yet. | Eh. Idan baƙi suka fahimce ta, ta ci, kuma ba za mu iya gane ta ba tukuna. | |
 | Try it with someone who speaks your language | Ku gwada da wani mai jin harshenku | |
+| Start speaking | Fara magana | |
+| Try a practice round | Gwada zagayen koyo | |
+| Practice | Koyo | |
+| Early test, with no pay yet. Testnet rewards have no cash value. | Gwajin farko, babu biyan kuɗi tukuna. Ladan testnet ba shi da darajar kuɗi. | |
+| Pick one and start. You can speak, listen or do both. | Ku zaɓi ɗaya ku fara. Kuna iya magana, sauraro ko duka biyun. | |
+| Adults only. | Manya kawai. | |
+| Open to anyone 18 or older | A buɗe ga kowa mai shekara 18 ko fiye | |
+| Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, Hausa, Yarbanci, Igbo, Faransanci, Sifaniyanci, Mandarin da Koriyanci. Harshe yana biya ne kawai bayan mun auna cewa mutane sun fi AI a cikinsa. | |
+| Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Eh, idan kun kai shekara 18 ko fiye. Ku zaɓi harshenku ku fara. Babu biyan kuɗi tukuna. | |
 
 ## 4. Names of languages
 

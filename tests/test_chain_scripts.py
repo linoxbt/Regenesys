@@ -53,6 +53,26 @@ def test_operator_script_asks_before_it_spends(monkeypatch):
         subnet.main()
 
 
+@pytest.mark.parametrize("lost", ["raised", "returned"])
+def test_a_stake_whose_answer_was_lost_is_not_sent_again(lost):
+    """Trying again could spend twice what the person allowed."""
+    bt = pytest.importorskip("bittensor")
+    from types import SimpleNamespace as N
+    from scripts import subnet
+    sent = []
+
+    class Chain:
+        def execute(self, step, wallet):
+            sent.append(step)
+            if lost == "raised":
+                raise bt.BittensorError("connection lost while waiting")
+            return N(success=False, message="connection lost", data={"submission_outcome_unknown": True})
+    key = N(ss58_address="5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY")
+    with pytest.raises(SystemExit, match="may have gone through"):
+        subnet.stake(Chain(), N(hotkey=key), 2, 100)
+    assert len(sent) == 1
+
+
 def test_server_does_not_run_as_root():
     text = (SCRIPTS.parent / "Dockerfile").read_text()
     assert "setpriv --reuid=app" in text and "useradd" in text

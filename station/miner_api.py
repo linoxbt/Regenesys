@@ -7,6 +7,7 @@ Bodies and replies are sealed (chain/seal.py), because voices and answers pass t
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import hashlib
@@ -23,8 +24,13 @@ from core.protocol import MAX_REQUEST, MAX_RESULTS, GiveTask, Health, Id, Left, 
 from station.store import Station
 
 
+UNPROVEN = 8            # bodies being read at once from callers who haven't proved who they are
+BODY_S = 15             # and how long each may take
+
+
 def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, validators: set[str], key: seal.StationKey) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    reading = asyncio.Semaphore(UNPROVEN)
 
     @app.middleware("http")
     async def sealed(request: Request, call_next):
@@ -42,6 +48,14 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, valid
         member = graph.members.get(hotkey)
         return bool(member and member.validator and hotkey in validators)
 
+    async def whole(request: Request) -> bytearray:
+        body = bytearray()
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > MAX_REQUEST:
+                raise HTTPException(413, "Too big.")
+        return body
+
     async def signed(request: Request) -> tuple[str, str, bytes]:
         """(person, validator, body), or a refusal."""
         caller, me = auth.claimed(request.headers)
@@ -50,11 +64,14 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, valid
         person = await run_in_threadpool(station.by_hotkey, me)
         if person is None:
             raise HTTPException(401, "Not signed for anyone here.")
-        body = bytearray()
-        async for chunk in request.stream():
-            body += chunk
-            if len(body) > MAX_REQUEST:
-                raise HTTPException(413, "Too big.")
+        # Anyone can write a trusted validator's address in a header, so only a few of these are held in memory at a time
+        if reading.locked():
+            raise HTTPException(503, "Busy. Try again shortly.")
+        async with reading:
+            try:
+                body = await asyncio.wait_for(whole(request), BODY_S)
+            except asyncio.TimeoutError:
+                raise HTTPException(408, "Too slow.") from None
         path = request.scope["raw_path"].decode("ascii", "replace")     # as sent, before anything decodes it
         if request.scope["query_string"]:
             path += "?" + request.scope["query_string"].decode("ascii", "replace")

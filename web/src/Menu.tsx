@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import type { State } from './api'
+import type { Place } from './App'
 import { Mark } from './ui'
 import { howPage, t } from './words'
 
@@ -6,10 +8,8 @@ const LINES = 'before:absolute before:inset-x-0 before:h-[3px] before:rounded-fu
 const BUTTON = 'grid size-12 shrink-0 place-items-center rounded-2xl bg-panel ring-1 ring-line active:bg-line'
 const ROW = 'flex min-h-14 w-full items-center border-t border-line text-left text-2xl font-bold tracking-tight aria-[current]:after:ml-auto aria-[current]:after:size-3.5 aria-[current]:after:rounded-full aria-[current]:after:bg-voice aria-[current]:after:ring-2 aria-[current]:after:ring-voice-edge'
 
-type Place = '' | 'speak' | 'listen' | 'choices' | 'delete'
-
 /** Every page of the app in one place. The two public pages open beside the app, so a recording is never lost. */
-export function Menu({ name, at, go, both, work, choices }: { name: string; at: Place; go: (to: Place) => void; both: boolean; work: boolean; choices: boolean }) {
+export function Menu({ name, at, go, s }: { name: string; at: Place; go: (to: Place) => void; s: State | null }) {
   const [open, setOpen] = useState(false), box = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = box.current
@@ -17,8 +17,9 @@ export function Menu({ name, at, go, both, work, choices }: { name: string; at: 
     if ('showModal' in d) d.showModal(); else (d as HTMLElement).setAttribute('open', '')      // Safari before 15.4
   }, [open])
   const close = () => { box.current?.close?.(); setOpen(false) }
-  const pages: [Place, string][] = [['', t('Start page')], ...(both ? [['speak', t('Speak')], ['listen', t('Listen')]] as [Place, string][] : []),
-    ...(choices ? [['choices', t('My choices')]] as [Place, string][] : [])]
+  const speaks = !!s?.roles.includes('speak'), has = s ?? undefined
+  const all: [boolean, Place, string][] = [[true, '', t('Start page')], [s?.roles.length === 2, 'speak', t('Speak')], [s?.roles.length === 2, 'listen', t('Listen')],
+    [speaks && has?.tells !== undefined, 'mine', t('My recordings')], [!!s?.joined, 'languages', t('Languages you speak')], [speaks && !!has?.choices, 'choices', t('My choices')]]
   return <>
     <button type="button" aria-label={t('Open the menu')} aria-haspopup="dialog" aria-expanded={open} className={BUTTON} onClick={() => setOpen(true)}>
       <span className={`relative h-[17px] w-6 ${LINES} before:top-0 after:bottom-0`}><span className="absolute inset-x-0 top-[7px] h-[3px] rounded-full bg-current" /></span></button>
@@ -29,9 +30,9 @@ export function Menu({ name, at, go, both, work, choices }: { name: string; at: 
         <button type="button" aria-label={t('Close the menu')} className={BUTTON} onClick={close}><span className={`relative h-[3px] w-6 ${LINES} before:rotate-45 after:-rotate-45`} /></button>
       </div>
       <nav>
-        {work && pages.map(([to, label]) => <button key={to} type="button" className={ROW} aria-current={at === to ? 'page' : undefined} onClick={() => { close(); go(to) }}>{label}</button>)}
+        {s && all.filter(([on]) => on).map(([, to, label]) => <button key={to} type="button" className={ROW} aria-current={at === to ? 'page' : undefined} onClick={() => { close(); go(to) }}>{label}</button>)}
         {[[howPage(), t('How it works')], ['/privacy', t('Privacy')]].map(([to, label]) => <a key={to} className={ROW} href={to} target="_blank" rel="noopener">{label}</a>)}
-        {work && <button type="button" className={ROW + ' text-stop'} aria-current={at === 'delete' ? 'page' : undefined} onClick={() => { close(); go('delete') }}>{t('Delete everything I gave')}</button>}
+        {s && <button type="button" className={ROW + ' text-stop'} aria-current={at === 'delete' ? 'page' : undefined} onClick={() => { close(); go('delete') }}>{t('Delete everything I gave')}</button>}
       </nav>
     </dialog>}
   </>

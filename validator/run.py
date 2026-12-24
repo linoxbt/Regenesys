@@ -57,8 +57,10 @@ class Validator:
             self.unseen = last["epoch"], {int(k): v for k, v in last["uids"].items()}
 
     def step(self) -> None:
-        self.scheduler.tick()
-        self.pay()
+        try:
+            self.scheduler.tick()
+        finally:                    # trouble with rounds never holds up pay for clips already judged
+            self.pay()
 
     def pay(self) -> None:
         graph = self.subnet.get()

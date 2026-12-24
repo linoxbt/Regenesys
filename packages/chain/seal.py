@@ -80,7 +80,7 @@ class StationKey:
 
     @property
     def certificate(self) -> str:
-        """What each hotkey publishes, with `python -m station publish`."""
+        """What each hotkey publishes, with `python scripts/subnet.py publish`."""
         return "0x" + bytes([ALGORITHM, *self.public]).hex()
 
     def box(self, asker: str) -> Box:
@@ -99,4 +99,10 @@ def from_chain(certificate) -> bytes | None:
         return None
     raw = certificate["public_key"]
     key = bytes.fromhex(raw.removeprefix("0x")) if isinstance(raw, str) else bytes(raw)
-    return key if int(certificate["algorithm"]) == ALGORITHM and len(key) == 32 else None
+    if int(certificate["algorithm"]) != ALGORITHM or len(key) != 32:
+        return None
+    try:
+        ask(key)
+    except NotSealed:       # a few keys can't be used by anyone. Publishing one used to stop every validator's rounds
+        return None
+    return key

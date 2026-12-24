@@ -27,6 +27,8 @@ The most important part. It has to mean the same as the English.
 | May we play your recordings on our website and in our video? | 녹음을 저희 웹사이트와 영상에서 재생해도 될까요? | |
 | May we share your recordings with language researchers? | 녹음을 언어 연구자들과 공유해도 될까요? | |
 | Start | 시작 | |
+| This is an early test, and there's no pay yet. | 초기 테스트이며 아직 보수는 없습니다. | |
+| We record your voice. Anyone using the app may hear it. | 목소리를 녹음합니다. 앱을 쓰는 누구나 들을 수 있습니다. | |
 
 ## 2. The rest of the app
 
@@ -123,6 +125,32 @@ The most important part. It has to mean the same as the English.
 | That one came too late to count. | 너무 늦게 도착해서 집계되지 않았습니다. | |
 | My choices | 내 선택 | |
 | Save | 저장 | |
+| Choose another language | 다른 언어 고르기 | |
+| Copy my private link | 내 개인 링크 복사 | |
+| For example, it's abusive, or it gives away something private. | 예를 들어 욕설이 있거나 사적인 내용이 드러나는 경우입니다. | |
+| Heard by {0}. {1} found your picture. | {0}명이 들었습니다. {1}명이 그림을 찾았습니다. | |
+| Invite someone to listen | 들어 줄 사람 초대하기 | |
+| It counts. | 인정되었습니다. | |
+| It didn't count this time. | 이번에는 인정되지 않았습니다. | |
+| It opens your page on another phone. Don't share it. | 다른 휴대폰에서 내 페이지를 엽니다. 공유하지 마세요. | |
+| It sounds like a recording we already have. | 이미 있는 녹음과 비슷하게 들립니다. | |
+| Languages you speak | 할 수 있는 언어 | |
+| Link copied | 링크를 복사했습니다 | |
+| My recordings | 내 녹음 | |
+| Nothing here yet. | 아직 아무것도 없습니다. | |
+| Nothing to hear yet | 아직 들을 녹음이 없습니다 | |
+| Report | 신고 | |
+| Report this recording? | 이 녹음을 신고할까요? | |
+| Start again | 다시 시작 | |
+| Thank you. Nobody else will hear it until we've checked it. | 감사합니다. 저희가 확인할 때까지 아무도 듣지 못합니다. | |
+| That's plenty for now | 지금은 충분합니다 | |
+| Too many people are joining right now. Please try again in an hour. | 지금 참여하는 사람이 너무 많습니다. 한 시간 뒤에 다시 시도해 주세요. | |
+| Waiting for listeners | 들어 줄 사람을 기다리는 중 | |
+| We couldn't use this one. | 이 녹음은 사용할 수 없었습니다. | |
+| Which language do you speak? | 어떤 언어를 하시나요? | |
+| Yes, report it | 네, 신고합니다 | |
+| You get more pictures once people have listened to these. | 사람들이 이 녹음을 들으면 그림을 더 받게 됩니다. | |
+| You need an invitation to take part. | 참여하려면 초대가 필요합니다. | |
 
 ## 3. The website
 
@@ -159,6 +187,7 @@ The most important part. It has to mean the same as the English.
 | Most tricks don't pay | 속임수는 대부분 돈이 되지 않습니다 | |
 | Honest work | 정직한 참여 | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | 당신의 언어로 그림을 설명하세요. 낯선 사람들이 그림을 찾으면 당신의 목소리가 인정됩니다. | |
+| Describe a picture in your language. If strangers can find it, your voice counts. Testnet rewards have no cash value. | 당신의 언어로 그림을 설명하세요. 낯선 사람들이 그림을 찾으면 당신의 목소리가 인정됩니다. 테스트넷 보상은 현금 가치가 없습니다. | |
 | home | 홈 | |
 | Main | 주 메뉴 | |
 | Menu | 메뉴 | |
@@ -236,7 +265,7 @@ The most important part. It has to mean the same as the English.
 | Example figures, not measurements | 예시 숫자이며 측정값이 아닙니다 | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | 테스트넷 계획이며, 그곳의 보상은 현금 가치가 없습니다. 아무도 벌지 못한 몫은 소각되고 우리가 갖지 않습니다. | |
 | The votes are enough to redo the sums and check who should have been paid. | 투표만 있으면 다시 계산해서 누가 보상을 받아야 했는지 확인할 수 있습니다. | |
-| We attacked our own system {0} ways. Here are eight of them, next to honest work. | 우리 시스템을 {0}가지 방법으로 공격했습니다. 그중 여덟 가지를 정직한 참여와 비교했습니다. | |
+| We attacked our own system {0} ways. Here are nine of them, next to honest work. | 우리 시스템을 {0}가지 방법으로 공격했습니다. 그중 아홉 가지를 정직한 참여와 비교했습니다. | |
 | Random listeners | 무작위로 뽑은 듣는 사람 | |
 | You can't choose who hears you. | 누가 들을지 고를 수 없습니다. | |
 | Known answers | 답을 아는 녹음 | |
@@ -251,6 +280,7 @@ The most important part. It has to mean the same as the English.
 | Saying "picture two" | “두 번째 그림”이라고 말하기 | |
 | Mumbling | 웅얼거리기 | |
 | Clicking at random | 아무거나 누르기 | |
+| Getting careless later | 나중에 대충 하기 | |
 | A lucky code word | 운 좋게 맞은 암호 | |
 | Over our {0}% limit | 우리 한도 {0}% 초과 | |
 | A machine voice | 기계 목소리 | |
@@ -303,6 +333,15 @@ The most important part. It has to mean the same as the English.
 | Could someone use a machine voice? | 기계 목소리를 쓸 수도 있나요? | |
 | Yes. If strangers understand it, it passes, and we can't detect it yet. | 네. 낯선 사람들이 알아들으면 통과하며, 아직 구별하지 못합니다. | |
 | Try it with someone who speaks your language | 같은 언어를 쓰는 사람과 해 보세요 | |
+| Start speaking | 말하기 시작 | |
+| Try a practice round | 연습 한 판 해 보기 | |
+| Practice | 연습 | |
+| Early test, with no pay yet. Testnet rewards have no cash value. | 초기 테스트이며 아직 보수가 없습니다. 테스트넷 보상은 현금 가치가 없습니다. | |
+| Pick one and start. You can speak, listen or do both. | 하나를 골라 시작하세요. 말하기, 듣기 또는 둘 다 할 수 있습니다. | |
+| Adults only. | 성인만 참여할 수 있습니다. | |
+| Open to anyone 18 or older | 만 18세 이상 누구나 | |
+| Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon어, 하우사어, 요루바어, 이그보어, 프랑스어, 스페인어, 표준 중국어, 한국어입니다. 사람이 AI보다 낫다는 것을 측정한 언어만 보수를 지급합니다. | |
+| Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | 네, 만 18세 이상이면 됩니다. 언어를 골라 시작하세요. 아직 보수는 없습니다. | |
 
 ## 4. Names of languages
 

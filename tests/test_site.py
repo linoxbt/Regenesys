@@ -140,7 +140,6 @@ def test_the_run_on_the_site_is_a_published_one_and_never_looks_real():
     start = json.loads((run / "00000-start.json").read_text())
     assert start["simulated"] and start["network"] == "local"
     assert "Simulated. Scripted people on a private chain." in PAGES["run"] and "no cash value" in PAGES["run"]
-    assert "Simulated, with no real people" in PAGES["index"].split("<!--small-->")[1].split("</section>")[0]
     assert not re.search(r"\b\d{2,}\b", re.sub(r"<[^>]+>", "", PAGES["run"]))      # numbers are filled in from the run
 
 
@@ -155,7 +154,15 @@ def test_every_figure_on_the_home_page_has_a_source():
     assert "About 15 in 100 passed clips" in home and scheduler.AUDIT_SHARE == 0.15
     assert "that language stops paying" in home and language_gap(190, 200, 190, 200) == 0
     # a new number needs a source here first
-    assert set(re.findall(r"\d[\d,.]*\d|\d", home)) == {"270,000", "6.5", "836", "5", "20", "7", "60", "40", "15", "100", "3", "10"}
+    assert set(re.findall(r"\d[\d,.]*\d|\d", home)) == {"270,000", "6.5", "836", "5", "20", "7", "60", "40", "15", "100", "3", "10", "18"}
+
+
+def test_anyone_can_start_speaking_from_every_page_in_any_language_we_take():
+    from packages.core.config import LANGUAGES
+    assert 'href="/app"' in SITE[SITE.index("const START"):].split("\n")[0] and SITE.count("${START}") == 2
+    assert 'href="/app"' in PAGES["index"] and "<!--pick-->" in PAGES["index"] and "href=\"/app?speak=${code}\"" in SITE
+    assert len(LANGUAGES) == 8
+    assert "no pay yet" in PAGES["index"].split("</section>")[0]
 
 
 def test_the_home_page_says_what_is_not_done_yet():

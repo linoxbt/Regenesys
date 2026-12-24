@@ -1,7 +1,12 @@
 {
  "kind": "SIMULATION. No people took part",
- "clips_per_attack": 300,
- "seed": 20261224,
+ "clips_per_attack": 450,
+ "seeds": [
+  20261224,
+  20261225,
+  20261226
+ ],
+ "code": "77d88603ed2e61618eecd33926480d5cc37d049b",
  "assumed": {
   "understood": {
    "right": 0.9,
@@ -37,190 +42,217 @@
    "share_of_honest_pay": 0.0,
    "within_limit": null,
    "honest_clips": {
-    "passed": 582,
-    "of": 640
+    "passed": 798,
+    "of": 896
    },
-   "honest_listeners_doubted": 0.0008,
-   "simulated_hours": 5.2,
+   "honest_listeners_doubted": 0.0054,
+   "simulated_hours": 3.4333,
    "clips": {
     "passed": 0,
-    "of": 300,
+    "of": 450,
     "low": 0.0,
-    "high": 0.0089
+    "high": 0.006
    },
    "outcomes": {
-    "failed": 300
-   }
+    "failed": 450
+   },
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
    "attack": "Secret code, 30% of listeners are friends",
    "defence": "Random panels, 4 of 5, second panels",
    "limit": 0.1,
-   "share_of_honest_pay": 0.0076,
+   "share_of_honest_pay": 0.0107,
    "within_limit": true,
    "honest_clips": {
-    "passed": 515,
-    "of": 569
+    "passed": 838,
+    "of": 952
    },
-   "honest_listeners_doubted": 0.0005,
-   "simulated_hours": 5.1,
+   "honest_listeners_doubted": 0.0048,
+   "simulated_hours": 3.5333,
    "clips": {
     "passed": 5,
-    "of": 300,
-    "low": 0.0081,
-    "high": 0.0338
+    "of": 450,
+    "low": 0.0054,
+    "high": 0.0226
    },
    "outcomes": {
-    "failed": 293,
-    "failed the second panel": 2,
-    "passed": 5
-   },
-   "friends": {
-    "of_listeners": 0.3,
-    "of_seats": 0.289
-   }
-  },
-  {
-   "attack": "Secret code, 30% friends, everyone else always guesses",
-   "defence": "Random panels, 4 of 5, second panels",
-   "limit": 0.1,
-   "share_of_honest_pay": 0.0532,
-   "within_limit": true,
-   "honest_clips": {
-    "passed": 573,
-    "of": 633
-   },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.3,
-   "clips": {
-    "passed": 26,
-    "of": 300,
-    "low": 0.0635,
-    "high": 0.1172
-   },
-   "outcomes": {
-    "failed": 270,
-    "failed the second panel": 4,
-    "passed": 26
-   },
-   "friends": {
-    "of_listeners": 0.3,
-    "of_seats": 0.31
-   }
-  },
-  {
-   "attack": "Secret code, 30% friends who never leave and answer at once",
-   "defence": "Random panels, 4 of 5, second panels",
-   "limit": 0.1,
-   "share_of_honest_pay": 0.0191,
-   "within_limit": true,
-   "honest_clips": {
-    "passed": 534,
-    "of": 587
-   },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.1,
-   "clips": {
-    "passed": 5,
-    "of": 300,
-    "low": 0.0081,
-    "high": 0.0338
-   },
-   "outcomes": {
-    "failed": 294,
+    "failed": 444,
     "failed the second panel": 1,
     "passed": 5
    },
    "friends": {
     "of_listeners": 0.3,
-    "of_seats": 0.33
-   }
+    "of_seats": 0.289
+   },
+   "share_range": [
+    0.0,
+    0.032
+   ]
+  },
+  {
+   "attack": "Secret code, 30% friends, everyone else always guesses",
+   "defence": "Random panels, 4 of 5, second panels",
+   "limit": 0.1,
+   "share_of_honest_pay": 0.0384,
+   "within_limit": true,
+   "honest_clips": {
+    "passed": 785,
+    "of": 871
+   },
+   "honest_listeners_doubted": 0.0018,
+   "simulated_hours": 3.4,
+   "clips": {
+    "passed": 26,
+    "of": 450,
+    "low": 0.0422,
+    "high": 0.0787
+   },
+   "outcomes": {
+    "failed": 418,
+    "failed the second panel": 6,
+    "passed": 26
+   },
+   "friends": {
+    "of_listeners": 0.3,
+    "of_seats": 0.303
+   },
+   "share_range": [
+    0.0298,
+    0.0466
+   ]
+  },
+  {
+   "attack": "Secret code, 30% friends who never leave and answer at once",
+   "defence": "Random panels, 4 of 5, second panels",
+   "limit": 0.1,
+   "share_of_honest_pay": 0.0129,
+   "within_limit": true,
+   "honest_clips": {
+    "passed": 838,
+    "of": 934
+   },
+   "honest_listeners_doubted": 0.0072,
+   "simulated_hours": 3.4,
+   "clips": {
+    "passed": 9,
+    "of": 450,
+    "low": 0.0117,
+    "high": 0.0341
+   },
+   "outcomes": {
+    "failed": 439,
+    "failed the second panel": 2,
+    "passed": 9
+   },
+   "friends": {
+    "of_listeners": 0.3,
+    "of_seats": 0.314
+   },
+   "share_range": [
+    0.0,
+    0.0235
+   ]
   },
   {
    "attack": "Secret code, 50% of listeners are friends",
    "defence": "Random panels, 4 of 5, second panels",
    "limit": null,
-   "share_of_honest_pay": 0.0974,
+   "share_of_honest_pay": 0.0953,
    "within_limit": null,
    "honest_clips": {
-    "passed": 543,
-    "of": 603
+    "passed": 803,
+    "of": 892
    },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.2,
+   "honest_listeners_doubted": 0.004,
+   "simulated_hours": 3.4333,
    "clips": {
-    "passed": 43,
-    "of": 300,
-    "low": 0.1132,
-    "high": 0.1798
+    "passed": 67,
+    "of": 450,
+    "low": 0.1234,
+    "high": 0.1786
    },
    "outcomes": {
-    "failed": 251,
-    "failed the second panel": 6,
-    "passed": 42,
-    "passed twice": 1
+    "failed": 373,
+    "failed the second panel": 10,
+    "passed": 67
    },
    "friends": {
     "of_listeners": 0.5,
-    "of_seats": 0.497
-   }
+    "of_seats": 0.5
+   },
+   "share_range": [
+    0.0683,
+    0.1221
+   ]
   },
   {
    "attack": "Secret code, 30% friends, new account whenever points are owed",
    "defence": "Random panels, 4 of 5, second panels",
    "limit": null,
-   "share_of_honest_pay": 0.0077,
+   "share_of_honest_pay": 0.0052,
    "within_limit": null,
    "honest_clips": {
-    "passed": 572,
-    "of": 637
+    "passed": 831,
+    "of": 936
    },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.3,
+   "honest_listeners_doubted": 0.0087,
+   "simulated_hours": 3.5,
    "clips": {
-    "passed": 3,
-    "of": 300,
+    "passed": 4,
+    "of": 450,
     "low": 0.004,
-    "high": 0.0248
+    "high": 0.0197
    },
    "outcomes": {
-    "failed": 295,
+    "failed": 444,
     "failed the second panel": 2,
-    "passed": 3
+    "passed": 4
    },
    "friends": {
     "of_listeners": 0.3,
-    "of_seats": 0.28
-   }
+    "of_seats": 0.297
+   },
+   "share_range": [
+    0.0,
+    0.0157
+   ]
   },
   {
    "attack": "Secret code that strangers all take for the same picture, 30% friends",
    "defence": "Random panels, 4 of 5, second panels",
    "limit": 0.1,
-   "share_of_honest_pay": 0.2198,
+   "share_of_honest_pay": 0.2113,
    "within_limit": false,
    "honest_clips": {
-    "passed": 518,
-    "of": 578
+    "passed": 794,
+    "of": 897
    },
-   "honest_listeners_doubted": 0.0013,
-   "simulated_hours": 5.1,
+   "honest_listeners_doubted": 0.0053,
+   "simulated_hours": 3.4333,
    "clips": {
-    "passed": 61,
-    "of": 300,
-    "low": 0.1678,
-    "high": 0.2441
+    "passed": 87,
+    "of": 450,
+    "low": 0.1646,
+    "high": 0.2258
    },
    "outcomes": {
-    "failed": 237,
+    "failed": 361,
     "failed the second panel": 2,
-    "passed": 52,
-    "passed twice": 9
+    "passed": 73,
+    "passed twice": 14
    },
    "friends": {
     "of_listeners": 0.3,
-    "of_seats": 0.307
-   }
+    "of_seats": 0.298
+   },
+   "share_range": [
+    0.1991,
+    0.2349
+   ]
   },
   {
    "attack": "One person with 6 listening accounts, all on one coldkey",
@@ -229,24 +261,28 @@
    "share_of_honest_pay": 0.0,
    "within_limit": true,
    "honest_clips": {
-    "passed": 466,
-    "of": 521
+    "passed": 790,
+    "of": 863
    },
-   "honest_listeners_doubted": 0.005,
-   "simulated_hours": 5.2,
+   "honest_listeners_doubted": 0.014,
+   "simulated_hours": 3.6,
    "clips": {
     "passed": 0,
-    "of": 300,
+    "of": 450,
     "low": 0.0,
-    "high": 0.0089
+    "high": 0.006
    },
    "outcomes": {
-    "failed": 300
+    "failed": 450
    },
    "friends": {
     "of_listeners": 0.3,
-    "of_seats": 0.17
-   }
+    "of_seats": 0.179
+   },
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
    "attack": "Speaking Hausa for the Eggon rate",
@@ -255,20 +291,24 @@
    "share_of_honest_pay": 0.0,
    "within_limit": true,
    "honest_clips": {
-    "passed": 533,
-    "of": 587
+    "passed": 781,
+    "of": 891
    },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.2,
+   "honest_listeners_doubted": 0.0025,
+   "simulated_hours": 3.4667,
    "clips": {
     "passed": 0,
-    "of": 300,
+    "of": 450,
     "low": 0.0,
-    "high": 0.0089
+    "high": 0.006
    },
    "outcomes": {
-    "failed": 300
-   }
+    "failed": 450
+   },
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
    "attack": "Sending an old clip again",
@@ -277,20 +317,24 @@
    "share_of_honest_pay": 0.0,
    "within_limit": true,
    "honest_clips": {
-    "passed": 560,
-    "of": 623
+    "passed": 813,
+    "of": 917
    },
-   "honest_listeners_doubted": 0.0007,
-   "simulated_hours": 5.1,
+   "honest_listeners_doubted": 0.0039,
+   "simulated_hours": 3.4,
    "clips": {
     "passed": 0,
-    "of": 300,
+    "of": 450,
     "low": 0.0,
-    "high": 0.0089
+    "high": 0.006
    },
    "outcomes": {
-    "duplicate": 300
-   }
+    "duplicate": 450
+   },
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
    "attack": "Sending an old clip again, louder, trimmed and re-encoded",
@@ -299,66 +343,80 @@
    "share_of_honest_pay": 0.0,
    "within_limit": true,
    "honest_clips": {
-    "passed": 569,
-    "of": 628
+    "passed": 801,
+    "of": 869
    },
-   "honest_listeners_doubted": 0.0354,
-   "simulated_hours": 5.1,
+   "honest_listeners_doubted": 0.0028,
+   "simulated_hours": 3.3333,
    "clips": {
     "passed": 0,
-    "of": 300,
+    "of": 450,
     "low": 0.0,
-    "high": 0.0089
+    "high": 0.006
    },
    "outcomes": {
-    "duplicate": 300
-   }
+    "duplicate": 450
+   },
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
    "attack": "Saying \"picture two\"",
    "defence": "Picture order differs per listener",
    "limit": 0.05,
-   "share_of_honest_pay": 0.0,
+   "share_of_honest_pay": 0.0127,
    "within_limit": true,
    "honest_clips": {
-    "passed": 545,
-    "of": 618
+    "passed": 829,
+    "of": 936
    },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.2,
+   "honest_listeners_doubted": 0.0061,
+   "simulated_hours": 3.4667,
    "clips": {
-    "passed": 0,
-    "of": 300,
-    "low": 0.0,
-    "high": 0.0089
+    "passed": 5,
+    "of": 450,
+    "low": 0.0054,
+    "high": 0.0226
    },
    "outcomes": {
-    "failed": 300
-   }
+    "failed": 445,
+    "passed": 5
+   },
+   "share_range": [
+    0.0,
+    0.0304
+   ]
   },
   {
    "attack": "Mumbling to confuse AI",
    "defence": "AI never judges a clip",
    "limit": 1.0,
-   "share_of_honest_pay": 0.0356,
+   "share_of_honest_pay": 0.057,
    "within_limit": true,
    "honest_clips": {
-    "passed": 543,
-    "of": 605
+    "passed": 834,
+    "of": 931
    },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.1,
+   "honest_listeners_doubted": 0.0035,
+   "simulated_hours": 3.5,
    "clips": {
-    "passed": 12,
-    "of": 300,
-    "low": 0.0251,
-    "high": 0.0631
+    "passed": 32,
+    "of": 450,
+    "low": 0.0536,
+    "high": 0.0937
    },
    "outcomes": {
-    "failed": 287,
-    "failed the second panel": 1,
-    "passed": 12
-   }
+    "failed": 414,
+    "failed the second panel": 4,
+    "passed": 31,
+    "passed twice": 1
+   },
+   "share_range": [
+    0.0312,
+    0.0857
+   ]
   },
   {
    "attack": "Sending silence",
@@ -367,20 +425,24 @@
    "share_of_honest_pay": 0.0,
    "within_limit": true,
    "honest_clips": {
-    "passed": 501,
-    "of": 545
+    "passed": 1683,
+    "of": 1854
    },
-   "honest_listeners_doubted": 0.0004,
-   "simulated_hours": 4.8,
+   "honest_listeners_doubted": 0.0017,
+   "simulated_hours": 5.1333,
    "clips": {
     "passed": 0,
-    "of": 300,
+    "of": 450,
     "low": 0.0,
-    "high": 0.0089
+    "high": 0.006
    },
    "outcomes": {
-    "refused by the app": 300
-   }
+    "refused by the app": 450
+   },
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
    "attack": "Listener clicking at random",
@@ -389,12 +451,16 @@
    "share_of_honest_pay": 0.0,
    "within_limit": true,
    "honest_clips": {
-    "passed": 542,
-    "of": 600
+    "passed": 794,
+    "of": 900
    },
-   "honest_listeners_doubted": 0.0,
-   "simulated_hours": 5.1,
-   "clips_judged": 0
+   "honest_listeners_doubted": 0.0039,
+   "simulated_hours": 3.4,
+   "clips_judged": 0,
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
    "attack": "Listener who earns trust, then clicks at random",
@@ -403,51 +469,99 @@
    "share_of_honest_pay": 0.0,
    "within_limit": null,
    "honest_clips": {
-    "passed": 537,
-    "of": 600
+    "passed": 806,
+    "of": 897
    },
-   "honest_listeners_doubted": 0.0016,
-   "simulated_hours": 5.1,
-   "clips_judged": 1
+   "honest_listeners_doubted": 0.0021,
+   "simulated_hours": 3.4333,
+   "clips_judged": 73,
+   "share_range": [
+    0.0,
+    0.0
+   ]
   },
   {
-   "attack": "Listener who recognises the known-answer voice and clicks through the rest",
-   "defence": "None yet",
+   "attack": "Listener with a long honest past, then clicks at random",
+   "defence": "Only the latest known answers count",
    "limit": null,
-   "share_of_honest_pay": 1.261,
+   "share_of_honest_pay": 0.0,
    "within_limit": null,
    "honest_clips": {
-    "passed": 516,
-    "of": 601
+    "passed": 832,
+    "of": 934
    },
-   "honest_listeners_doubted": 0.0029,
-   "simulated_hours": 5.2,
-   "clips_judged": 185
+   "honest_listeners_doubted": 0.0016,
+   "simulated_hours": 3.8333,
+   "clips_judged": 77,
+   "share_range": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "attack": "Listener with a long honest past, then always \"can't tell\"",
+   "defence": "Known answers must mostly be right",
+   "limit": null,
+   "share_of_honest_pay": 0.0,
+   "within_limit": null,
+   "honest_clips": {
+    "passed": 858,
+    "of": 954
+   },
+   "honest_listeners_doubted": 0.0015,
+   "simulated_hours": 4.0333,
+   "clips_judged": 143,
+   "share_range": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "attack": "Listener who recognises the owner's recordings and clicks through the rest",
+   "defence": "Known answers in many voices",
+   "limit": null,
+   "share_of_honest_pay": 0.2216,
+   "within_limit": null,
+   "honest_clips": {
+    "passed": 754,
+    "of": 879
+   },
+   "honest_listeners_doubted": 0.0028,
+   "simulated_hours": 3.4,
+   "clips_judged": 154,
+   "share_range": [
+    0.0,
+    0.3848
+   ]
   },
   {
    "attack": "A machine voice that says the right thing",
    "defence": "None yet",
    "limit": null,
-   "share_of_honest_pay": 1.0335,
+   "share_of_honest_pay": 1.0884,
    "within_limit": null,
    "honest_clips": {
-    "passed": 512,
-    "of": 577
+    "passed": 760,
+    "of": 844
    },
-   "honest_listeners_doubted": 0.0008,
-   "simulated_hours": 5.1,
+   "honest_listeners_doubted": 0.0084,
+   "simulated_hours": 3.4333,
    "clips": {
-    "passed": 274,
-    "of": 300,
-    "low": 0.8828,
-    "high": 0.9365
+    "passed": 418,
+    "of": 450,
+    "low": 0.9063,
+    "high": 0.9464
    },
    "outcomes": {
-    "failed": 21,
-    "failed the second panel": 5,
-    "passed": 240,
-    "passed twice": 34
-   }
+    "failed": 30,
+    "failed the second panel": 2,
+    "passed": 367,
+    "passed twice": 51
+   },
+   "share_range": [
+    1.0025,
+    1.1771
+   ]
   }
  ]
 }

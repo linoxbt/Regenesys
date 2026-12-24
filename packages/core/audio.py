@@ -17,6 +17,10 @@ class BadAudio(ValueError):
     """Message is safe to show to the person who recorded."""
 
 
+class Unwell(Exception):
+    """Our decoder was stopped or took too long, which says nothing about the recording. Try it again later."""
+
+
 @dataclass(frozen=True)
 class Audio:
     flac: bytes
@@ -43,7 +47,9 @@ def ffmpeg(args: list[str], data: bytes) -> bytes:
         p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "pipe", *args],
                            input=data, capture_output=True, timeout=30)
     except subprocess.TimeoutExpired:
-        raise BadAudio("We couldn't read that recording. Please record it again.") from None
+        raise Unwell from None
+    if p.returncode < 0:            # killed, for example when memory ran out
+        raise Unwell
     if p.returncode or not p.stdout:
         raise BadAudio("We couldn't read that recording. Please record it again.")
     return p.stdout

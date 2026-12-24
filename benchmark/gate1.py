@@ -34,7 +34,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field  # noqa: E402
 
 from core import audio, scenes  # noqa: E402
-from core.limits import Busy, SmallBodies, Uploads  # noqa: E402
+from core.limits import Busy, SmallBodies, Uploads, test_recording  # noqa: E402
+from station.store import write_file  # noqa: E402
 
 CONSENT_VERSION = "1.0"
 CLIPS = {"ego": 20, "hau": 10}
@@ -145,7 +146,7 @@ def setup(eggon_speakers: int, hausa_speakers: int, listeners: int, attributes: 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 PAGE = Path(__file__).with_name("gate1.html")
 uploads = Uploads()
-app.add_middleware(SmallBodies, big=lambda path: "/clip/" in path)
+app.add_middleware(SmallBodies, big=lambda path: test_recording(path))
 
 
 @app.exception_handler(Busy)
@@ -306,12 +307,10 @@ def consent(token: str, body: Consent):
 async def upload(token: str, round_id: str, request: Request):
     await _in_thread(_known, token)     # no valid link, no upload
     with uploads.one(token):
-        raw = bytearray()
-        async for chunk in request.stream():
-            raw += chunk
-            if len(raw) > audio.MAX_UPLOAD:
-                raise HTTPException(413, "That recording is too big. Please keep it short.")
-        return await _in_thread(_store_clip, token, round_id, bytes(raw))
+        raw = await uploads.read(token, request, audio.MAX_UPLOAD)
+        if raw is None:
+            raise HTTPException(413, "That recording is too big. Please keep it short.")
+        return await _in_thread(_store_clip, token, round_id, raw)
 
 
 def _known(token: str) -> None:
@@ -336,6 +335,8 @@ def _store_clip(token: str, round_id: str, raw: bytes):
         with uploads.decode():
             a = audio.process(raw)
         problem = a.problem(MIN_S, MAX_S)
+    except audio.Unwell:
+        raise Busy from None
     except audio.BadAudio as e:
         problem = str(e)
     with db(write=True) as con:
@@ -348,9 +349,7 @@ def _store_clip(token: str, round_id: str, raw: bytes):
         cid = secrets.token_hex(8)
         con.execute("INSERT INTO clips VALUES(?,?,?,?,?,?,?,NULL)",
                     (cid, round_id, a.sha256, a.duration_ms, a.loudest_dbfs, a.clipped, p["consent_version"]))
-        part = clip_path(cid).with_suffix(".part")
-        part.write_bytes(a.flac)
-        part.rename(clip_path(cid))
+        write_file(clip_path(cid), a.flac)
     return {"ok": True}
 
 

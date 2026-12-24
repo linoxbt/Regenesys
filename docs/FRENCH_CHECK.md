@@ -27,6 +27,8 @@ The most important part. It has to mean the same as the English.
 | May we play your recordings on our website and in our video? | Pouvons-nous diffuser vos enregistrements sur notre site et dans notre vidéo ? | |
 | May we share your recordings with language researchers? | Pouvons-nous partager vos enregistrements avec des chercheurs en langues ? | |
 | Start | Commencer | |
+| This is an early test, and there's no pay yet. | C'est un premier test, et il n'y a pas encore de paiement. | |
+| We record your voice. Anyone using the app may hear it. | Nous enregistrons votre voix. Toute personne utilisant l'application peut l'entendre. | |
 
 ## 2. The rest of the app
 
@@ -123,6 +125,32 @@ The most important part. It has to mean the same as the English.
 | That one came too late to count. | Celui-ci est arrivé trop tard pour compter. | |
 | My choices | Mes choix | |
 | Save | Enregistrer | |
+| Choose another language | Choisir une autre langue | |
+| Copy my private link | Copier mon lien privé | |
+| For example, it's abusive, or it gives away something private. | Par exemple, il est injurieux ou révèle quelque chose de privé. | |
+| Heard by {0}. {1} found your picture. | Écouté par {0}. {1} ont trouvé votre image. | |
+| Invite someone to listen | Inviter quelqu'un à écouter | |
+| It counts. | Il compte. | |
+| It didn't count this time. | Il ne compte pas cette fois. | |
+| It opens your page on another phone. Don't share it. | Il ouvre votre page sur un autre téléphone. Ne le partagez pas. | |
+| It sounds like a recording we already have. | Il ressemble à un enregistrement que nous avons déjà. | |
+| Languages you speak | Les langues que vous parlez | |
+| Link copied | Lien copié | |
+| My recordings | Mes enregistrements | |
+| Nothing here yet. | Rien ici pour l'instant. | |
+| Nothing to hear yet | Rien à écouter pour l'instant | |
+| Report | Signaler | |
+| Report this recording? | Signaler cet enregistrement ? | |
+| Start again | Recommencer | |
+| Thank you. Nobody else will hear it until we've checked it. | Merci. Personne d'autre ne l'entendra avant notre vérification. | |
+| That's plenty for now | C'est assez pour l'instant | |
+| Too many people are joining right now. Please try again in an hour. | Trop de personnes s'inscrivent en ce moment. Réessayez dans une heure. | |
+| Waiting for listeners | En attente d'auditeurs | |
+| We couldn't use this one. | Nous n'avons pas pu utiliser celui-ci. | |
+| Which language do you speak? | Quelle langue parlez-vous ? | |
+| Yes, report it | Oui, signaler | |
+| You get more pictures once people have listened to these. | Vous aurez d'autres images une fois ceux-ci écoutés. | |
+| You need an invitation to take part. | Il faut une invitation pour participer. | |
 
 ## 3. The website
 
@@ -159,6 +187,7 @@ The most important part. It has to mean the same as the English.
 | Most tricks don't pay | La plupart des ruses ne paient pas | |
 | Honest work | Travail honnête | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Décrivez une image dans votre langue. Si des inconnus la retrouvent, votre voix compte. | |
+| Describe a picture in your language. If strangers can find it, your voice counts. Testnet rewards have no cash value. | Décrivez une image dans votre langue. Si des inconnus la retrouvent, votre voix compte. Les récompenses du réseau de test n'ont aucune valeur monétaire. | |
 | home | accueil | |
 | Main | Principal | |
 | Menu | Menu | |
@@ -236,7 +265,7 @@ The most important part. It has to mean the same as the English.
 | Example figures, not measurements | Chiffres d'exemple, pas des mesures | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | C'est le plan pour le réseau de test, où les récompenses n'ont aucune valeur monétaire. Ce que personne ne gagne est détruit, et nous ne le gardons pas. | |
 | The votes are enough to redo the sums and check who should have been paid. | Les votes suffisent pour refaire les calculs et vérifier qui aurait dû être payé. | |
-| We attacked our own system {0} ways. Here are eight of them, next to honest work. | Nous avons attaqué notre propre système de {0} façons. En voici huit, à côté du travail honnête. | |
+| We attacked our own system {0} ways. Here are nine of them, next to honest work. | Nous avons attaqué notre propre système de {0} façons. En voici neuf, à côté du travail honnête. | |
 | Random listeners | Écoute au hasard | |
 | You can't choose who hears you. | Vous ne choisissez pas qui vous entend. | |
 | Known answers | Réponses connues | |
@@ -251,6 +280,7 @@ The most important part. It has to mean the same as the English.
 | Saying "picture two" | Dire « image deux » | |
 | Mumbling | Marmonner | |
 | Clicking at random | Cliquer au hasard | |
+| Getting careless later | Se relâcher plus tard | |
 | A lucky code word | Un mot codé chanceux | |
 | Over our {0}% limit | Au-dessus de notre limite de {0} % | |
 | A machine voice | Une voix de machine | |
@@ -303,6 +333,15 @@ The most important part. It has to mean the same as the English.
 | Could someone use a machine voice? | Peut-on utiliser une voix de machine ? | |
 | Yes. If strangers understand it, it passes, and we can't detect it yet. | Oui. Si des inconnus la comprennent, elle passe, et nous ne savons pas encore la détecter. | |
 | Try it with someone who speaks your language | Essayez avec quelqu'un qui parle votre langue | |
+| Start speaking | Commencer à parler | |
+| Try a practice round | Essayer une manche | |
+| Practice | Entraînement | |
+| Early test, with no pay yet. Testnet rewards have no cash value. | Premier test, sans paiement pour l'instant. Les récompenses du testnet n'ont aucune valeur monétaire. | |
+| Pick one and start. You can speak, listen or do both. | Choisissez-en une et commencez. Vous pouvez parler, écouter ou faire les deux. | |
+| Adults only. | Adultes uniquement. | |
+| Open to anyone 18 or older | Ouvert à toute personne de 18 ans ou plus | |
+| Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | L'eggon, le haoussa, le yoruba, l'igbo, le français, l'espagnol, le mandarin et le coréen. Une langue ne paie qu'une fois mesuré que les gens y dépassent l'IA. | |
+| Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Oui, si vous avez 18 ans ou plus. Choisissez votre langue et commencez. Il n'y a pas encore de paiement. | |
 
 ## 4. Names of languages
 

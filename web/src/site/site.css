@@ -60,7 +60,12 @@
   #menu .burger { background: var(--color-panel); }
   #menu nav { display: flex; flex-direction: column; flex: 1; }
   #menu a { text-decoration: none; display: flex; align-items: center; }
-  .big { display: grid; margin-block: auto; }
+  .big { display: grid; margin-block: auto 1.6rem; }
+  #menu .start { margin-bottom: auto; }
+  .site .top .start { display: none; min-height: 3.25rem; padding-inline: 1.2rem; font-size: 1.05rem; white-space: nowrap; }
+  .tongues .lead { margin-top: .8rem; }
+  .pick { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin-top: 1.8rem; }
+  .site .pick .key { width: 100%; min-height: 4.5rem; font-size: 1.25rem; }
   .big a { font: 600 clamp(1.6rem, 7.2vw, 2.1rem)/1.1 var(--font-dial); letter-spacing: -.05em; min-height: 4rem; transition: transform .18s; }
   .big a:hover { transform: translateX(.4rem); }
   .big a[aria-current]::after { content: ''; width: .85rem; height: .85rem; margin-left: .9rem; border-radius: 50%; background: var(--color-voice); box-shadow: 0 0 0 2px var(--color-voice-edge); }
@@ -279,6 +284,7 @@
     .gaps .with-bar { grid-template-columns: 1fr 3.3rem; gap: .5rem; }
       .ears li { gap: .35rem; }
   }
+  @media (min-width: 40rem) { .site .top .start { display: inline-flex; } .pick { grid-template-columns: repeat(4, 1fr); } }
   @media (min-width: 56rem) {
     .top nav { display: flex; } .top .burger, .top .tongue { margin-left: 0; }
     .hero .wrap { grid-template-columns: minmax(0, 1fr) 25rem; gap: 4rem; }

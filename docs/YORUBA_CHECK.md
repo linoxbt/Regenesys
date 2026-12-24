@@ -27,6 +27,8 @@ The most important part. It has to mean the same as the English.
 | May we play your recordings on our website and in our video? | Ṣé a lè lo ohùn yín lórí ìkànnì wa àti nínú fídíò wa? | |
 | May we share your recordings with language researchers? | Ṣé a lè pín ohùn yín pẹ̀lú àwọn olùwádìí èdè? | |
 | Start | Bẹ̀rẹ̀ | |
+| This is an early test, and there's no pay yet. | Ìdánwò ìbẹ̀rẹ̀ ni èyí, kò sì sí owó síbẹ̀. | |
+| We record your voice. Anyone using the app may hear it. | A máa ń gba ohùn yín sílẹ̀. Ẹnikẹ́ni tó ń lo áàpù náà lè gbọ́ ọ. | |
 
 ## 2. The rest of the app
 
@@ -123,6 +125,32 @@ The most important part. It has to mean the same as the English.
 | That one came too late to count. | Èyí pẹ́ jù láti kà. | |
 | My choices | Àwọn àṣàyàn mi | |
 | Save | Fi pamọ́ | |
+| Choose another language | Yan èdè mìíràn | |
+| Copy my private link | Da ìjápọ̀ àdáni mi kọ | |
+| For example, it's abusive, or it gives away something private. | Fún àpẹẹrẹ, ó ní èébú, tàbí ó sọ ọ̀rọ̀ àṣírí ẹnìkan. | |
+| Heard by {0}. {1} found your picture. | Ènìyàn {0} ti gbọ́ ọ. {1} rí àwòrán yín. | |
+| Invite someone to listen | Pe ẹnìkan láti gbọ́ | |
+| It counts. | A kà á. | |
+| It didn't count this time. | A kò kà á lọ́tẹ̀ yìí. | |
+| It opens your page on another phone. Don't share it. | Ó ń ṣí ojú ewé yín lórí fóònù mìíràn. Ẹ má fún ẹnikẹ́ni. | |
+| It sounds like a recording we already have. | Ó jọ ohùn kan tí a ti ní tẹ́lẹ̀. | |
+| Languages you speak | Àwọn èdè tí ẹ ń sọ | |
+| Link copied | A ti da ìjápọ̀ kọ | |
+| My recordings | Àwọn ohùn mi | |
+| Nothing here yet. | Kò sí nǹkan níbí síbẹ̀. | |
+| Nothing to hear yet | Kò sí ohun tí ẹ máa gbọ́ síbẹ̀ | |
+| Report | Fi ẹjọ́ sùn | |
+| Report this recording? | Ṣé ẹ fẹ́ fi ẹjọ́ ohùn yìí sùn? | |
+| Start again | Bẹ̀rẹ̀ lẹ́ẹ̀kan sí i | |
+| Thank you. Nobody else will hear it until we've checked it. | Ẹ ṣé. Kò sí ẹlòmíràn tó máa gbọ́ ọ títí a ó fi yẹ̀ ẹ́ wò. | |
+| That's plenty for now | Èyí tó fún báyìí | |
+| Too many people are joining right now. Please try again in an hour. | Àwọn ènìyàn tó ń wọlé báyìí ti pọ̀ jù. Ẹ jọ̀ọ́ ẹ tún gbìyànjú ní wákàtí kan sí i. | |
+| Waiting for listeners | Ó ń dúró de àwọn olùgbọ́ | |
+| We couldn't use this one. | A kò lè lo èyí. | |
+| Which language do you speak? | Èdè wo ni ẹ ń sọ? | |
+| Yes, report it | Bẹ́ẹ̀ ni, fi ẹjọ́ sùn | |
+| You get more pictures once people have listened to these. | Ẹ óò rí àwòrán sí i lẹ́yìn tí àwọn ènìyàn bá ti gbọ́ ìwọ̀nyí. | |
+| You need an invitation to take part. | Ẹ nílò ìpè láti kópa. | |
 
 ## 3. The website
 
@@ -159,6 +187,7 @@ The most important part. It has to mean the same as the English.
 | Most tricks don't pay | Ọ̀pọ̀ ẹ̀tàn kì í mówó wá | |
 | Honest work | Iṣẹ́ òtítọ́ | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Ẹ ṣàpèjúwe àwòrán kan ní èdè yín. Bí àwọn àjèjì bá rí i, ohùn yín kà. | |
+| Describe a picture in your language. If strangers can find it, your voice counts. Testnet rewards have no cash value. | Ẹ ṣàpèjúwe àwòrán kan ní èdè yín. Bí àwọn àjèjì bá rí i, ohùn yín kà. Èrè orí testnet kò ní iye owó kankan. | |
 | home | ilé | |
 | Main | Àkọ́kọ́ | |
 | Menu | Àkójọ | |
@@ -236,7 +265,7 @@ The most important part. It has to mean the same as the English.
 | Example figures, not measurements | Nọ́ńbà àpẹẹrẹ ni, kì í ṣe ìwọ̀n | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Ètò fún testnet nìyí, níbi tí èrè kò ti ní iye owó kankan. Ohun tí ẹnikẹ́ni kò gbà ni a ń sun, a kì í tọ́jú rẹ̀. | |
 | The votes are enough to redo the sums and check who should have been paid. | Ìbò náà tó láti tún ìṣirò ṣe, kí a sì rí ẹni tó yẹ kó gba èrè. | |
-| We attacked our own system {0} ways. Here are eight of them, next to honest work. | A kọlu ètò tiwa ní ọ̀nà {0}. Mẹ́jọ nínú wọn nìyí, lẹ́gbẹ̀ẹ́ iṣẹ́ òtítọ́. | |
+| We attacked our own system {0} ways. Here are nine of them, next to honest work. | A kọlu ètò tiwa ní ọ̀nà {0}. Mẹ́sàn-án nínú wọn nìyí, lẹ́gbẹ̀ẹ́ iṣẹ́ òtítọ́. | |
 | Random listeners | Olùgbọ́ tí a yàn láìròtẹ́lẹ̀ | |
 | You can't choose who hears you. | Ẹ kò lè yan ẹni tó máa gbọ́ yín. | |
 | Known answers | Ìdáhùn tí a ti mọ̀ | |
@@ -251,6 +280,7 @@ The most important part. It has to mean the same as the English.
 | Saying "picture two" | Sísọ “àwòrán kejì” | |
 | Mumbling | Kíkùn | |
 | Clicking at random | Títẹ̀ láìròtẹ́lẹ̀ | |
+| Getting careless later | Àìbìkítà nígbà tó yá | |
 | A lucky code word | Ọ̀rọ̀ àṣírí tó bọ́ sí i | |
 | Over our {0}% limit | Ó kọjá ààlà {0}% wa | |
 | A machine voice | Ohùn ẹ̀rọ | |
@@ -303,6 +333,15 @@ The most important part. It has to mean the same as the English.
 | Could someone use a machine voice? | Ṣé ẹnì kan lè lo ohùn ẹ̀rọ? | |
 | Yes. If strangers understand it, it passes, and we can't detect it yet. | Bẹ́ẹ̀ ni. Bí ó bá yé àwọn àjèjì, ó yege, a kò sì tíì lè dá a mọ̀. | |
 | Try it with someone who speaks your language | Ẹ gbìyànjú rẹ̀ pẹ̀lú ẹni tó ń sọ èdè yín | |
+| Start speaking | Bẹ̀rẹ̀ sí sọ̀rọ̀ | |
+| Try a practice round | Dán eré ìdánrawò wò | |
+| Practice | Ìdánrawò | |
+| Early test, with no pay yet. Testnet rewards have no cash value. | Ìdánwò ìbẹ̀rẹ̀, kò sí owó síbẹ̀. Èrè testnet kò ní iye owó. | |
+| Pick one and start. You can speak, listen or do both. | Ẹ yan ọ̀kan kí ẹ sì bẹ̀rẹ̀. Ẹ lè sọ̀rọ̀, kí ẹ gbọ́, tàbí méjèèjì. | |
+| Adults only. | Àgbàlagbà nìkan. | |
+| Open to anyone 18 or older | Ó ṣí sílẹ̀ fún ẹnikẹ́ni tó pé ọdún 18 tàbí jù bẹ́ẹ̀ lọ | |
+| Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, Háúsá, Yorùbá, Ìgbò, Faransé, Sípáníìṣì, Mandarin àti Kòríà. Èdè kan máa ń sanwó kìkì lẹ́yìn tí a bá ti wọ̀n pé ènìyàn ju AI lọ nínú rẹ̀. | |
+| Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Bẹ́ẹ̀ ni, tí ẹ bá ti pé ọdún 18 tàbí jù bẹ́ẹ̀ lọ. Ẹ yan èdè yín kí ẹ sì bẹ̀rẹ̀. Kò sí owó síbẹ̀. | |
 
 ## 4. Names of languages
 

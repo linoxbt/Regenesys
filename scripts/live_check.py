@@ -36,7 +36,7 @@ def call(key, method, path, **k):
 
 
 def join(label, **k):
-    key = call(os.environ["OWNER_KEY"], "POST", "owner/invite", json={"label": label, "languages": ["ego"], **k}).json()["key"]
+    key = call(os.environ["OWNER_KEY"], "POST", "owner/invite", json={"label": label, "languages": ["ego"], "read_aloud": True, **k}).json()["key"]
     call(key, "POST", "agree", json={"adult": True, "testing": True})
     return key
 

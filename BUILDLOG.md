@@ -2,6 +2,33 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, the audit
+
+The owner asked for a hard audit of everything, then for every issue to be fixed. Each issue, its fix and its test is in [docs/AUDIT.md](docs/AUDIT.md).
+
+**The worst ones**
+
+- In a busy pay round, rounding could make the burn -0.000000002. The chain refused it, and the same round was then retried for ever. Nobody would have been paid again
+- A trusted listener could press "I can't tell" on everything and be paid. Trust also never ran out, so our published 0% for random clicking was only true of someone who started early
+- `make verify` passed 12 kinds of false record, including a simulated run called real. It now fails anything that's left out, not only what's wrong
+- On the phone, any refused upload deleted the recording
+
+**Decided**
+
+- Someone who presses "I can't tell" isn't replaced on the panel. Replacing them would swap strangers out of a secret-code clip until only friends were left
+- Known answers now come from clips two groups agreed on, as well as from people recording beside the owner. That makes them harder to spot, and it grows by itself
+- A clip counts once in the language rate. Three listeners on one clip, or three picture orders, aren't three separate tests
+- The AI comparison refuses to start if it can't finish inside the cap
+- An invitation is refused where nobody has recorded the consent words, unless the owner promises to read them aloud
+- The older published runs were taken out of `evidence/runs`. They don't meet the stricter checks, and they're still in Git's history at `93dc42a`
+
+**Went wrong**
+
+- The new limit of one upload at a time per link broke our own scripted phone in the hard round, because it gave up on "busy" where the app waits. The script now waits too
+- The first version of the "long honest past" attack counted the honest pay as well, which made cheating look better than it was
+
+**Not done:** anything that needs people, money or the owner's yes. The live server still runs the version from before the audit.
+
 ## 24 December, a fuller home page
 
 The owner found the home page too brief, so it now tells the whole story in about 800 words, up from about 100: the problem and its figures, a round step by step, who takes part, how pay follows the gap, the record of votes, the attacks, why Bittensor, privacy, what's built and what isn't, and six common questions.

@@ -3,10 +3,10 @@ import { getSound, post, Refused, type Task } from './api'
 import { Big, picture, Pictures, Player, Problem, Small, smoothly, Title } from './ui'
 import { m, t } from './words'
 
-export function Listen({ task, language, done, next }: { task: Task; language: string; done: number; next: (late?: boolean) => void }) {
+export function Listen({ task, language, done, next, reported }: { task: Task; language: string; done: number; next: (late?: boolean) => void; reported?: () => void }) {
   const [sound, setSound] = useState<Blob | null>(null), [heard, setHeard] = useState(false), [problem, setProblem] = useState('')
   const [pick, setPick] = useState<number | null | undefined>(undefined), [busy, setBusy] = useState(false)
-  const from = useRef(Date.now()), [turn, setTurn] = useState(0)
+  const [asking, setAsking] = useState(false), from = useRef(Date.now()), [turn, setTurn] = useState(0)
 
   useEffect(() => {
     getSound('sound/' + task.task_id).then(x => { setSound(x); setProblem('') }, failed)
@@ -25,6 +25,18 @@ export function Listen({ task, language, done, next }: { task: Task; language: s
     } catch (e) { failed(e as Error) }
   }
 
+  function report() {
+    setBusy(true); setProblem('')
+    post('report', { task_id: task.task_id }).then(reported, failed)
+  }
+
+  if (asking) return <>
+    <Title key="report">{t('Report this recording?')}</Title>
+    <p>{t('For example, it\'s abusive, or it gives away something private.')}</p>
+    <Problem>{problem}</Problem>
+    <Big look="danger" disabled={busy} onClick={report}>{t('Yes, report it')}</Big>
+    <Big disabled={busy} onClick={() => { setAsking(false); setProblem('') }}>{t('No, go back')}</Big>
+  </>
   if (pick !== undefined) return <>
     {pick !== null && <img src={picture(task.pictures[pick])} alt={t('Picture {0}', pick + 1)} style={{ viewTransitionName: 'chosen' }} className="aspect-square w-2/5 rounded-2xl ring-1 ring-line" />}
     <Title>{t('Was that {0}?', language)}</Title>
@@ -42,6 +54,7 @@ export function Listen({ task, language, done, next }: { task: Task; language: s
         : <Player sound={sound} problem={problem} label={sound ? t('Play') : t('Loading…')} onPlayed={() => { setHeard(true); setProblem('') }}
             beside={<Big onClick={() => choose(null)}>{t('I can\'t tell')}</Big>} />}
     </div>
-    <p className="text-base text-soft">{t('{0} finished', done)}</p>
+    <div className="flex items-center justify-between gap-4 text-base text-soft"><span>{t('{0} finished', done)}</span>
+      {reported && heard && <Small className="text-right" onClick={() => setAsking(true)}>{t('Report')}</Small>}</div>
   </>
 }

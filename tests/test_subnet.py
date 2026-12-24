@@ -21,7 +21,7 @@ from bittensor.keyfiles import Keypair  # noqa: E402
 from chain import auth, connect, metagraph, seal, weights as chain_weights  # noqa: E402
 from chain.metagraph import Graph, Member, Watcher, earned_by  # noqa: E402
 from core import evidence  # noqa: E402
-from core.protocol import MAX_REQUEST, ListenResult, ListenTask, Picture, SpeakResult  # noqa: E402
+from core.protocol import MAX_REQUEST, Health, ListenResult, ListenTask, Picture, SpeakResult  # noqa: E402
 from scripts import verify  # noqa: E402
 from station.miner_api import make_miner_app  # noqa: E402
 from station.web import make_app  # noqa: E402
@@ -473,6 +473,125 @@ def test_station_cannot_answer_for_somebody_elses_listener_or_speaker(net):
     assert net.rows("SELECT state FROM seats WHERE task_id=?", seat["task_id"]) == [{"state": "open"}]
 
 
+@pytest.mark.parametrize("key", [bytes(32), bytes([1]) + bytes(31)])
+def test_a_useless_key_stops_nobody_else(net, key):
+    """One hotkey publishing a key nobody can use used to stop every round, and then all pay."""
+    evil, good = net.person(net.join("evil")), net.join("good")
+    net.members[evil] = replace(net.members[evil], key=key)
+    net.s.tick()
+    assert net.state(good)["speak"]["task"] and not net.rows("SELECT 1 FROM rounds WHERE speaker=?", evil)
+    assert seal.from_chain({"algorithm": seal.ALGORITHM, "public_key": "0x" + key.hex()}) is None
+
+
+def test_a_station_that_names_no_language_stops_nobody_else(net, monkeypatch):
+    evil, good = net.person(net.join("evil")), net.join("good")
+    real = net.miners._read
+    monkeypatch.setattr(net.miners, "_read", lambda who, path, kind: Health(here=True, roles=["speak"], seen_s_ago=0)
+                        if (who, path) == (evil, "/v1/health") else real(who, path, kind))
+    net.s.tick()
+    assert net.state(good)["speak"]["task"]
+
+
+def test_one_persons_trouble_stops_nobody_else(net, monkeypatch):
+    evil, good = net.person(net.join("evil")), net.join("good")
+    real = net.s._new_rounds
+
+    def broken(con, p, here):
+        real(con, p, here)
+        if p["person"] == evil:
+            raise ValueError("anything at all")
+    monkeypatch.setattr(net.s, "_new_rounds", broken)
+    net.s.tick()
+    assert net.state(good)["speak"]["task"] and not net.rows("SELECT 1 FROM rounds WHERE speaker=?", evil)
+
+
+def test_trouble_with_rounds_does_not_hold_up_pay(payer, monkeypatch):
+    ears, a = crowd(payer), payer.join("speaker")
+    v = payer.make()
+    decided(payer, ears, a)
+    payer.t += 101
+
+    def broken():
+        raise RuntimeError("anything at all")
+    monkeypatch.setattr(v.scheduler, "tick", broken)
+    with pytest.raises(RuntimeError):
+        v.step()
+    assert payer.chain.sent
+
+
+def test_leaving_and_coming_back_does_not_give_a_second_vote(net):
+    """Someone with their own station can delete everything and return with the same coldkey. Their first answer still counts, so the next can't."""
+    ears = [net.join("ear", roles=("listen",)) for _ in range(5)]
+    net.qualify(ears), net.drain(ears)
+    a = net.join("speaker")
+    net.s.tick()
+    net.speak(a)
+    net.s.tick()
+    clip = net.rows("SELECT id FROM clips WHERE status='waiting'")[0]["id"]
+    evil = ears[0]
+    cold = net.members[net.person(evil)].coldkey
+    while not net.rows("SELECT 1 FROM seats WHERE clip=? AND listener=? AND state='answered'", clip, net.person(evil)):
+        assert net.listen(evil)
+        net.s.tick()
+    net.station.leave(evil)
+    net.s.tick()
+    assert net.rows("SELECT owner FROM heard_by WHERE clip=?", clip) == [{"owner": cold}]
+    back = net.join("ear", roles=("listen",), cold=cold)
+    net.qualify([back])
+    net.t += sched.LISTEN_S + sched.GRACE_S + 5
+    for _ in range(5):
+        net.state(back)
+        net.s.tick()
+    assert not net.rows("SELECT 1 FROM seats WHERE clip=? AND listener=?", clip, net.person(back))
+
+
+def test_a_slow_or_broken_station_is_asked_less_and_less(net):
+    a = net.person(net.join())
+    calls = []
+
+    def fail(request):
+        calls.append(1)
+        raise httpx.ConnectError("down")
+    m = Miners(VALI, net.watch, public=False, now=lambda: net.t, http=httpx.Client(transport=httpx.MockTransport(fail)))
+    for _ in range(600):
+        with pytest.raises(Unreachable):
+            m.results(a)
+        net.t += 1
+    assert len(calls) <= 6
+
+
+def test_strangers_cannot_fill_the_miner_ports_memory(net, monkeypatch):
+    """Anyone can name a trusted validator in a header, so only a few unproven bodies are held at once."""
+    import asyncio
+    from station import miner_api
+    monkeypatch.setattr(miner_api, "BODY_S", 1)
+    a = net.person(net.join())
+    app = make_miner_app(net.station, net.watch, net.nonces, {VALI.name}, net.key)
+    head = [(k.lower().encode(), v.encode()) for k, v in auth.sign(VALI, "POST", "/v1/tasks", b"", a).items()]
+    taken = []
+
+    async def one():
+        said, started = [], [False]
+
+        async def receive():
+            if started[0]:
+                await asyncio.sleep(5)
+            started[0] = True
+            taken.append(1)
+            return {"type": "http.request", "body": b"x" * 1000, "more_body": True}
+
+        async def send(m):
+            said.append(m)
+        await app({"type": "http", "method": "POST", "path": "/v1/tasks", "raw_path": b"/v1/tasks", "query_string": b"", "headers": head,
+                   "http_version": "1.1", "scheme": "http", "server": ("x", 1), "client": ("y", 1), "asgi": {"version": "3.0"}}, receive, send)
+        return said[0]["status"]
+
+    async def everyone():
+        return await asyncio.gather(*(one() for _ in range(40)))
+    said = asyncio.run(everyone())
+    assert len(taken) <= miner_api.UNPROVEN and set(said) == {408, 503}
+
+
 @pytest.mark.parametrize("reply", [b"", b"nonsense", b'{"results":[{"n":-1}]}', b"x" * 300_000, b'{"results":[],"extra":1}'])
 def test_nonsense_from_a_station_is_ignored(net, reply):
     a = net.person(net.join())
@@ -797,7 +916,7 @@ def test_hosted_app_without_a_subnet_says_nothing_about_a_public_record(tmp_path
     s = w.state(w.join("a"))
     assert (s["on_subnet"], s["earned"]) == (False, None)
     with w.station.db() as con:
-        assert [c["version"] for c in con.execute("SELECT version FROM consents")] == ["2.1"]
+        assert [c["version"] for c in con.execute("SELECT version FROM consents")] == ["2.2"]
 
 
 def test_subnet_is_read_from_the_sdks_own_types():

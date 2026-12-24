@@ -765,6 +765,7 @@ def flood(app, path, size, headers=()):
 
 
 @pytest.mark.parametrize("path", ["/api/agree", "/api/answer", "/api/redo", "/api/skip", "/api/leave", "/api/owner/invite", "/api/clip/" + "0" * 32,
+                                  "/api/join", "/api/report", "/test/api/clip/consent", "/test/api/clip/answer",
                                   "/test/api/x/consent", "/test/api/x/answer"])
 def test_a_stranger_cannot_fill_the_servers_memory(world, path):
     """200 MB sent without a link used to be held in memory before anything was checked."""
@@ -782,9 +783,9 @@ def test_one_link_sends_one_recording_at_a_time(world):
             pass
         with u.one("b"):
             pass
-    for _ in range(PER_HOUR - 1):
+    for _ in range(PER_HOUR):
         with u.one("a"):
-            pass
+            u.at["a"].append(t[0])          # what `read` does once a whole recording has arrived
     with pytest.raises(Busy), u.one("a"):
         pass
     t[0] = 3601
@@ -880,7 +881,7 @@ def test_nobody_is_invited_to_words_they_cannot_hear(world, monkeypatch, capsys)
                                json={"label": "a", "speak": True, "languages": ["ego", "hau"], **k}).status_code
     assert ask() == 400 and ask(read_aloud=True) == 200
     from station import __main__ as program
-    monkeypatch.setattr(program, "open_all", lambda: (world.station, world.s))
+    monkeypatch.setattr(program, "open_all", lambda *_: (world.station, world.s))
     monkeypatch.setattr("sys.argv", ["station", "invite", "a", "--speak", "--languages", "ego"])
     with pytest.raises(SystemExit):
         program.main()

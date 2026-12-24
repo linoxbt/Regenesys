@@ -97,10 +97,13 @@ def _check(entries: list[dict], say) -> dict:
         all(c["consent_version"] == config.SUBNET_CONSENT_VERSION for _, c in clips if c["outcome"] == "heard"))
 
     def label_fits(e: dict, c: dict) -> bool:
-        if c["outcome"] in ("heard", "withdrawn", "damaged"):
+        if c["outcome"] == "heard":
             return True
-        if c["outcome"] != "unheard":           # refused before anyone was asked, so nobody can have voted
+        if c["outcome"] == "withdrawn":         # only the speaker's leaving does that, and then their name is gone too
+            return c["speaker"].startswith("gone")
+        if c["outcome"] not in ("unheard", "damaged"):           # refused before anyone was asked, so nobody can have voted
             return c["outcome"] in ("duplicate", "bad audio", "wrong hash", "no consent") and not c["panel"] and not c["audit"]
+        # both of these end a clip only while its panel was still undecided
         gold = gold_records([GoldAnswer(**a) for a in e["facts"]["gold"].get(c["language"], [])])
         return panel_result(e["facts"]["owners"].get(c["speaker"], c["speaker"]), read_votes(c["panel"], c["target"], e["facts"]["owners"]), gold) is None
     say("No clip that was judged is written down as something else", all(label_fits(e, c) for e, c in clips))

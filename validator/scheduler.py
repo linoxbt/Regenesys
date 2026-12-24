@@ -13,6 +13,7 @@ import json
 import logging
 import random
 import secrets
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,6 +34,12 @@ AUDIT_WAIT_S = 24 * 3600    # after that a second panel isn't coming, and the sp
 GOLD_DELAY_S = 300          # a known-answer clip comes at some moment up to this long after it was drawn
 CLIP_WAIT_S = 7 * 24 * 3600 # a clip too few people came to hear is let go. Those who did are paid
 VOICE_KEEP_S = 30 * 24 * 3600   # without word from someone's station for this long, their voice goes. They may have asked it to
+# In the open app anyone can start speaking before there's anyone to listen, or any known answer to check listeners with.
+OWN_WAITING = 10            # someone's recordings in one language that nobody has judged yet. Then they wait for listeners
+ALL_WAITING = 1000          # and everybody's together, so strangers can't fill the disk
+OPEN_WAIT_S = 30 * 24 * 3600
+FREE_BYTES = 500 * 1024 * 1024
+MAX_REPORTS = 5             # a day from one person. Past that their reports stop hiding clips until the owner looks
 MAX_SKIPS = 40              # rounds an hour someone may skip, so nobody shops for easy pictures
 
 SCHEMA = """
@@ -56,15 +63,18 @@ MORE = """
 CREATE TABLE IF NOT EXISTS owners(person TEXT PRIMARY KEY, owner TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS to_cancel(task_id TEXT PRIMARY KEY, person TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS to_delete(name TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS heard_by(clip TEXT NOT NULL, owner TEXT NOT NULL, PRIMARY KEY(clip, owner));
+CREATE TABLE IF NOT EXISTS reports(clip TEXT NOT NULL, person TEXT NOT NULL, at REAL NOT NULL, PRIMARY KEY(clip, person));
 CREATE TABLE IF NOT EXISTS heard_from(person TEXT PRIMARY KEY, at REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS seats_of ON seats(listener, asked, purpose, state);
 CREATE INDEX IF NOT EXISTS seats_open ON seats(state) WHERE state='open';
 CREATE INDEX IF NOT EXISTS clips_by ON clips(status);
 """
-ADDED = {"clips": {"audit_at": "REAL", "retired": "INTEGER NOT NULL DEFAULT 0", "retired_epoch": "INTEGER"}}
+ADDED = {"clips": {"held": "INTEGER NOT NULL DEFAULT 0",      # 1: reported, nobody hears it. 2: the owner said it's fine
+                   "audit_at": "REAL", "retired": "INTEGER NOT NULL DEFAULT 0", "retired_epoch": "INTEGER"}}
 # Known answers: recorded beside the owner, or heard by two whole panels of strangers who agreed. The second kind come from
 # many voices, so nobody can pass the checks by knowing what the owner's helper sounds like.
-KNOWN = "(status='gold' OR (status='passed' AND audit_passed=1)) AND retired=0"
+KNOWN = "(status='gold' OR (status='passed' AND audit_passed=1)) AND retired=0 AND held<>1"
 
 
 class Unreachable(Exception):
@@ -72,7 +82,10 @@ class Unreachable(Exception):
 
 
 class Scheduler:
-    def __init__(self, folder: Path, station: Station, now=time.time, rng: random.Random | None = None):
+    def __init__(self, folder: Path, station: Station, now=time.time, rng: random.Random | None = None,
+                 open_doors: bool = False):
+        """`open_doors` is for the app anyone can join. The subnet never uses it, so its rules and pay stay as they were."""
+        self.open_doors = open_doors
         self.folder, self.station, self.now = private_folder(folder), station, now
         self.rng = rng or secrets.SystemRandom()
         self.path = self.folder / "validator.sqlite"
@@ -84,6 +97,7 @@ class Scheduler:
         with self.db() as con:
             con.execute("INSERT OR IGNORE INTO heard_from SELECT DISTINCT speaker, ? FROM rounds", (self.now(),))
         self.tidied = float("-inf")
+        self.stopped: dict[str, int] = {}       # times our decoder was stopped on a clip. After a few, the clip is to blame
 
     def db(self):
         return transaction(self.path)
@@ -136,10 +150,16 @@ class Scheduler:
             self.rng.shuffle(here)
             self.unchecked = self._unchecked(con)
             for p in here:
-                if "speak" in p["roles"]:
-                    self._new_rounds(con, p, here)
-                if "listen" in p["roles"]:
-                    self._teach(con, p)
+                con.execute("SAVEPOINT one_person")
+                try:
+                    if "speak" in p["roles"]:
+                        self._new_rounds(con, p, here)
+                    if "listen" in p["roles"]:
+                        self._teach(con, p)
+                except Exception:           # nobody can stop the others' work
+                    con.execute("ROLLBACK TO one_person")
+                    logging.exception("One person's new work couldn't be made")
+                con.execute("RELEASE one_person")
             self._draw_panels(con, [p for p in here if "listen" in p["roles"]])
             self.known = None
         self.bin.empty()
@@ -173,7 +193,9 @@ class Scheduler:
                         sound = self.station.clip(source, r.clip_id)
                         sound = None if sound is None else self._check(sound, r.audio_sha256)
                     got.append((source, n, r, sound))
-            except Unreachable:
+            except Exception as e:
+                if not isinstance(e, Unreachable):
+                    logging.exception("One station's results couldn't be read")
                 pass            # what did arrive still counts, and the rest is asked for again
             return got
 
@@ -234,8 +256,7 @@ class Scheduler:
         if status in ("waiting", "gold"):
             write_file(self.sound(r.clip_id), sound)
 
-    @staticmethod
-    def _check(sound: bytes, claimed: str | None) -> tuple[str, bytes, bytes | None, int | None]:
+    def _check(self, sound: bytes, claimed: str | None) -> tuple[str, bytes, bytes | None, int | None]:
         """A station could send anything, so nothing it says about a clip is taken on trust. What goes on to listeners is
         our own re-encoding, so nothing can hide in the file."""
         if hashlib.sha256(sound).hexdigest() != claimed:
@@ -244,8 +265,13 @@ class Scheduler:
             a = audio.process(sound)
             if a.problem(MIN_S, MAX_S):
                 return "bad audio", sound, None, a.duration_ms
-            sound, claimed = a.flac, a.sha256
+            sound = a.flac
             mine = fingerprint.fingerprint(sound)
+        except audio.Unwell:
+            self.stopped[claimed] = self.stopped.get(claimed, 0) + 1
+            if self.stopped[claimed] < 5:
+                raise Unreachable from None
+            return "bad audio", sound, None, None
         except audio.BadAudio:
             return "bad audio", sound, None, None
         return "waiting", sound, mine, a.duration_ms
@@ -268,16 +294,22 @@ class Scheduler:
                 self._close(con, s["task_id"])
         con.execute("UPDATE rounds SET state='withdrawn' WHERE speaker=? AND state='open'", (person,))
         con.execute("UPDATE rounds SET speaker=? WHERE speaker=?", (nobody, person))
+        # Their answers stay, so the same coldkey can't come back under a new link and answer the same clip again
+        con.execute("INSERT OR IGNORE INTO heard_by SELECT clip, coalesce((SELECT owner FROM owners WHERE person=?), ?) FROM seats "
+                    "WHERE listener=? AND state='answered'", (person, person, person))
         con.execute("DELETE FROM seats WHERE listener=? AND state<>'answered'", (person,))
         con.execute("UPDATE seats SET listener=? WHERE listener=?", (nobody, person))
         con.execute("DELETE FROM gold_speakers WHERE person=?", (person,))
         con.execute("DELETE FROM owners WHERE person=?", (person,))
         con.execute("DELETE FROM heard_from WHERE person=?", (person,))
+        con.execute("DELETE FROM reports WHERE person=?", (person,))
 
     def _let_go(self, con) -> None:
         """Voices we have no more reason to hold: too few people came to hear them, or their station has gone quiet."""
-        for c in con.execute("SELECT id FROM clips WHERE status='waiting' AND at<?", (self.now() - CLIP_WAIT_S,)).fetchall():
+        for c in con.execute("SELECT id FROM clips WHERE status='waiting' AND at<?",
+                             (self.now() - (OPEN_WAIT_S if self.open_doors else CLIP_WAIT_S),)).fetchall():
             self._end(con, c["id"], "unheard")
+        con.execute("DELETE FROM heard_by WHERE clip NOT IN (SELECT c.id FROM (" + self.OPEN + ") c)")     # only while it can still matter
         for p in con.execute("SELECT person FROM heard_from h WHERE at<? AND EXISTS (SELECT 1 FROM clips c JOIN rounds r ON "
                              "r.task_id=c.round WHERE r.speaker=h.person AND status<>'withdrawn')", (self.now() - VOICE_KEEP_S,)).fetchall():
             self._forget(con, p["person"])
@@ -327,7 +359,7 @@ class Scheduler:
 
     OPEN = """SELECT c.*, r.language, r.speaker, coalesce(o.owner, r.speaker) AS owner
               FROM clips c JOIN rounds r ON r.task_id=c.round LEFT JOIN owners o ON o.person=r.speaker
-              WHERE status='waiting' OR (status='passed' AND audit=1 AND audit_passed IS NULL)"""
+              WHERE held<>1 AND (status='waiting' OR (status='passed' AND audit=1 AND audit_passed IS NULL))"""
 
     def _decide(self, con) -> None:
         for c in con.execute(self.OPEN).fetchall():
@@ -348,7 +380,7 @@ class Scheduler:
         the speaker unpaid for good."""
         owners = {r["person"]: r["owner"] for r in con.execute("SELECT * FROM owners")}
         heard = {r["listener"] for r in con.execute("SELECT listener FROM seats WHERE clip=? AND state<>'closed'", (c["id"],))}
-        used = {owners.get(x, x) for x in heard} | {c["owner"]}
+        used = {owners.get(x, x) for x in heard} | {c["owner"]} | self._came_back(con, c["id"])
         return len({owners.get(x, x) for x, record in gold.items() if trusted(record)} - used)
 
     # -------------------------------------------------------------- new work
@@ -363,7 +395,7 @@ class Scheduler:
             ears = sum("listen" in x["roles"] and language in x["languages"] for x in here)
             unheard = con.execute("SELECT count(*) FROM clips c JOIN rounds r ON r.task_id=c.round WHERE status='waiting' "
                                   "AND language=?", (language,)).fetchone()[0]
-            if not is_gold and unheard >= max(PANEL, 3 * ears):
+            if not is_gold and (self._full(con, p["person"], language) if self.open_doors else unheard >= max(PANEL, 3 * ears)):
                 continue        # don't ask for speech nobody is free to check
             while True:
                 r = scenes.make_round(self.rng)
@@ -373,6 +405,11 @@ class Scheduler:
             con.execute("INSERT INTO rounds(task_id,language,pictures,target,speaker,made_at,expires_at) VALUES(?,?,?,?,?,?,?)",
                         (new_id(), language, json.dumps([vars(s) for s in r.scenes]), r.target, p["person"],
                          self.now(), self.now() + SPEAK_S))
+
+    def _full(self, con, person: str, language: str) -> bool:
+        waiting = con.execute("SELECT count(*) AS n, coalesce(sum(speaker=? AND language=?),0) AS own FROM clips c JOIN rounds r "
+                              "ON r.task_id=c.round WHERE status='waiting'", (person, language)).fetchone()
+        return waiting["own"] >= OWN_WAITING or waiting["n"] >= ALL_WAITING or shutil.disk_usage(self.folder).free < FREE_BYTES
 
     def _teach(self, con, p: dict) -> None:
         """Known-answer clips for anyone who hasn't earned trust in a language yet, has lost it, or hasn't been checked for a
@@ -384,6 +421,19 @@ class Scheduler:
                 if clip := self._gold_clip(con, p["person"], language):
                     self._seat(con, clip, p["person"], "gold", language)
                     break
+                if self.open_doors and (clip := self._early_clip(con, p["person"], language)):
+                    self._seat(con, clip, p["person"], "early", language)
+                    break
+
+    def _early_clip(self, con, person: str, language: str) -> str | None:
+        """Nobody can be checked in this language yet, so nobody's answers can count. They still show a speaker whether they were
+        understood. The clip waits for a real panel, without the people who already heard it."""
+        c = con.execute(f"SELECT c.id FROM clips c JOIN rounds r ON r.task_id=c.round WHERE c.status='waiting' AND held<>1 AND "
+                        f"r.language=:l AND {self.NEW_TO_THEM} AND {self.EARS}<:n ORDER BY {self.EARS}, c.at, c.rowid LIMIT 1",
+                        {"p": person, "l": language, "n": PANEL}).fetchone()
+        return c and c["id"]
+
+    EARS = "(SELECT count(*) FROM seats e WHERE e.clip=c.id AND e.purpose='early' AND e.state<>'closed')"
 
     def _ready(self, con, person: str, language: str) -> bool:
         return trusted(self.gold(con, language).get(person)) and self.unchecked.get((person, language), 0) < MAX_UNCHECKED
@@ -395,7 +445,7 @@ class Scheduler:
         return {(r["listener"], r["asked"]): r["n"] for r in con.execute(
             "WITH checked AS (SELECT listener, asked, max(rowid) AS last FROM seats WHERE purpose='gold' AND state='answered' "
             "GROUP BY listener, asked) SELECT s.listener, s.asked, count(*) AS n FROM seats s LEFT JOIN checked k ON "
-            "k.listener=s.listener AND k.asked=s.asked WHERE s.purpose<>'gold' AND s.state<>'closed' AND s.rowid>coalesce(k.last,0) "
+            "k.listener=s.listener AND k.asked=s.asked WHERE s.purpose IN ('panel','audit') AND s.state<>'closed' AND s.rowid>coalesce(k.last,0) "
             "GROUP BY s.listener, s.asked")}
 
     def _draw_panels(self, con, here: list[dict]) -> None:
@@ -407,7 +457,7 @@ class Scheduler:
             seats = con.execute("SELECT * FROM seats WHERE clip=?", (c["id"],)).fetchall()
             held = sum(s["state"] == "open" and s["purpose"] == purpose for s in seats)
             need = PANEL - held - len(counted_votes(c["owner"], self.votes(con, c["id"], purpose), gold))
-            used = {owners.get(s["listener"], s["listener"]) for s in seats if s["state"] != "closed"} | {c["owner"]}
+            used = {owners.get(s["listener"], s["listener"]) for s in seats if s["state"] != "closed"} | {c["owner"]} | self._came_back(con, c["id"])
             lapsed = {s["listener"] for s in seats if s["state"] == "closed"}
             able = [p["person"] for p in here if c["language"] in p["languages"] and self._ready(con, p["person"], c["language"])]
             self.rng.shuffle(able)
@@ -424,6 +474,11 @@ class Scheduler:
                 # A known-answer clip comes at its own moment. Right beside a real one, the pair gave it away.
                 if self.rng.random() * (1 - GOLD_SHARE) < GOLD_SHARE and (extra := self._gold_clip(con, person, c["language"])):
                     self._seat(con, extra, person, "gold", c["language"], self.rng.uniform(0, GOLD_DELAY_S))
+
+    @staticmethod
+    def _came_back(con, clip: str) -> set[str]:
+        """Coldkeys whose answer to this clip is kept under nobody's name, because they deleted everything since."""
+        return {r["owner"] for r in con.execute("SELECT owner FROM heard_by WHERE clip=?", (clip,))}
 
     def _seat(self, con, clip: str, person: str, purpose: str, language: str, wait: float = 0) -> None:
         used = {s["picture_order"] for s in con.execute("SELECT picture_order FROM seats WHERE clip=?", (clip,))}
@@ -524,6 +579,51 @@ class Scheduler:
             con.execute("UPDATE clips SET retired=1, audit=CASE WHEN audit=1 AND audit_passed IS NULL THEN 2 ELSE audit END WHERE id=?", (clip,))
             for s in con.execute("SELECT task_id FROM seats WHERE clip=? AND state='open'", (clip,)).fetchall():
                 self._close(con, s["task_id"])
+
+    # ------------------------------------------------- the open app, in this same process
+
+    def progress(self, person: str) -> dict[str, dict]:
+        """What became of someone's recordings: how many strangers heard each, and how many found the picture."""
+        with self.look() as con:
+            return {c["id"]: {"status": c["status"], "heard": c["heard"], "found": c["found"]} for c in con.execute(
+                "SELECT c.id, c.status, count(s.task_id) AS heard, coalesce(sum(s.pick=r.target AND s.language_ok='yes'),0) AS found "
+                "FROM clips c JOIN rounds r ON r.task_id=c.round LEFT JOIN seats s ON s.clip=c.id AND s.state='answered' "
+                "WHERE r.speaker=? GROUP BY c.id", (person,))}
+
+    def report(self, person: str, task_id: str) -> None:
+        """A listener says a recording shouldn't be here. Nobody else hears it until the owner has."""
+        with self.db() as con:
+            s = con.execute("SELECT clip FROM seats WHERE task_id=? AND listener=?", (task_id, person)).fetchone()
+            if s is None:
+                return
+            con.execute("INSERT OR IGNORE INTO reports VALUES(?,?,?)", (s["clip"], person, self.now()))
+            self._close(con, task_id)
+            con.execute("DELETE FROM seats WHERE task_id=?", (task_id,))
+            con.execute("INSERT INTO seats(task_id,clip,listener,purpose,asked,picture_order,given_at,expires_at,sent,state) "
+                        "SELECT ?, ?, ?, 'reported', language, '[]', ?, ?, 1, 'answered' FROM clips c JOIN rounds r ON r.task_id=c.round "
+                        "WHERE c.id=?", (new_id(), s["clip"], person, self.now(), self.now(), s["clip"]))    # so it never comes back to them
+            if con.execute("SELECT count(*) FROM reports WHERE person=? AND at>?", (person, self.now() - 86400)).fetchone()[0] > MAX_REPORTS:
+                return
+            if con.execute("UPDATE clips SET held=1 WHERE id=? AND held=0", (s["clip"],)).rowcount:
+                for other in con.execute("SELECT task_id FROM seats WHERE clip=? AND state='open'", (s["clip"],)).fetchall():
+                    self._close(con, other["task_id"])
+
+    def reported(self) -> list[dict]:
+        """For the owner: what's hidden and waiting for a decision, oldest first."""
+        with self.look() as con:
+            return [dict(r) for r in con.execute(
+                "SELECT c.id AS clip, r.language, count(p.person) AS reports, c.held=1 AS hidden FROM reports p JOIN clips c ON c.id=p.clip "
+                "JOIN rounds r ON r.task_id=c.round WHERE c.held<>2 AND c.status<>'withdrawn' AND c.status<>'removed' "
+                "GROUP BY c.id ORDER BY min(p.at)")]
+
+    def review(self, clip: str, keep: bool) -> None:
+        """The owner listened. Either it's fine, or it goes for good."""
+        with self.db() as con:
+            if con.execute("UPDATE clips SET held=2 WHERE id=?", (clip,)).rowcount != 1:
+                raise ValueError("No clip has that name.")
+            if not keep:
+                self._end(con, clip, "removed")
+        self.bin.empty()
 
     def summary(self) -> dict:
         """Counts for the owner."""

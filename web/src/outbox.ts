@@ -1,5 +1,5 @@
 // A recording waits here from the moment it's made until the server has it, so a lost signal or a closed page loses nothing.
-import { key } from './api'
+import { key, Offline, Refused, sendClip } from './api'
 
 const TABLE = 'recordings', WEEK_MS = 7 * 86_400_000
 type Kept = { sound: ArrayBuffer; type: string; sent: boolean; at: number }     // `sent` means they pressed Send, so it can go by itself
@@ -43,13 +43,37 @@ export async function keep(task: string, voice: Blob, sent: boolean): Promise<bo
 export const kept = (task: string) => run<Kept | undefined>('readonly', s => s.get(mine + task)).catch(() => undefined)
 const remove = (k: string) => run('readwrite', s => s.delete(k)).catch(() => undefined)
 export const drop = (task: string) => remove(mine + task)
-/** Once a round is over, its recording has no reason to stay here. Someone else's stays for a week, then goes too. */
-export async function keepOnly(task?: string) {
+/** Tasks whose recording a screen is sending right now, so it isn't sent twice at once. */
+export const inHand = new Set<string>()
+
+/** Sends whatever they pressed Send on, whichever screen is open. Tells what happened, or null if there was nothing to do. */
+export async function sendWaiting(): Promise<'sent' | 'late' | 'refused' | null> {
+  let told: 'sent' | 'late' | 'refused' | null = null
+  const names = await run('readonly', s => s.getAllKeys()).catch(() => [])
+  for (const task of names.map(String).filter(k => k.startsWith(mine)).map(k => k.slice(mine.length))) {
+    const k = await kept(task)
+    if (!k?.sent || inHand.has(task)) continue
+    inHand.add(task)
+    try {
+      const { counted } = await sendClip(task, new Blob([k.sound], { type: k.type }))
+      await drop(task)
+      told = counted === false ? 'late' : told ?? 'sent'
+    } catch (e) {
+      if (e instanceof Offline) return told                      // still no signal, so the rest can wait too
+      if (e instanceof Refused && e.recordAgain) { await drop(task); told = 'refused' }
+    } finally { inHand.delete(task) }
+  }
+  return told
+}
+
+/** Once a round is over, a recording nobody pressed Send on has no reason to stay here. Someone else's stays for a week, then goes too. */
+export async function keepOnly(task?: string, all = false) {
   try {
     for (const k of (await run('readonly', s => s.getAllKeys())).map(String)) {
-      const over = k.startsWith(mine) ? k !== mine + task : ((await run<Kept | undefined>('readonly', s => s.get(k)))?.at ?? 0) < Date.now() - WEEK_MS
+      const it = await run<Kept | undefined>('readonly', s => s.get(k)), old = (it?.at ?? 0) < Date.now() - WEEK_MS
+      const over = k.startsWith(mine) ? all || (k !== mine + task && !it?.sent) : old
       if (over) await remove(k)
     }
   } catch { /* nothing is stored here */ }
 }
-export const dropAll = () => keepOnly()
+export const dropAll = () => keepOnly(undefined, true)

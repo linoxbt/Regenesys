@@ -134,6 +134,25 @@ def deny_a_passed_clip(entries):
     redo(entries, e)
 
 
+def call_it_damaged(entries):
+    e = busiest(entries)
+    passed_clip(e)["outcome"] = "damaged"
+    redo(entries, e)
+
+
+def call_it_deleted(entries):
+    e = busiest(entries)
+    passed_clip(e).update(outcome="withdrawn", sha256=None, duration_ms=None, consent_version=None)
+    redo(entries, e)
+
+
+def say_the_speaker_left(entries):
+    call_it_deleted(entries)
+    e = busiest(entries)
+    next(c for c in e["facts"]["clips"] if c["outcome"] == "withdrawn")["speaker"] = "gone" + "0" * 28
+    redo(entries, e)
+
+
 def cancel_a_failed_second_panel(entries):
     """The second panel is made to fail first, because the run may not have one that did."""
     e = busiest(entries)
@@ -185,6 +204,8 @@ LIES = [        # and whether `make verify` is expected to notice
     ("Publish a run with nothing in it", publish_an_empty_run, True),
     ("Pass a clip that failed", pass_a_failed_clip, True),
     ("Refuse a clip that passed, by calling the sound bad", deny_a_passed_clip, True),
+    ("Refuse a clip that passed, by calling the file damaged", call_it_damaged, True),
+    ("Refuse a clip that passed, by saying it was deleted", call_it_deleted, True),
     ("Cancel a second panel that failed a clip", cancel_a_failed_second_panel, True),
     ("Raise a language's rate for one pay round", raise_a_rate, True),
     ("Pay for the same clip twice", pay_twice, True),
@@ -197,6 +218,7 @@ LIES = [        # and whether `make verify` is expected to notice
     ("Call a simulated run real", call_it_real, True),
     ("Change a published file and hope nobody looks", edit_without_redoing_hashes, True),
     ("Invent votes, and redo everything that follows", invent_votes, False),
+    ("Say a speaker whose clip passed had deleted everything", say_the_speaker_left, False),
     ("Say someone who earned pay had left", say_someone_left, False),
     ("Cut the last pay round off the record", leave_out_the_end, False),
 ]
@@ -238,9 +260,9 @@ def markdown(r: dict) -> str:
            "Each lie is written with every hash redone, unless it says otherwise.", "",
            "| Lie | Caught by `make verify` |", "|---|---|"]
     out += [f"| {x['lie']} | {'Yes: ' + x['by'][0].lower() + ' fails' if x['caught'] else '**No**'} |" for x in r["lies"]]
-    return "\n".join(out + ["", "**Not caught, and not solved:** a validator that invents votes, wrongly says somebody left, or stops the record early "
+    return "\n".join(out + ["", "**Not caught, and not solved:** a validator that invents votes, wrongly says somebody left or deleted their voice, or stops the record early "
                             "leaves a record that adds up. For the first, listeners would have to publish their own signed answers. "
-                            "The second shows on the public chain, and `make verify` lists everyone whose pay was burned. Someone with an "
+                            "Leaving the subnet shows on the public chain, and `make verify` lists everyone whose pay was burned. Someone with an "
                             "earlier copy of the last hash would see the third. We run the only validator for now.", ""])
 
 

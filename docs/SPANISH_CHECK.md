@@ -27,6 +27,8 @@ The most important part. It has to mean the same as the English.
 | May we play your recordings on our website and in our video? | ¿Podemos poner sus grabaciones en nuestro sitio web y en nuestro video? | |
 | May we share your recordings with language researchers? | ¿Podemos compartir sus grabaciones con investigadores de idiomas? | |
 | Start | Empezar | |
+| This is an early test, and there's no pay yet. | Esta es una prueba inicial y todavía no hay pago. | |
+| We record your voice. Anyone using the app may hear it. | Grabamos su voz. Cualquiera que use la aplicación puede oírla. | |
 
 ## 2. The rest of the app
 
@@ -123,6 +125,32 @@ The most important part. It has to mean the same as the English.
 | That one came too late to count. | Esa llegó demasiado tarde para contar. | |
 | My choices | Mis decisiones | |
 | Save | Guardar | |
+| Choose another language | Elegir otro idioma | |
+| Copy my private link | Copiar mi enlace privado | |
+| For example, it's abusive, or it gives away something private. | Por ejemplo, es ofensiva o revela algo privado. | |
+| Heard by {0}. {1} found your picture. | La oyeron {0}. {1} encontraron su imagen. | |
+| Invite someone to listen | Invitar a alguien a escuchar | |
+| It counts. | Cuenta. | |
+| It didn't count this time. | Esta vez no cuenta. | |
+| It opens your page on another phone. Don't share it. | Abre su página en otro teléfono. No lo comparta. | |
+| It sounds like a recording we already have. | Suena como una grabación que ya tenemos. | |
+| Languages you speak | Idiomas que habla | |
+| Link copied | Enlace copiado | |
+| My recordings | Mis grabaciones | |
+| Nothing here yet. | Aún no hay nada aquí. | |
+| Nothing to hear yet | Aún no hay nada que escuchar | |
+| Report | Denunciar | |
+| Report this recording? | ¿Denunciar esta grabación? | |
+| Start again | Empezar de nuevo | |
+| Thank you. Nobody else will hear it until we've checked it. | Gracias. Nadie más la oirá hasta que la revisemos. | |
+| That's plenty for now | Es suficiente por ahora | |
+| Too many people are joining right now. Please try again in an hour. | Ahora mismo se está uniendo demasiada gente. Inténtelo de nuevo en una hora. | |
+| Waiting for listeners | Esperando a quienes escuchen | |
+| We couldn't use this one. | No pudimos usar esta. | |
+| Which language do you speak? | ¿Qué idioma habla? | |
+| Yes, report it | Sí, denunciar | |
+| You get more pictures once people have listened to these. | Tendrá más imágenes cuando la gente haya escuchado estas. | |
+| You need an invitation to take part. | Necesita una invitación para participar. | |
 
 ## 3. The website
 
@@ -159,6 +187,7 @@ The most important part. It has to mean the same as the English.
 | Most tricks don't pay | La mayoría de los trucos no pagan | |
 | Honest work | Trabajo honesto | |
 | Describe a picture in your language. If strangers can find it, your voice counts. | Describa una imagen en su idioma. Si unos desconocidos la encuentran, su voz cuenta. | |
+| Describe a picture in your language. If strangers can find it, your voice counts. Testnet rewards have no cash value. | Describa una imagen en su idioma. Si unos desconocidos la encuentran, su voz cuenta. Las recompensas de la red de prueba no tienen valor en dinero. | |
 | home | inicio | |
 | Main | Principal | |
 | Menu | Menú | |
@@ -236,7 +265,7 @@ The most important part. It has to mean the same as the English.
 | Example figures, not measurements | Cifras de ejemplo, no mediciones | |
 | The plan for testnet, where rewards have no cash value. What nobody earns is burned, and we don't keep it. | Es el plan para la red de prueba, donde las recompensas no tienen valor en dinero. Lo que nadie gana se destruye, y no nos lo quedamos. | |
 | The votes are enough to redo the sums and check who should have been paid. | Los votos bastan para rehacer las cuentas y comprobar a quién se debía pagar. | |
-| We attacked our own system {0} ways. Here are eight of them, next to honest work. | Atacamos nuestro propio sistema de {0} maneras. Aquí hay ocho, junto al trabajo honesto. | |
+| We attacked our own system {0} ways. Here are nine of them, next to honest work. | Atacamos nuestro propio sistema de {0} maneras. Aquí hay nueve, junto al trabajo honesto. | |
 | Random listeners | Oyentes al azar | |
 | You can't choose who hears you. | Usted no puede elegir quién le oye. | |
 | Known answers | Respuestas conocidas | |
@@ -251,6 +280,7 @@ The most important part. It has to mean the same as the English.
 | Saying "picture two" | Decir “imagen dos” | |
 | Mumbling | Murmurar | |
 | Clicking at random | Tocar al azar | |
+| Getting careless later | Descuidarse después | |
 | A lucky code word | Una palabra clave con suerte | |
 | Over our {0}% limit | Supera nuestro límite del {0} % | |
 | A machine voice | Una voz de máquina | |
@@ -303,6 +333,15 @@ The most important part. It has to mean the same as the English.
 | Could someone use a machine voice? | ¿Alguien podría usar una voz de máquina? | |
 | Yes. If strangers understand it, it passes, and we can't detect it yet. | Sí. Si unos desconocidos la entienden, se aprueba, y todavía no podemos detectarla. | |
 | Try it with someone who speaks your language | Pruébelo con alguien que hable su idioma | |
+| Start speaking | Empezar a hablar | |
+| Try a practice round | Probar una ronda de práctica | |
+| Practice | Práctica | |
+| Early test, with no pay yet. Testnet rewards have no cash value. | Prueba inicial, todavía sin pago. Las recompensas de la testnet no tienen valor en dinero. | |
+| Pick one and start. You can speak, listen or do both. | Elija uno y empiece. Puede hablar, escuchar o hacer ambas cosas. | |
+| Adults only. | Solo personas adultas. | |
+| Open to anyone 18 or older | Abierta a cualquiera de 18 años o más | |
+| Eggon, Hausa, Yoruba, Igbo, French, Spanish, Mandarin and Korean. A language only pays once we've measured that people beat AI in it. | Eggon, hausa, yoruba, igbo, francés, español, mandarín y coreano. Un idioma solo paga cuando hemos medido que las personas superan a la IA en él. | |
+| Yes, if you're 18 or older. Pick your language and start. There's no pay yet. | Sí, si tiene 18 años o más. Elija su idioma y empiece. Todavía no hay pago. | |
 
 ## 4. Names of languages
 

@@ -2,6 +2,7 @@
 
     SITE_URL            where the pages live, e.g. https://your-site.vercel.app
     OWNER_KEY           optional, 32 characters or more. Turns on `python -m station invite --server`
+    OPEN                optional. "yes" lets anyone start without an invitation
     REGENESYS_APP_DATA  the app's private data        REGENESYS_DATA  the 20-clip test's private data
 """
 from __future__ import annotations
@@ -20,7 +21,7 @@ def hosted(station, scheduler, site: str, owner_key: str = "") -> FastAPI:
     from benchmark import gate1
     site = site.rstrip("/")
     app = make_app(station, os.environ.get("PAY_NOTE", ""), built=None, owner_key=owner_key,
-                   trust_as_gold=scheduler.trust_as_gold)
+                   trust_as_gold=scheduler.trust_as_gold, scheduler=scheduler, open_doors=scheduler.open_doors)
 
     @app.get("/")
     def home():
@@ -45,7 +46,7 @@ def main() -> None:
     import uvicorn
     site = os.environ["SITE_URL"]
     os.environ.setdefault("GATE1_BASE", site.rstrip("/") + "/test")
-    station, scheduler = open_all()
+    station, scheduler = open_all(os.environ.get("OPEN", "") == "yes")
     stop = threading.Event()
     threading.Thread(target=keep_ticking, args=(scheduler, stop), daemon=True).start()
     threading.Thread(target=keep_tidy, args=(station, stop), daemon=True).start()
