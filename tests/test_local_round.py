@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("bittensor")
 from core import audio, fingerprint, scenes  # noqa: E402
-from scripts.local_round import bits, synthetic_speech, understand  # noqa: E402
+from scripts.local_round import bits, synthetic_speech, understand, untested  # noqa: E402
 
 CODE = (Path(__file__).parents[1] / "scripts" / "local_round.py").read_text()
 
@@ -61,3 +61,18 @@ def test_two_scripted_clips_of_one_picture_are_not_taken_for_copies():
 def test_local_round_only_uses_the_local_chain_and_says_it_is_simulated():
     assert set(re.findall(r"bt\.Subtensor\((\w+)", CODE)) == {"LOCAL"} and "from scripts.chain_check import LOCAL" in CODE
     assert "SIMULATED" in CODE and '"simulated": True' in CODE
+
+
+CAST = [("recorder one", "speak", "speak", ["ego"], 20), ("listener 1", "listen", "listen", ["ego", "hau"], 9), ("guesser", "listen", "guess", ["ego"], 9)]
+
+
+def test_a_guesser_who_has_heard_everything_does_not_hold_up_the_round():
+    answered = {("listener 1", "ego"): 10, ("listener 1", "hau"): 10, ("guesser", "ego"): 8}
+    assert untested(CAST, answered, {}, recorded=True) == []
+    assert untested(CAST, answered, {("guesser", "ego"): 1}, recorded=True) == ["guesser has 8 in ego"]
+    assert untested(CAST, answered, {}, recorded=False) == ["guesser has 8 in ego"]
+
+
+def test_an_honest_listener_always_needs_ten_known_answers_in_each_language():
+    answered = {("listener 1", "ego"): 10, ("listener 1", "hau"): 9, ("guesser", "ego"): 10}
+    assert untested(CAST, answered, {}, recorded=True) == ["listener 1 has 9 in hau"]

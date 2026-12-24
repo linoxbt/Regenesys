@@ -18,6 +18,7 @@ Newest first. AI coding tools wrote most of the code and docs, under the owner's
 - The practice round check failed at random on a busy machine, 5 times in 24. The test tool tapped keys that were still sliding in, and moved the page about. The test now waits for them. 24 of 24 since
 - A new subnet takes the commit-reveal setting for only a few seconds in every 20 or so. My script gave up too soon and failed one GitHub run before the round began. It now waits through more than one cycle
 - The app crashed after someone's first clip when the server was a version behind, because that server doesn't send earnings. I found it before the merge by running the new app against the live server's version. One person in the browser test now always has an older server
+- One GitHub round failed because the warm-up never ended. My script waited for ten known answers per language from everyone, and clips planted in another language don't count. A guesser can hear all 40 clips and still fall short: 4 times in 1,200 with the real scheduler. That fits the failure, but its log didn't name who was short, so it isn't proven. The guesser may now stop once nothing is left to hear, honest listeners still need all ten, and a timeout names who is short
 
 **Decided**
 

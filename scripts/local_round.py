@@ -235,6 +235,14 @@ HONEST = ("speaker one", "speaker two", "impatient")
 CHEATS = ("mumbler", "copycat", "copycat two", "hausa speaker", "place speaker", "code speaker")
 
 
+def untested(cast: list[tuple], answered: dict, unheard: dict, recorded: bool) -> list[str]:
+    """Listeners who still need known-answer clips: ten in each language. Clips planted in another language don't count, so a
+    guesser, who never earns trust, now and then hears everything there is without reaching ten. Nobody else is let off."""
+    return [f"{name} has {answered.get((name, x), 0)} in {x}" for name, role, does, languages, _ in cast if role == "listen"
+            for x in languages if answered.get((name, x), 0) < 10
+            and not (does.startswith("guess") and recorded and not unheard.get((name, x), 0))]
+
+
 def my_address() -> str:
     """This machine's own address. The chain refuses 127.0.0.1."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
@@ -280,7 +288,7 @@ def main() -> int:
         if not ok:
             failed.append(what)
 
-    def wait(what: str, ready, seconds: float) -> None:
+    def wait(what: str, ready, seconds: float, why=lambda: "") -> None:
         until = time.time() + seconds
         while time.time() < until:
             for ph in phones.values():
@@ -291,7 +299,7 @@ def main() -> int:
             if ready():
                 return check(what, True)
             time.sleep(0.5)
-        check(what, False, "ran out of time")
+        check(what, False, f"ran out of time. {why()}")
 
     folder = Path(tempfile.mkdtemp(prefix="regenesys-local-"))
     # ---- the subnet, with a separate coldkey for everyone
@@ -391,10 +399,18 @@ def main() -> int:
                 return con.execute(sql, values).fetchall()
             finally:
                 con.close()
-        wait("every listener was tested on known answers", lambda: len(rows(
-            "SELECT listener, asked FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r ON r.task_id=c.round WHERE "
-            "purpose='gold' AND s.state='answered' AND asked=language GROUP BY 1,2 HAVING count(*)>=10"))
-            >= sum(len(languages) for _, role, _, languages, _ in cast if role == "listen"), 150)
+        def short() -> list[str]:
+            names, known = {k: n for n, k in key.items()}, "clips c JOIN rounds r ON r.task_id=c.round"
+            answered = {(names[who], x): n for who, x, n in rows(f"SELECT listener, asked, count(*) FROM {known} JOIN seats s ON "
+                        "s.clip=c.id WHERE purpose='gold' AND s.state='answered' AND asked=language GROUP BY 1,2")}
+            unheard = {(name, x): n for name in names.values() if name.endswith("guesser") for x, n in rows(
+                f"SELECT language, count(*) FROM {known} WHERE status='gold' AND NOT EXISTS (SELECT 1 FROM seats s WHERE "
+                "s.clip=c.id AND s.listener=? AND s.state='answered') GROUP BY 1", key[name])}
+            sent = {name: limit for name, _, _, _, limit in cast if name.startswith("recorder")}
+            arrived = rows(f"SELECT count(*) FROM {known} JOIN gold_speakers g ON g.person=r.speaker")[0][0]
+            recorded = arrived >= sum(sent.values())        # whatever became of them
+            return untested(cast, answered, unheard, recorded)
+        wait("every listener was tested on known answers", lambda: not short(), 150, lambda: "; ".join(short()))
 
         for k in phones:
             if k not in early:
