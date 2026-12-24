@@ -38,7 +38,7 @@ class Audio:
         return None
 
 
-def _ffmpeg(args: list[str], data: bytes) -> bytes:
+def ffmpeg(args: list[str], data: bytes) -> bytes:
     p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "pipe", *args],
                        input=data, capture_output=True, timeout=30)
     if p.returncode or not p.stdout:
@@ -54,14 +54,15 @@ def process(upload: bytes, limit_s: int = 40) -> Audio:
         raise BadAudio("That recording is too big. Please keep it short.")
     try:
         # Pipe only: an uploaded playlist can't make ffmpeg open files or web addresses.
-        pcm = _ffmpeg(["-i", "pipe:0", "-t", str(limit_s), "-map_metadata", "-1", "-vn", "-ac", "1",
+        pcm = ffmpeg(["-i", "pipe:0", "-t", str(limit_s), "-map_metadata", "-1", "-vn", "-ac", "1",
                        "-ar", str(RATE), "-f", "s16le", "pipe:1"], upload)
-        flac = _ffmpeg(["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1",
+        flac = ffmpeg(["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1",
                         "-f", "flac", "pipe:1"], pcm)
     except subprocess.TimeoutExpired:
         raise BadAudio("We couldn't read that recording. Please record it again.") from None
     x = np.frombuffer(pcm, dtype="<i2").astype(np.float64) / 32768
     window = max(1, min(len(x), RATE // 2))
-    power = np.convolve(x**2, np.ones(window) / window, mode="valid").max() if len(x) else 0.0
+    total = np.concatenate(([0.0], np.cumsum(x**2)))
+    power = ((total[window:] - total[:-window]) / window).max() if len(x) else 0.0
     return Audio(flac, hashlib.sha256(flac).hexdigest(), round(len(x) / RATE * 1000),
                  float(10 * np.log10(power + 1e-12)), float(np.mean(np.abs(x) > 0.999)) if len(x) else 0.0)

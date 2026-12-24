@@ -4,6 +4,22 @@ import pytest
 from fastapi.testclient import TestClient
 
 from benchmark import gate1
+from core import audio
+
+
+@pytest.fixture(scope="session", autouse=True)
+def remember_ffmpeg():
+    """Same bytes in, same bytes out, so each worker converts a test sound once."""
+    real, seen = audio.ffmpeg, {}
+
+    def ffmpeg(args, data):
+        key = (tuple(args), data)
+        if key not in seen:
+            seen[key] = real(args, data)
+        return seen[key]
+    audio.ffmpeg = ffmpeg
+    yield
+    audio.ffmpeg = real
 
 
 @pytest.fixture(scope="session")

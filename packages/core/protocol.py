@@ -1,0 +1,88 @@
+"""What the validator asks and what a station answers. Strict: unknown fields are refused."""
+from __future__ import annotations
+
+from typing import Annotated, Literal
+from uuid import uuid4
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Id = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+Language = Annotated[str, Field(pattern=r"^[a-z]{3}$")]
+LanguageAnswer = Literal["yes", "mixed", "no"]
+
+
+def new_id() -> str:
+    return uuid4().hex
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    v: Literal[1] = 1
+
+
+class Picture(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    subject: str
+    count: int
+    colour: str
+    thing: str
+    position: str
+
+
+Six = Annotated[list[Picture], Field(min_length=6, max_length=6)]
+
+
+class SpeakTask(Strict):
+    kind: Literal["speak"] = "speak"
+    task_id: Id
+    person: Id
+    language: Language
+    pictures: Six
+    target: Annotated[int, Field(ge=0, le=5)]
+    min_s: float = 5
+    max_s: float = 20
+    expires_at: float
+
+
+class ListenTask(Strict):
+    """Nothing here may hint at the speaker, the target, or whether this is a gold round."""
+    kind: Literal["listen"] = "listen"
+    task_id: Id
+    person: Id
+    language: Language
+    pictures: Six               # in an order only this listener sees
+    audio_sha256: Sha256
+    expires_at: float
+
+
+Task = SpeakTask | ListenTask
+
+
+class SpeakResult(Strict):
+    kind: Literal["speak"] = "speak"
+    task_id: Id
+    status: Literal["done", "skipped", "withdrawn"]
+    clip_id: Id | None = None
+    audio_sha256: Sha256 | None = None
+    duration_ms: int | None = None
+    consent_version: str | None = None
+    recorded_at: float | None = None
+
+
+class ListenResult(Strict):
+    kind: Literal["listen"] = "listen"
+    task_id: Id
+    status: Literal["done"] = "done"
+    pick: Annotated[int, Field(ge=0, le=5)] | None      # place on this listener's screen; None is "can't tell"
+    language_ok: LanguageAnswer
+    answer_ms: Annotated[int, Field(ge=0, le=86_400_000)]
+
+
+class Left(Strict):
+    """Someone deleted their data. Everything that points to them has to go."""
+    kind: Literal["left"] = "left"
+    person: Id
+
+
+Result = Annotated[SpeakResult | ListenResult | Left, Field(discriminator="kind")]
