@@ -126,13 +126,13 @@ LIES = [
     ("Pay a friend more than the votes earned", pay_a_friend, "record"),
     ("Write down the right pay and send other weights", send_other_weights, "record"),
     ("Pass a clip that failed", pass_a_failed_clip, "record"),
-    ("Raise a language's rate for one epoch", raise_a_rate, "record"),
+    ("Raise a language's rate for one pay round", raise_a_rate, "record"),
     ("Pay for the same clip twice", pay_twice, "record"),
     ("Count two votes from one owner", one_friend_votes_twice, "record"),
     ("Lower the pass mark", lower_the_bar, "record"),
-    ("Change a published file and leave the hashes", edit_without_redoing_hashes, "record"),
+    ("Change a published file and hope nobody looks", edit_without_redoing_hashes, "record"),
     ("Invent votes, and redo everything that follows", invent_votes, None),
-    ("Cut the last epoch off the record", leave_out_the_end, None),
+    ("Cut the last pay round off the record", leave_out_the_end, None),
 ]
 
 

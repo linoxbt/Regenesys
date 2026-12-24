@@ -29,7 +29,7 @@
    "expected": true
   },
   {
-   "lie": "Raise a language's rate for one epoch",
+   "lie": "Raise a language's rate for one pay round",
    "caught": true,
    "by": [
     "The rates and capacity never changed mid-run",
@@ -64,7 +64,7 @@
    "expected": true
   },
   {
-   "lie": "Change a published file and leave the hashes",
+   "lie": "Change a published file and hope nobody looks",
    "caught": true,
    "by": [
     "Every file follows from the one before it"
@@ -78,7 +78,7 @@
    "expected": false
   },
   {
-   "lie": "Cut the last epoch off the record",
+   "lie": "Cut the last pay round off the record",
    "caught": false,
    "by": [],
    "expected": false
