@@ -72,6 +72,30 @@
   .fit-speak { @apply mx-auto w-full; max-width: max(15rem, 100vh - 24.5rem); }
   .fit-listen { @apply mx-auto w-full; max-width: max(17rem, (100vh - 21.5rem) * .66); }
 
+  .fit-one { width: 60%; max-width: 15rem; }
+  .fit-pick { width: 40%; }
+  .work, .side-by, .halves > div { @apply flex flex-col gap-4; }
+  .side-by { display: contents; }
+  .halves { display: contents; }
+
+  /* A computer: the whole width, with the pictures on one side and the keys on the other */
+  @media (min-width: 64rem) {
+    .shell h1 { font-size: clamp(1.6rem, 1rem + 1.1vw, 2.2rem); }
+    .shell main { gap: 1.5rem; padding-bottom: 2rem; }
+    .shell main > .key { max-width: 27rem; }
+    .shell main > p, .halves li { max-width: 44rem; }
+    .work { --tall: max(18rem, 100vh - 12.5rem); display: grid; gap: 1.25rem clamp(2rem, 3.5vw, 4.5rem); grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr); }
+    .work-speak { --side: min(56%, var(--tall)); }
+    .work-listen { --side: min(68%, var(--tall) * 1.5); }
+    .work > h1 { grid-column: 1 / -1; }
+    .work .fit-speak, .work .fit-listen, .work .fit-one, .work .fit-pick { width: 100%; max-width: none; align-self: start; }
+    .side-by { display: flex; justify-content: center; gap: 1.25rem; }
+    .side-by .deck { position: static; margin: 0; padding: 0; gap: 1.25rem; box-shadow: none; }
+    .side-by .key { min-height: 5.5rem; font-size: 1.2rem; border-radius: 1.5rem; }
+    .display { padding: 1.25rem; border-radius: 1.5rem; }
+    .halves { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 7rem); align-items: start; }
+  }
+
   .enter { animation: enter .32s cubic-bezier(.2, .8, .3, 1) both; }
   .wait { animation: wait 1.8s ease-in-out infinite; transform-origin: 26px 26px; }
 }

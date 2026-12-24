@@ -2,6 +2,14 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: the whole width of a computer screen
+
+The owner opened the site on a big monitor and found empty bands down both sides. The app was worse: a strip 576 pixels wide.
+
+- The site and the app now use the whole width. On a computer the app puts the pictures on one side and the keys on the other
+- Phones look the same as before
+- Checked at 1905 by 962 and 1366 by 650 on every page and app screen, with a test beep for a voice
+
 ## 24 December 2026: an app anyone can use
 
 The owner said it plainly: they had asked for languages people can speak, and got translated screens. And the site was tests and results, with no way for a visitor to start. Both were right.

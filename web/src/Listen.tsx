@@ -37,24 +37,27 @@ export function Listen({ task, language, done, next, reported }: { task: Task; l
     <Big look="danger" disabled={busy} onClick={report}>{t('Yes, report it')}</Big>
     <Big disabled={busy} onClick={() => { setAsking(false); setProblem('') }}>{t('No, go back')}</Big>
   </>
-  if (pick !== undefined) return <>
-    {pick !== null && <img src={picture(task.pictures[pick])} alt={t('Picture {0}', pick + 1)} style={{ viewTransitionName: 'chosen' }} className="aspect-square w-2/5 rounded-2xl ring-1 ring-line" />}
+  if (pick !== undefined) return <div className={pick === null ? 'flex flex-col gap-4' : 'work work-speak title-beside'}>
+    {pick !== null && <img src={picture(task.pictures[pick])} alt={t('Picture {0}', pick + 1)} style={{ viewTransitionName: 'chosen' }} className="fit-pick aspect-square rounded-2xl ring-1 ring-line" />}
+    <div className="side-by">
     <Title>{t('Was that {0}?', language)}</Title>
     <Big disabled={busy} onClick={() => answer('yes')}>{t('Yes')}</Big>
     <Big disabled={busy} onClick={() => answer('mixed')}>{t('Mixed with another language')}</Big>
     <Big disabled={busy} onClick={() => answer('no')}>{t('No')}</Big>
     <Problem>{problem}</Problem>
     <Small disabled={busy} onClick={() => smoothly(() => { setPick(undefined); setProblem('') })}>{t('Go back to the pictures')}</Small>
-  </>
-  return <>
+    </div>
+  </div>
+  return <div className="work work-listen">
     <Title>{t('Which picture?')}</Title>
     <Pictures svgs={task.pictures} onPick={choose} />
-    <div className="deck">
+    <div className="side-by"><div className="deck">
       {!sound && problem ? <><Problem>{problem}</Problem><Big onClick={() => { setProblem(''); setTurn(turn + 1) }}>{t('Try again')}</Big></>
         : <Player sound={sound} problem={problem} label={sound ? t('Play') : t('Loading…')} onPlayed={() => { setHeard(true); setProblem('') }}
             beside={<Big onClick={() => choose(null)}>{t('I can\'t tell')}</Big>} />}
     </div>
     <div className="flex items-center justify-between gap-4 text-sm text-soft"><span>{t('{0} finished', done)}</span>
       {reported && heard && <Small className="text-right" onClick={() => setAsking(true)}>{t('Report')}</Small>}</div>
-  </>
+    </div>
+  </div>
 }

@@ -63,12 +63,12 @@ export function Pictures({ svgs, target, onPick }: { svgs: string[]; target?: nu
   const [tapped, setTapped] = useState<number | null>(null)
   const image = (i: number) => <img src={picture(svgs[i])} className="block size-full" draggable={false}
     alt={i === target ? t('Picture {0}, the one to describe', i + 1) : t('Picture {0}', i + 1)} />
-  if (!onPick) return <div className="enter fit-speak grid grid-cols-3 gap-3">
+  if (!onPick) return <div className="enter fit-speak grid grid-cols-3 gap-3 lg:gap-4">
     {svgs.map((_, i) => <div key={i} className={i === target
       ? 'glow col-span-2 col-start-1 row-span-2 row-start-1 overflow-hidden rounded-2xl' : 'overflow-hidden rounded-xl'}
       style={{ viewTransitionName: i === target ? 'chosen' : 'none' }}>{image(i)}</div>)}
   </div>
-  return <div className="enter fit-listen grid grid-cols-2 gap-3">
+  return <div className="enter fit-listen grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
     {svgs.map((_, i) => <button key={i} type="button" onClick={() => { flushSync(() => setTapped(i)); onPick(i) }}
       style={{ viewTransitionName: i === tapped ? 'chosen' : 'none' }}
       className="aspect-square overflow-hidden rounded-2xl ring-1 ring-line transition-transform duration-150 active:scale-95">{image(i)}</button>)}
@@ -79,7 +79,7 @@ export function Pictures({ svgs, target, onPick }: { svgs: string[]; target?: nu
 export function Player({ sound, label, problem, onPlayed, beside }: { sound: Blob | null; label: string; problem?: string; onPlayed?: () => void; beside?: ReactNode }) {
   const p = usePlayer(sound, onPlayed)
   return <>
-    <Display problem={p.broken ? t('This phone couldn\'t play the sound. Please try Chrome or Safari.') : problem}><Wave levels={p.levels} at={p.at} moving={p.on} className="h-12" /></Display>
+    <Display problem={p.broken ? t('This phone couldn\'t play the sound. Please try Chrome or Safari.') : problem}><Wave levels={p.levels} at={p.at} moving={p.on} className="h-12 lg:h-[clamp(4rem,18vh,11rem)]" /></Display>
     <div className="grid auto-cols-fr grid-flow-col gap-3">
       <Big look={p.played ? 'plain' : 'main'} disabled={!sound} onClick={p.toggle}>
         <Icon is={p.on ? 'stop' : 'play'} />{p.on ? t('Stop') : p.played ? t('Play again') : label}</Big>

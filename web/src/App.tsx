@@ -119,8 +119,8 @@ export function App() {
 
   const startOver = () => { forget(); enter('') }
 
-  return <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3">
-    <header className="flex min-h-11 flex-wrap items-center gap-x-2">
+  return <div className="shell mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3 md:max-w-2xl lg:max-w-[120rem] lg:px-[clamp(1.15rem,4vw,5rem)] lg:pt-4">
+    <header className="flex min-h-11 flex-wrap items-center gap-x-2 lg:min-h-14">
       <span className="mr-auto flex items-center gap-2.5 font-dial text-base tracking-[-.045em]"><Mark className="h-8" /><span className={s && s.screens.length > 1 ? 'max-[359px]:sr-only' : ''}>{s?.name ?? 'Regenesys'}</span></span>
       {s && s.screens.length > 1 && <select aria-label={t('Language')} value={shown} className="min-h-12 max-w-26 rounded-2xl bg-panel px-2 text-base ring-1 ring-line"
         onChange={async e => { const to = e.target.value as Screen; await load(to); if (ready(to)) { remember(to); setScreen(to); setNotice('') } else setNotice(m('No connection. Check your data, then try again.')) }}>
@@ -149,6 +149,7 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Pr
   }
   return <>
     <Title>{t('Before you start')}</Title>
+    <div className="halves"><div>
     <Spoken name="consent" languages={s.languages} names={s.language_names} have={s.spoken} />
     <ul className="flex list-disc flex-col gap-3 pl-5 marker:text-voice-edge">
       {speaks && <li>{s.on_subnet ? t('We record your voice. Others taking part will hear it.') : t('We record your voice. Anyone using the app may hear it.')}</li>}
@@ -160,7 +161,7 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Pr
       {s.on_subnet && <li>{t('Your results and pay go on a public record under a code, not your name. Anyone can see they belong to one person. That record, with fingerprints of recordings, stays even if you delete everything.')}</li>}
       {s.on_subnet && <li>{t('Pay on this test network is in test tokens. They have no cash value.')}</li>}
       <li>{s.pay_note || (s.joined ? t('This is an early test, and there\'s no pay yet.') : t('Before you start, agree any pay with the person who invited you.'))}</li>
-    </ul>
+    </ul></div><div>
     <Tick on={adult} set={setAdult}>{t('I am 18 or older.')}</Tick>
     <Tick on={testing} set={setTesting}>{t('I agree to take part.')}</Tick>
     {speaks && <>
@@ -168,7 +169,7 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Pr
       <YesNo name="research" ask={t('May we share your recordings with language researchers?')} yes={research} set={setResearch} />
     </>}
     <Problem>{problem}</Problem>
-    <Big look="main" disabled={busy} onClick={agree}>{t('Start')}</Big>
+    <Big look="main" disabled={busy} onClick={agree}>{t('Start')}</Big></div></div>
   </>
 }
 
@@ -193,8 +194,10 @@ function MyChoices({ now, back }: { now: Choices; back: () => void }) {
   }
   return <>
     <Title>{t('My choices')}</Title>
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
     <YesNo name="demo" ask={t('May we play your recordings on our website and in our video?')} yes={demo} set={setDemo} />
     <YesNo name="research" ask={t('May we share your recordings with language researchers?')} yes={research} set={setResearch} />
+    </div>
     <Problem>{problem}</Problem>
     <Big look="main" disabled={busy} onClick={save}>{t('Save')}</Big>
   </>

@@ -17,7 +17,7 @@
 }
 
 @layer components {
-  .wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.15rem, 4vw, 3rem); }
+  .wrap { width: 100%; max-width: 120rem; margin-inline: auto; padding-inline: clamp(1.15rem, 4vw, 5rem); }
   .skip { position: absolute; left: 1rem; top: -5rem; z-index: 20; background: var(--color-panel); color: var(--color-ink); padding: .8rem 1rem; border-radius: .6rem; }
   .skip:focus { top: 1rem; }
 
@@ -287,7 +287,7 @@
   @media (min-width: 40rem) { .site .top .start { display: inline-flex; } .pick { grid-template-columns: repeat(4, 1fr); } }
   @media (min-width: 56rem) {
     .top nav { display: flex; } .top .burger, .top .tongue { margin-left: 0; }
-    .hero .wrap { grid-template-columns: minmax(0, 1fr) 25rem; gap: 4rem; }
+    .hero .wrap { grid-template-columns: minmax(0, 1fr) clamp(25rem, min(30vw, 52vh), 34rem); gap: 4rem; } .hero .recorder { max-width: none; }
     .split { grid-template-columns: 1fr 1fr; align-items: center; } .split.high { align-items: start; } .split .whole { grid-column: 1 / -1; }
     .roles li { grid-template-columns: 1fr 1.4fr; align-items: baseline; } .trio { grid-template-columns: repeat(3, 1fr); } .facts { grid-template-columns: repeat(4, 1fr); }
     .claim .wrap { grid-template-columns: 1.25fr 1fr; gap: 5rem; align-items: center; }
@@ -295,6 +295,15 @@
     .play { grid-template-columns: minmax(0, 1fr) 27rem; }
     .cheats { grid-template-columns: 15rem minmax(0, 1fr); gap: 2.4rem; align-items: start; } .cheats .display { min-height: 21rem; position: sticky; top: 1.5rem; }
     .cheat-keys { grid-template-columns: 1fr; align-content: start; }
+  }
+  /* A big monitor: the page fills it, and the words and pictures grow a little so it doesn't look empty */
+  @media (min-width: 90rem) {
+    .site .hero h1 { font-size: clamp(3.6rem, 4.3vw, 5.2rem); }
+    .hero .lead { font-size: 1.25rem; max-width: 40rem; }
+    .split { gap: 3rem clamp(4rem, 8vw, 10rem); } .home p { max-width: 42rem; } .home .lead, .split .lead { font-size: 1.2rem; }
+    .play { grid-template-columns: minmax(0, 1fr) 32rem; } .play .recorder { max-width: none; }
+    .steps .shown, .site .drawn { max-width: 34rem; }
+    .cheats { grid-template-columns: 22rem minmax(0, 1fr); }
   }
 }
 @keyframes slide { from { transform: translateX(100%); } }

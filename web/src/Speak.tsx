@@ -170,10 +170,10 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
     {step.problem && <p role="status">{step.saved ? t('It sends by itself when you\'re online with this page open.') : t('This browser can\'t save it. Keep this page open until it\'s sent.')}</p>}
     {step.problem && <p className="text-soft">{t(step.problem)}</p>}
   </Quiet>
-  if (step.is === 'review') return <>
+  if (step.is === 'review') return <div className="work work-speak">
     <Title>{t('Listen, then send it')}</Title>
-    <img src={picture(task.pictures[task.target])} alt={t('Picture {0}, the one to describe', task.target + 1)} style={{ viewTransitionName: 'chosen' }} className="mx-auto aspect-square w-3/5 max-w-60 rounded-2xl" />
-    <div className="deck">
+    <img src={picture(task.pictures[task.target])} alt={t('Picture {0}, the one to describe', task.target + 1)} style={{ viewTransitionName: 'chosen' }} className="fit-one mx-auto aspect-square rounded-2xl" />
+    <div className="side-by"><div className="deck">
       <Player sound={step.sound} label={t('Play my recording')} onPlayed={() => setHeard(true)} />
       <Problem>{problem}</Problem>
       <Big look={heard ? 'main' : 'plain'} onClick={() => send(step.sound)}>{t('Send')}</Big>
@@ -182,13 +182,13 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
     <div role="group" aria-labelledby="again" className="grid grid-cols-3 gap-2">
       {([['noise', t('Noise')], ['interrupted', t('Interrupted')], ['mistake', t('Mistake')]]).map(([r, label]) =>
         <button key={r} type="button" onClick={() => again(r)} className="min-h-14 rounded-xl border-2 border-line px-1 text-sm font-medium active:bg-panel">{label}</button>)}
-    </div>
-  </>
+    </div></div>
+  </div>
   const live = step.is === 'recording'
-  return <div ref={box} className="flex flex-col gap-4">
+  return <div ref={box} className="work work-speak">
     <Title>{t('Describe the glowing picture in {0}', language)}</Title>
     <Pictures svgs={task.pictures} target={task.target} />
-    <div className="deck">
+    <div className="side-by"><div className="deck">
       <Dial problem={problem} min={task.min_s} max={task.max_s} levels={levels.current} voice={live ? voice : () => null} live={live} />
       <Big look="main" className={`min-h-20 touch-none select-none ${live ? 'key-down key-live' : ''}`} aria-pressed={live} disabled={!live && !listening}
         onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); down() }} onPointerUp={up} onPointerCancel={up}
@@ -200,13 +200,14 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
     </div>
     {!live && <div className="flex items-center justify-between gap-4 text-sm"><span className="whitespace-nowrap font-medium">{t('{0} sent', done)}</span>
       <Small className="text-right" disabled={busy} onClick={skip}>{t('No word for this')}</Small></div>}
+    </div>
   </div>
 }
 
 /** The voice fills the dial from left to right. Once it reaches the gold line it's long enough to send. */
 function Dial({ problem, min, max, levels, voice, live }: { problem: string; min: number; max: number; levels: number[]; voice: () => number | null; live: boolean }) {
   return <Display problem={problem}><div aria-hidden="true">
-    <Wave levels={levels} at={voice} moving={live} />
+    <Wave levels={levels} at={voice} moving={live} className="h-14 lg:h-[clamp(5rem,24vh,16rem)]" />
     <div className="relative mt-2 h-1 rounded-full bg-[#5d665a]"><div className="absolute inset-y-0 right-0 rounded-full bg-voice" style={{ left: `${min / max * 100}%` }} /></div>
     <div className="relative mt-1.5 h-4 font-dial text-xs"><span>0</span>
       <span className="absolute -translate-x-1/2" style={{ left: `${min / max * 100}%` }}>{min}</span><span className="absolute right-0">{max}</span></div>

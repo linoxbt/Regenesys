@@ -9,17 +9,17 @@ const tagOf = (code: string) => LANGUAGES[code as keyof typeof LANGUAGES]?.tag
 
 /** A tall key with its own drawing. */
 const Choice = ({ look, title, about, disabled, onClick, children }: { look: 'main' | 'plain'; title: string; about: string; disabled?: boolean; onClick: () => void; children: ReactNode }) =>
-  <Big look={look} disabled={disabled} onClick={onClick} className="h-44 items-end justify-between overflow-hidden p-5 text-left">
-    <span><span className="block text-[1.375rem]">{title}</span><span className="text-base font-medium">{about}</span></span>
-    <svg viewBox="-28 -8 132 136" aria-hidden="true" className="h-28 shrink-0 self-center fill-current">{children}</svg>
+  <Big look={look} disabled={disabled} onClick={onClick} className="h-44 items-end justify-between overflow-hidden p-5 text-left lg:h-[clamp(16rem,52vh,32rem)] lg:rounded-[2rem] lg:p-9">
+    <span><span className="block text-[1.375rem] lg:text-[2.25rem]">{title}</span><span className="text-base font-medium">{about}</span></span>
+    <svg viewBox="-28 -8 132 136" aria-hidden="true" className="h-28 shrink-0 self-center fill-current lg:h-3/5">{children}</svg>
   </Big>
 
-export const SpeakOrListen = ({ go, disabled }: { go: (to: 'speak' | 'listen') => void; disabled?: boolean }) => <>
+export const SpeakOrListen = ({ go, disabled }: { go: (to: 'speak' | 'listen') => void; disabled?: boolean }) => <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-6">
   <Choice look="main" title={t('Speak')} about={t('Describe a picture')} disabled={disabled} onClick={() => go('speak')}>
     <circle cx="0" cy="60" r="26" /><g fill="none" stroke="currentColor" strokeWidth="13" strokeLinecap="round"><path d="M38 28A50 50 0 0 1 38 92M62 4A84 84 0 0 1 62 116" /></g></Choice>
   <Choice look="plain" title={t('Listen')} about={t('Find the picture')} disabled={disabled} onClick={() => go('listen')}>
     {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i % 2 * 48 + 8} y={(i >> 1) * 42 - 1} width="40" height="34" rx="8" className={i === 3 ? 'fill-voice' : 'fill-line'} />)}</Choice>
-</>
+</div>
 
 /** The front door. Anyone can pick a language and start. Consent comes next, before anything is recorded. */
 export function Start() {
@@ -35,9 +35,9 @@ export function Start() {
   if (!doors) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem><Big onClick={look}>{t('Try again')}</Big></> : <Quiet><p>{t('Loading…')}</p></Quiet>
   if (!doors.language_names[picked]) return <>
     <Title>{t('Which language do you speak?')}</Title>
-    <div className="enter grid grid-cols-2 gap-3">{Object.entries(doors.language_names).map(([code, english]) =>
-      <Big key={code} onClick={() => smoothly(() => setPicked(code))} className="min-h-24 flex-col items-start justify-center gap-0 px-4 text-left">
-        <span lang={tagOf(code)} className="text-[1.125rem]">{own(code, english)}</span>{own(code, english) !== nameOf(code, english) && <span className="text-sm font-medium text-soft">{nameOf(code, english)}</span>}</Big>)}</div>
+    <div className="enter grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">{Object.entries(doors.language_names).map(([code, english]) =>
+      <Big key={code} onClick={() => smoothly(() => setPicked(code))} className="min-h-24 flex-col items-start justify-center gap-0 px-4 text-left lg:min-h-[clamp(9rem,26vh,15rem)] lg:justify-end lg:rounded-[1.6rem] lg:p-7">
+        <span lang={tagOf(code)} className="text-[1.125rem] lg:text-[1.75rem]">{own(code, english)}</span>{own(code, english) !== nameOf(code, english) && <span className="text-sm font-medium text-soft">{nameOf(code, english)}</span>}</Big>)}</div>
   </>
   return <>
     <Title key="what">{t('What would you like to do?')}</Title>
@@ -57,7 +57,7 @@ export function MyLanguages({ s, back }: { s: State; back: () => void }) {
   }
   return <>
     <Title>{t('Languages you speak')}</Title>
-    <div className="flex flex-col gap-2">{Object.entries(s.language_names).map(([code, english]) =>
+    <div className="flex flex-col gap-2 lg:grid lg:grid-cols-4 lg:gap-4">{Object.entries(s.language_names).map(([code, english]) =>
       <label key={code} className="flex min-h-14 items-center gap-3 rounded-2xl bg-panel px-4 font-medium ring-1 ring-line has-checked:ring-2 has-checked:ring-ink">
         <input type="checkbox" checked={on.includes(code)} onChange={e => setOn(e.target.checked ? [...on, code] : on.filter(x => x !== code))} />{nameOf(code, english)}</label>)}</div>
     <Problem>{problem}</Problem>
@@ -95,7 +95,7 @@ export function MyRecordings({ s, speak }: { s: State; speak: () => void }) {
     <Problem>{problem}</Problem>
     {!clips && !problem && <p>{t('Loading…')}</p>}
     {clips?.length === 0 && <><p>{t('Nothing here yet.')}</p><Big look="main" onClick={speak}>{t('Speak')}</Big></>}
-    <ul className="flex flex-col gap-3">{clips?.map(c => <li key={c.clip} className="enter rounded-2xl bg-panel p-3 ring-1 ring-line">
+    <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 2xl:grid-cols-3">{clips?.map(c => <li key={c.clip} className="enter rounded-2xl bg-panel p-3 ring-1 ring-line">
       <div className="flex items-center gap-3"><img src={picture(c.picture)} alt="" className="size-20 shrink-0 rounded-xl" />
         <div className="min-w-0 grow"><p className="font-bold">{nameOf(c.language, s.language_names[c.language])}</p>{s.tells && <p className="text-sm">{outcome(c)}</p>}</div>
         {open !== c.clip && <button type="button" onClick={() => hear(c.clip)} className="min-h-12 shrink-0 rounded-xl border-2 border-line px-3 text-sm font-medium active:bg-body">{t('Play')}</button>}</div>
