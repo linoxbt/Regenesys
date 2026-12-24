@@ -2,7 +2,7 @@
 
 The audit was made on commit `93dc42a`, 24 December 2026, by us and three independent reviewers who hadn't seen the code. After the fixes, two more reviewers looked at the whole project afresh, and a third at the open app. What they found is here too. This page lists every issue. **Fixed** means the code changed and the named test fails without the change. **Waiting** means no code can close it: it needs people, money or the owner's yes. **Accepted** means we chose to live with it, and says why.
 
-The live server still runs the version from before the audit. The fixes reach it only when the owner approves an update.
+The live server and site have run these fixes since the evening of 24 December 2026, commit `4a5dfeb`.
 
 ## Waiting on people or on the owner
 
@@ -11,7 +11,7 @@ The live server still runs the version from before the audit. The fixes reach it
 | Critical | No 20-clip result, so the main claim is untested | Five Eggon speakers, two Hausa speakers, eight listeners |
 | Critical | Not on testnet, and the submission needs a NetUID | The 20-clip result, the owner's yes, and wallets the owner makes. [The steps are written](TESTNET.md) and tried on the private chain |
 | High | Finishing the AI comparison is estimated at $25, over the owner's $10 cap | A higher cap, or two clips' worth of real prices that show it fits. The program now refuses to start a test it can't finish (`test_test_that_cannot_finish_is_never_started`) |
-| High | The live server has the bugs below until it's updated, and no backups of its volume | The owner's yes to update it and turn on Railway's backups. It must happen before any 20-clip link is sent |
+| High | The live server has no backups of its volume | The owner's yes to turn on Railway's backups, before any 20-clip link is sent. A deleted voice would stay in a backup until it expires, so the privacy wording has to say so first |
 | High | Nobody has recorded the consent words | A real speaker of each language. Until then an invitation is refused unless the owner promises to read them aloud (`test_nobody_is_invited_to_words_they_cannot_hear`). People who start by themselves read them |
 | Medium | People who join without an invitation have nobody to write to | A public contact address from the owner |
 | Medium | No real clips, results or live subnet on the site | The two critical items |
