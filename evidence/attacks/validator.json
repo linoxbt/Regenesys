@@ -1,0 +1,87 @@
+{
+ "kind": "SIMULATION, on a record of scripted people",
+ "run": "20261224T092346Z-local-simulated",
+ "lies": [
+  {
+   "lie": "Pay a friend more than the votes earned",
+   "caught": true,
+   "by": [
+    "Redoing the sums from the raw votes gives the same pay"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Write down the right pay and send other weights",
+   "caught": true,
+   "by": [
+    "The weights sent are the pay worked out from the votes",
+    "What the chain showed is what was sent",
+    "The chain paid in the shares that were sent"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Pass a clip that failed",
+   "caught": true,
+   "by": [
+    "Redoing the sums from the raw votes gives the same pay"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Raise a language's rate for one epoch",
+   "caught": true,
+   "by": [
+    "The rates and capacity never changed mid-run",
+    "The weights sent are the pay worked out from the votes"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Pay for the same clip twice",
+   "caught": true,
+   "by": [
+    "No clip was paid twice",
+    "The weights sent are the pay worked out from the votes"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Count two votes from one owner",
+   "caught": true,
+   "by": [
+    "No coldkey heard the same clip twice",
+    "The weights sent are the pay worked out from the votes"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Lower the pass mark",
+   "caught": true,
+   "by": [
+    "The scoring rules are the ones in this code"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Change a published file and leave the hashes",
+   "caught": true,
+   "by": [
+    "Every file follows from the one before it"
+   ],
+   "expected": true
+  },
+  {
+   "lie": "Invent votes, and redo everything that follows",
+   "caught": false,
+   "by": [],
+   "expected": false
+  },
+  {
+   "lie": "Cut the last epoch off the record",
+   "caught": false,
+   "by": [],
+   "expected": false
+  }
+ ]
+}

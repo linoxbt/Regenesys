@@ -1,0 +1,35 @@
+{
+ "kind": "SIMULATION. No people took part",
+ "clips_per_attack": 200,
+ "note": "Work used to go to whoever was free first, so friends who never left and answered at once got 45% of the seats on a cheat's panels, with 30% of the listeners. That was still under the limit on pay, because failed second panels cancel paid clips, but over one clip in ten got through. Listeners are now drawn by lot from everyone present. This row was run on commit ff19551, with 200 clips.",
+ "attacks": [
+  {
+   "attack": "Secret code, 30% friends who never leave and answer at once",
+   "defence": "Random panels, 4 of 5, second panels",
+   "limit": 0.1,
+   "share_of_honest_pay": 0.0627,
+   "within_limit": true,
+   "honest_clips": {
+    "passed": 368,
+    "of": 406
+   },
+   "honest_listeners_doubted": 0.0035,
+   "simulated_hours": 4.0,
+   "clips": {
+    "passed": 23,
+    "of": 200,
+    "low": 0.0829,
+    "high": 0.1574
+   },
+   "outcomes": {
+    "failed": 173,
+    "failed the second panel": 4,
+    "passed": 23
+   },
+   "friends": {
+    "of_listeners": 0.3,
+    "of_seats": 0.446
+   }
+  }
+ ]
+}
