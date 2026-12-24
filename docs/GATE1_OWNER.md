@@ -19,6 +19,8 @@ At least 3 of the 8 listeners must also understand Hausa well. Around Lafia that
 
 Don't let the listeners see the picture check or the word list.
 
+The pictures can only change **before** links go out. If a word is rejected, tell me and I'll make a new session with new links.
+
 ## On the day
 
 1. Send each person **one link**, their own. Never send one link to two people.
@@ -26,5 +28,7 @@ Don't let the listeners see the picture check or the word list.
 3. Listeners tick each language they understand **well**, and only get clips in those. They can start as soon as clips arrive. They work alone. Nobody discusses a clip until everyone has finished.
 4. Don't help anyone choose, and don't tell anyone whether they were right. The results stay hidden until everyone has finished.
 5. Watch the operator page. It's finished at 20 of 20 and 10 of 10 clips, and 60 of 60 and 30 of 30 listens.
+
+Keep the operator page to yourself. It lists everyone's private link.
 
 If a speaker can't finish, tell me and I'll move their pictures to someone else.

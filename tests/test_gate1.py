@@ -1,5 +1,7 @@
+import io
 import json
 import time
+import zipfile
 
 import pytest
 
@@ -240,3 +242,40 @@ def test_voices_cannot_be_kept_inside_the_repo(monkeypatch):
     monkeypatch.setenv("REGENESYS_DATA", str(gate1.ROOT / "private"))
     with pytest.raises(SystemExit, match="outside the repo"):
         gate1.setup(4, 1, 3)
+
+
+def operator_key():
+    with gate1.db() as con:
+        return con.execute("SELECT value FROM settings WHERE key='operator'").fetchone()["value"]
+
+
+def test_session_download_waits_for_every_listen_and_needs_the_key(session, synthetic_clip):
+    url = f"/op/{operator_key()}/session.zip"
+    assert session.get(url).status_code == 409
+    record_all(session, synthetic_clip())
+    assert session.get(url).status_code == 409
+    listen_all(session)
+    assert session.get("/op/guess/session.zip").status_code == 404
+    z = zipfile.ZipFile(io.BytesIO(session.get(url).content))
+    assert z.testzip() is None
+    assert sum(n.startswith("clips/") for n in z.namelist()) == 5 and "export/votes.jsonl" in z.namelist()
+
+
+def test_withdrawn_voice_is_not_in_the_download(session, synthetic_clip):
+    record_all(session, synthetic_clip())
+    listen_all(session)
+    assert session.post(f"/api/{people('speaker')[0]['token']}/withdraw").status_code == 200
+    r = session.get(f"/op/{operator_key()}/session.zip")
+    clips = [json.loads(x) for x in zipfile.ZipFile(io.BytesIO(r.content)).read("export/clips.jsonl").splitlines()]
+    gone = {c["clip_id"] for c in clips if c["dropped"]}
+    assert gone and not any(g in n for g in gone for n in zipfile.ZipFile(io.BytesIO(r.content)).namelist())
+
+
+def test_hosted_copy_uses_the_secret_operator_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("REGENESYS_DATA", str(tmp_path / "hosted"))
+    monkeypatch.setenv("GATE1_OPERATOR_KEY", "short")
+    with pytest.raises(SystemExit, match="at least 20"):
+        gate1.setup(4, 1, 3)
+    monkeypatch.setenv("GATE1_OPERATOR_KEY", "k" * 24)
+    gate1.setup(4, 1, 3)
+    assert operator_key() == "k" * 24

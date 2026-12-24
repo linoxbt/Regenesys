@@ -13,13 +13,16 @@ Voices, links and consent live in REGENESYS_DATA (default ~/regenesys-private/ga
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import random
 import secrets
 import sqlite3
 import sys
+import tempfile
 import time
+import zipfile
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -87,6 +90,10 @@ def setup(eggon_speakers: int, hausa_speakers: int, listeners: int, attributes: 
         raise SystemExit("The protocol needs at least 4 Eggon speakers.")
     if hausa_speakers < 1 or listeners < LISTENERS_PER_CLIP:
         raise SystemExit(f"Need at least 1 Hausa speaker and {LISTENERS_PER_CLIP} listeners.")
+    # A hosted copy gets its operator key as a secret setting, so no link is ever printed to a log.
+    operator_key = os.environ.get("GATE1_OPERATOR_KEY") or secrets.token_urlsafe(16)
+    if len(operator_key) < 20:
+        raise SystemExit("GATE1_OPERATOR_KEY must be at least 20 characters.")
     root = data_dir()
     if ROOT == root.resolve() or ROOT in root.resolve().parents:
         raise SystemExit("REGENESYS_DATA must be outside the repo, so voices can't end up in Git.")
@@ -113,7 +120,7 @@ def setup(eggon_speakers: int, hausa_speakers: int, listeners: int, attributes: 
             con.execute("INSERT INTO rounds VALUES(?,?,?,?,?,?,?)",
                         (secrets.token_hex(8), language, json.dumps([vars(s) for s in r.scenes]), r.target,
                          json.dumps(r.varied), who[language][n % len(who[language])], n))
-        con.execute("INSERT INTO settings VALUES('operator', ?)", (secrets.token_urlsafe(16),))
+        con.execute("INSERT INTO settings VALUES('operator', ?)", (operator_key,))
 
 
 # ------------------------------------------------------------------- web app
@@ -392,13 +399,41 @@ def progress(con) -> dict:
     return out
 
 
+def finished(counts: dict) -> bool:
+    return all(v["clips"] + v["dropped"] == v["clips_wanted"] and v["listens"] == v["listens_wanted"]
+               for v in counts.values())
+
+
+def check_operator(con, token: str) -> None:
+    real = con.execute("SELECT value FROM settings WHERE key='operator'").fetchone()["value"]
+    if not secrets.compare_digest(real.encode(), token.encode()):
+        raise HTTPException(404, "Not found")
+
+
+@app.get("/op/{token}/session.zip")
+def session_zip(token: str):
+    """The finished session: anonymous votes plus the voices the AI step needs. Locked until every listen is in."""
+    with db() as con:
+        check_operator(con, token)
+        if not finished(progress(con)):
+            raise HTTPException(409, "Not finished yet. The download opens when every clip and listen is in.")
+        keep = [c["id"] for c in con.execute("SELECT id FROM clips WHERE dropped IS NULL")]
+    packed = io.BytesIO()
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(packed, "w") as z:
+        export(Path(tmp))
+        for f in sorted(Path(tmp).iterdir()):
+            z.write(f, f"export/{f.name}")
+        for clip in keep:
+            z.write(clip_path(clip), f"clips/{clip}.flac")
+    return Response(packed.getvalue(), media_type="application/zip",
+                    headers={"Content-Disposition": "attachment; filename=gate1-session.zip"})
+
+
 @app.get("/op/{token}", response_class=HTMLResponse)
 def operator(token: str, request: Request):
     """Links and counts only. It never shows whether anyone is right, so nobody can steer the test."""
     with db() as con:
-        real = con.execute("SELECT value FROM settings WHERE key='operator'").fetchone()["value"]
-        if not secrets.compare_digest(real, token):
-            raise HTTPException(404, "Not found")
+        check_operator(con, token)
         counts, people = progress(con), con.execute("SELECT * FROM people ORDER BY rowid").fetchall()
         did = {p["id"]: con.execute("SELECT (SELECT count(*) FROM clips c JOIN rounds r ON r.id=c.round_id WHERE "
                                     "speaker=:p) + (SELECT count(*) FROM listens WHERE person=:p AND answered_at "
@@ -424,8 +459,7 @@ def export(out: Path, partial: bool = False) -> dict:
     """Anonymous rounds, clip hashes and votes. No voices, links, labels or times."""
     with db() as con:
         counts = progress(con)
-        complete = all(v["clips"] + v["dropped"] == v["clips_wanted"] and v["listens"] == v["listens_wanted"]
-                       for v in counts.values())
+        complete = finished(counts)
         if not complete and not partial:
             raise SystemExit(f"Not finished yet: {json.dumps(counts)}\nEvery clip counts, so export waits. "
                              "Use --partial only to test the tool.")
