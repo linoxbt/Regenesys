@@ -7,13 +7,13 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    container: python:3.12-slim     # the same image the server runs on
     timeout-minutes: 15
     steps:
+      - run: apt-get update -q && apt-get install -yq --no-install-recommends ffmpeg git
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12", cache: pip }
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: git config --global --add safe.directory "$PWD"
       - run: pip install -e '.[ai,dev]'
       - run: python -m pytest
       - run: python attacks/simulate.py --epochs 500 --out /tmp/sim
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: pip install -e '.[dev]'
