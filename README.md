@@ -46,6 +46,8 @@ python -m station invite "Me" --speak --listen --languages ego
 python -m station serve
 ```
 
+Add `--drafts` to `serve` to see the Hausa screens, which [no Hausa speaker has checked yet](docs/HAUSA_CHECK.md).
+
 Listeners get nothing until known-answer clips exist. Someone who records beside you makes those, with a link from `--speak --gold`.
 
 Phones need HTTPS to use the microphone. The `Dockerfile` runs the same page on a server, with voices kept on a private volume.

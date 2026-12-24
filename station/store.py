@@ -24,7 +24,7 @@ SCHEMA = """
 CREATE TABLE people(id TEXT PRIMARY KEY, link_hash TEXT UNIQUE NOT NULL, label TEXT NOT NULL, roles TEXT NOT NULL,
   languages TEXT NOT NULL, last_seen REAL NOT NULL DEFAULT 0, left_at REAL);
 CREATE TABLE consents(person TEXT NOT NULL REFERENCES people(id), version TEXT NOT NULL, public_demo INTEGER NOT NULL,
-  research INTEGER NOT NULL, at REAL NOT NULL);
+  research INTEGER NOT NULL, screen TEXT NOT NULL, at REAL NOT NULL);
 CREATE TABLE tasks(id TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES people(id), kind TEXT NOT NULL,
   body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', given_at REAL NOT NULL, expires_at REAL NOT NULL);
 CREATE INDEX tasks_open ON tasks(person, kind, status);
@@ -171,13 +171,13 @@ class Station:
                 raise NotAllowed("Please agree to take part first.")
         return p
 
-    def agree(self, token: str, public_demo: bool, research: bool) -> None:
+    def agree(self, token: str, public_demo: bool, research: bool, screen: str) -> None:
         with self.db() as con:
             p = self.person(con, token, agreed=False)
             if p["left_at"] is not None:
                 raise NotAllowed("You deleted your data. Ask for a new link to start again.")
-            con.execute("INSERT INTO consents VALUES(?,?,?,?,?)",
-                        (p["id"], CONSENT_VERSION, public_demo, research, self.now()))
+            con.execute("INSERT INTO consents VALUES(?,?,?,?,?,?)",
+                        (p["id"], CONSENT_VERSION, public_demo, research, screen, self.now()))
             con.execute("UPDATE people SET last_seen=? WHERE id=?", (self.now(), p["id"]))
 
     def state(self, token: str) -> dict:

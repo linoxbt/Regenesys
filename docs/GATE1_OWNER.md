@@ -14,7 +14,7 @@ At least 3 of the 8 listeners must also understand Hausa well. Around Lafia that
 
 1. **Agree on pay** and tell everyone the amount. They're paid whether or not their clips work.
 2. **Check the pictures with two Eggon speakers.** Open `docs/pictures.html` on a phone. For each object and colour ask: "What do you call this?" Anything with no common word, or several confusing ones, gets removed. Ask hardest about the **hoe** (it may look like an axe), **yellow**, and **above / below / beside**.
-3. **Fill in the word list** while you're there: `docs/words_to_fill.json`, one common word for each of the 22 items, in Eggon and in Hausa. The AI gets this list, so the test is fair to it.
+3. **Fill in the word list** while you're there: `docs/words_to_fill.json`, one common word for each of the 22 items, in Eggon and in Hausa. The AI gets this list, so the test is fair to it. For Hausa, the last table in `docs/HAUSA_CHECK.md` has draft words to confirm or correct.
 4. **Record the consent script** in Eggon and Hausa from `docs/CONSENT.md`, or read it to each person.
 
 Don't let the listeners see the picture check or the word list.

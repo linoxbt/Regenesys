@@ -3,6 +3,7 @@
     python -m station invite "Amina" --speak --listen --languages ego hau --base https://your-address
     python -m station invite "Recorder" --speak --gold --languages ego      known-answer clips, recorded beside you
     python -m station serve [--host 0.0.0.0 --port 8000]
+    python -m station serve --drafts          also shows screens no native speaker has checked. For checking only
     python -m station status
 
 Private data lives in REGENESYS_APP_DATA (default ~/regenesys-private/app), never in the repo.
@@ -53,6 +54,7 @@ def main() -> None:
     v = sub.add_parser("serve")
     v.add_argument("--host", default="127.0.0.1")
     v.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
+    v.add_argument("--drafts", action="store_true", help="also show unchecked translations. Never with real people")
     sub.add_parser("status")
     a = p.parse_args()
     station, scheduler = open_all()
@@ -69,7 +71,7 @@ def main() -> None:
         import uvicorn
         stop = threading.Event()
         threading.Thread(target=keep_ticking, args=(scheduler, stop), daemon=True).start()
-        uvicorn.run(make_app(station, os.environ.get("PAY_NOTE", "")), host=a.host, port=a.port, access_log=False,
+        uvicorn.run(make_app(station, os.environ.get("PAY_NOTE", ""), a.drafts), host=a.host, port=a.port, access_log=False,
                     server_header=False)
         stop.set()
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { getSound } from './api'
+import { t } from './words'
 
 const LOOK = {
   main: 'border-black bg-black text-white',
@@ -23,7 +24,7 @@ export function Title({ children }: { children: ReactNode }) {
 }
 
 export const Problem = ({ children }: { children: ReactNode }) =>
-  children ? <p role="alert" className="border-l-6 border-red-700 bg-red-50 p-3">{children}</p> : null
+  children ? <p role="alert" className="border-l-6 border-red-700 bg-red-50 p-3">{typeof children === 'string' ? t(children) : children}</p> : null
 
 export function Pictures({ svgs, target, chosen, onPick }:
   { svgs: string[]; target?: number; chosen?: number | null; onPick?: (i: number) => void }) {
@@ -31,7 +32,7 @@ export function Pictures({ svgs, target, chosen, onPick }:
     {svgs.map((svg, i) => {
       const on = i === target || i === chosen
       const image = <img src={'data:image/svg+xml,' + encodeURIComponent(svg)} className="block w-full"
-        alt={`Picture ${i + 1}${i === target ? ', the one to describe' : ''}`} draggable={false} />
+        alt={i === target ? t('Picture {0}, the one to describe', i + 1) : t('Picture {0}', i + 1)} draggable={false} />
       const frame = `block overflow-hidden rounded-xl border-5 ${on ? 'border-amber-600 ring-6 ring-amber-300' : 'border-neutral-300'}`
       return onPick
         ? <button key={i} type="button" className={frame} aria-pressed={i === chosen} onClick={() => onPick(i)}>{image}</button>
@@ -50,15 +51,15 @@ export function Play({ src, label, onPlayed }: { src: string; label: string; onP
     <Big look={played ? 'plain' : 'main'} onClick={() => {
       const a = sound.current!
       if (on) { a.pause(); a.currentTime = 0 } else a.play().catch(() => setBroken(true))
-    }}>{on ? '■ Stop' : played ? '▶ Play again' : '▶ ' + label}</Big>
-    <Problem>{broken && 'This phone couldn\'t play the sound. Please try Chrome or Safari.'}</Problem>
+    }}>{on ? '■ ' + t('Stop') : '▶ ' + (played ? t('Play again') : label)}</Big>
+    <Problem>{broken && t('This phone couldn\'t play the sound. Please try Chrome or Safari.')}</Problem>
   </>
 }
 
 /** Instructions read aloud by a real speaker. Shows nothing until someone has recorded them. */
 export function Spoken({ name, languages, names, have }:
   { name: string; languages: string[]; names: Record<string, string>; have: string[] }) {
-  return <>{languages.filter(l => have.includes(`${name}_${l}`)).map(l => <SpokenOne key={l} path={`spoken/${name}/${l}`} label={`Hear this in ${names[l]}`} />)}</>
+  return <>{languages.filter(l => have.includes(`${name}_${l}`)).map(l => <SpokenOne key={l} path={`spoken/${name}/${l}`} label={t('Hear this in {0}', names[l])} />)}</>
 }
 function SpokenOne({ path, label }: { path: string; label: string }) {
   const [src, setSrc] = useState('')

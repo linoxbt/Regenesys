@@ -2,6 +2,21 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: Hausa
+
+**Built**
+
+- The whole app in Hausa, including error messages, with a button to switch between Hausa and English
+- A sheet for a Hausa speaker to check it, which also has draft Hausa words for the pictures: `docs/HAUSA_CHECK.md`
+
+**Checked:** a phone-sized run in Hausa from consent to listening, with no English left on any screen. Eggon and Hausa rounds also run side by side in simulation, and only trusted Hausa listeners decide Hausa clips.
+
+**Decided**
+
+- An AI tool drafted the Hausa, and people agree to things on those screens. So it's off for real people until a Hausa speaker checks it
+- The Hausa picture words stay out of `words_to_fill.json` until someone confirms them
+- The live page for the 20-clip test isn't changed
+
 ## 24 December 2026: the app, started early
 
 The owner asked for the app now and kept the 20-clip rule. So there's no chain code, visual design or public site here.

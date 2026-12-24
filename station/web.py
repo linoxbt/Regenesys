@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from core import audio, scenes
-from core.config import LANGUAGES, NAME
+from core.config import CHECKED_SCREENS, LANGUAGES, NAME, SCREENS
 from core.protocol import Id, LanguageAnswer
 from station.store import NotAllowed, Station
 
@@ -29,6 +29,7 @@ class Agree(Body):
     testing: bool
     public_demo: bool = False
     research: bool = False
+    screen: Literal["en", "hau"] = "en"     # the language they read all this in
 
 
 class Redo(Body):
@@ -55,7 +56,8 @@ def bearer(authorization: Annotated[str, Header()] = "") -> str:
 Token = Annotated[str, Depends(bearer)]
 
 
-def make_app(station: Station, pay_note: str = "", built: Path = BUILT) -> FastAPI:
+def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: Path = BUILT) -> FastAPI:
+    screens = SCREENS if drafts else CHECKED_SCREENS
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -89,14 +91,17 @@ def make_app(station: Station, pay_note: str = "", built: Path = BUILT) -> FastA
                 keep = {"task_id", "language", "min_s", "max_s"} | ({"target"} if kind == "speak" else set())
                 s[kind]["task"] = {k: v for k, v in task.items() if k in keep} | {
                     "pictures": [scenes.svg(scenes.Scene(**p)) for p in task["pictures"]]}
-        return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "spoken": [
+        return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "screens": screens,
+                    "draft_screens": [x for x in screens if x not in CHECKED_SCREENS], "spoken": [
             f"{n}_{x}" for n in SPOKEN for x in s["languages"] if spoken(n, x).exists()]}
 
     @app.post("/api/agree")
     def agree(token: Token, body: Agree):
         if not (body.adult and body.testing):
             raise HTTPException(400, "You need to be 18 or older and agree to take part.")
-        station.agree(token, body.public_demo, body.research)
+        if body.screen not in screens:
+            raise HTTPException(400, "Something went wrong. Please reload the page.")
+        station.agree(token, body.public_demo, body.research, body.screen)
         return {"ok": True}
 
     @app.post("/api/clip/{task_id}")

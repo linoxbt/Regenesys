@@ -1,3 +1,5 @@
+import { m, type Screen } from './words'
+
 // The link key sits after the # in the address, so it never reaches a server log.
 export const key = location.hash.slice(1)
 
@@ -12,6 +14,8 @@ export type State = {
   language_names: Record<string, string>
   pay_note: string
   spoken: string[]
+  screens: Screen[]
+  draft_screens: Screen[]
   speak?: Work<SpeakTask>
   listen?: Work<Task>
 }
@@ -22,7 +26,7 @@ export class Refused extends Error {
 }
 /** Nothing got through. Trying again is safe, because the server treats a repeat as one. */
 export class Offline extends Error {
-  constructor() { super('No connection. Check your data, then try again.') }
+  constructor() { super(m('No connection. Check your data, then try again.')) }
 }
 
 async function once(path: string, init: RequestInit): Promise<Response> {
@@ -33,7 +37,7 @@ async function once(path: string, init: RequestInit): Promise<Response> {
   if (r.status >= 500) throw new Offline()
   if (!r.ok) {
     const body = await r.json().catch(() => ({}))
-    throw new Refused(typeof body.detail === 'string' ? body.detail : 'Something went wrong. Please try again.', !!body.record_again)
+    throw new Refused(typeof body.detail === 'string' ? body.detail : m('Something went wrong. Please try again.'), !!body.record_again)
   }
   return r
 }

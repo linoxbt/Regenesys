@@ -204,6 +204,28 @@ def test_trust_in_one_language_is_not_trust_in_another(world):
         assert not scoring.trusted(world.s.gold(con, "hau").get(world.station.id_of(x)))
 
 
+def test_eggon_and_hausa_run_side_by_side(world):
+    """People who know both hear each clip under its own language, and only trusted Hausa ears decide Hausa clips."""
+    ears = [world.join(f"l{i}", roles=("listen",), languages=("ego", "hau")) for i in range(6)]
+    only_eggon = world.join("e", roles=("listen",))
+    for language in ("ego", "hau"):
+        g = world.join(language, languages=(language,))
+        world.s.trust_as_gold(world.station.id_of(g))
+        for _ in range(16):
+            world.s.tick(), world.speak(g)
+    for language in ("ego", "hau"):
+        a = world.join("speaker " + language, languages=(language,))
+        world.s.tick()
+        assert world.state(a)["speak"]["task"]["language"] == language
+        world.speak(a)
+    finish(world, [*ears, only_eggon], rounds=60)
+    assert {k: v["passed"] for k, v in world.s.summary().items()} == {"ego": 1, "hau": 1}
+    votes = world.rows("SELECT s.*, r.language FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r ON r.task_id=c.round "
+                       "WHERE purpose='panel'")
+    assert all(v["asked"] == v["language"] for v in votes)
+    assert world.station.id_of(only_eggon) not in {v["listener"] for v in votes if v["language"] == "hau"}
+
+
 def test_audited_clips_get_a_second_panel_of_different_people(world, monkeypatch):
     monkeypatch.setattr(sched, "AUDIT_SHARE", 1.0)
     ears = [world.join(f"l{i}", roles=("listen",)) for i in range(10)]

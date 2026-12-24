@@ -22,13 +22,14 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     const shot = (page, name) => shots && page.screenshot({path: path.join(shots, name + '.png'), fullPage: true});
     const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     const agree = async page => { await page.check('text=I am 18 or older.'); await page.check('text=I agree to take part.'); await page.click('button:text-is("Start")'); };
-    const hold = async (page, ms) => {
-      const b = await page.locator('button:has-text("Hold and speak")'); await b.scrollIntoViewIfNeeded();
+    const hold = async (page, ms, label = 'Hold and speak') => {
+      const b = page.locator(`button:has-text("${label}")`); await b.scrollIntoViewIfNeeded();
       const {x, y, width, height} = await b.boundingBox();
       await page.mouse.move(x + width / 2, y + height / 2); await page.mouse.down(); await page.waitForTimeout(ms);
       return () => page.mouse.up();
     };
 
+    let firstPassed; const first = new Promise(r => { firstPassed = r; });     // every fake microphone plays the same beep, so a second clip counts as a copy
     const speaker = async () => {
       const ctx = await person(); let page = await open(ctx, links.speaker);
       await page.click('button:text-is("Start")');
@@ -53,7 +54,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.waitForFunction(async () => (await indexedDB.databases()).length > 0);
       let mine = [];
       for (let i = 0; i < 60 && !mine.some(c => c.status === 'passed'); i++) { await page.waitForTimeout(500); mine = (await (await fetch(BASE + '/test/clips')).json()).filter(c => c.theirs); }
-      assert(mine.length === 1 && mine[0].status === 'passed', 'saved clip sent itself after reopening, once, and a synthetic panel passed it');
+      assert(mine.length === 1 && mine[0].status === 'passed', 'saved clip sent itself after reopening, once, and a synthetic panel passed it: ' + JSON.stringify(mine)); firstPassed();
       await page.click('text=Delete everything I gave'); await shot(page, '6-delete'); await page.click('text=Yes, delete it');
       await page.waitForSelector('h1:has-text("Deleted")');
       await page.waitForTimeout(1000);
@@ -85,11 +86,34 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.waitForFunction(old => { const i = document.querySelector('img'); return i && i.src !== old; }, first);
       assert(true, 'someone who does both can switch, and can skip a picture');
     };
+    const hausa = async () => {
+      const said = require('../../web/src/hausa.json'), english = Object.keys(said).filter(k => k.length > 6).map(k => k.split(/\{\d\}/)[0]).filter(k => k.length > 6);
+      const page = await open(await person(), links.hausa);
+      const clean = async where => {
+        const text = await page.locator('main').innerText(), left = english.filter(k => text.includes(k));
+        assert(left.length === 0 && await fits(page), `${where} is all Hausa and fits` + (left.length ? ': ' + left : ''));
+      };
+      const tap = s => page.click(`button:text-is("${said[s]}")`);
+      await page.click('button:text-is("Hausa")'); await page.waitForSelector(`text=${said['Before you start']}`);
+      assert(/Not checked by a Hausa speaker/.test(await page.textContent('header')), 'draft Hausa says it\'s a draft');
+      await tap('Start'); await page.waitForSelector('[role=alert]'); await clean('consent'); await shot(page, '9-hausa-consent');
+      await page.check(`text=${said['I am 18 or older.']}`); await page.check(`text=${said['I agree to take part.']}`); await tap('Start');
+      await page.click(`button:has-text("${said['Speak']}")`); await clean('microphone page'); await tap('Turn on');
+      await page.waitForSelector(`text=${said['Hold and speak']}`); await clean('speaking page');
+      await (await hold(page, 900, said['Hold and speak']))(); await page.waitForSelector(`text=${said['That was too short. Keep going for at least {0} seconds.'].replace('{0}', 5)}`);
+      await shot(page, '10-hausa-speak');
+      await (await hold(page, 5700, said['Hold and speak']))(); await page.waitForSelector(`text=${said['Listen, then send it']}`); await clean('review page');
+      await first; await tap('Send'); await page.waitForSelector(`text=${said['{0} sent'].replace('{0}', 1)}`);
+      await page.reload(); await page.waitForSelector(`text=${said['What would you like to do?']}`); assert(true, 'Hausa is remembered');
+      await page.click(`button:has-text("${said['Listen']}")`); await page.waitForSelector(`text=${said['Which picture do they mean?']}`); await clean('listening page');
+      await page.click(`button:has-text("▶ ${said['Play']}")`); await page.waitForSelector(`text=/${said['Stop']}|${said['Play again']}/`); await tap('I can\'t tell');
+      await page.waitForSelector(`text=${said['Mixed with another language']}`); await clean('language question'); await shot(page, '11-hausa-listen');
+    };
     const stranger = async () => {
       const page = await open(await person(), 'not-a-real-link');
       await page.waitForSelector('text=This link isn\'t valid'); assert(true, 'a made-up link opens nothing');
     };
-    await Promise.all([speaker(), listener(), both(), stranger()]);
+    await Promise.all([speaker(), listener(), both(), hausa(), stranger()]);
     console.log('PASS');
   } catch (e) { console.error(e.message); process.exitCode = 1; }
   finally { if (browser) await browser.close(); server.kill(); }
