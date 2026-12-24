@@ -58,8 +58,9 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       assert(mine.length === 1 && mine[0].status === 'passed', 'saved clip sent itself after reopening, once, and a synthetic panel passed it: ' + JSON.stringify(mine)); firstPassed();
       await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Delete everything I gave")'); await shot(page, '6-delete'); await page.click('text=Yes, delete it');
       await page.waitForSelector('h1:has-text("Deleted")');
-      await page.waitForTimeout(1000);
-      assert(!(await (await fetch(BASE + '/test/clips')).json()).some(c => c.theirs), 'one-tap delete drops the clip');
+      let left = true;      // the validator drops its copy on its next pass, which takes longer on a busy machine
+      for (let i = 0; i < 30 && left; i++) { await page.waitForTimeout(500); left = (await (await fetch(BASE + '/test/clips')).json()).some(c => c.theirs); }
+      assert(!left, 'one-tap delete drops the clip');
     };
     const listener = async () => {
       const page = await open(await person(), links.listener);

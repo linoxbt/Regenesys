@@ -17,6 +17,7 @@ The owner said yes to building the subnet on a local chain before the 20-clip te
 - Hidden weights never appeared on the build machine, and nothing said why. The chain needs `api.drand.sh`, and its container can't reach it from there. The check now says so. `--open` turns hidden weights off for that machine only
 - Our leak check missed password-protected wallet files. Fixed, with a test
 - The SDK's spending limit refuses to register a subnet. Written into `FACTS.md` for testnet
+- The browser test for deleting a voice failed once on GitHub. Deleting worked, but the test only gave the validator one second to drop its copy. It now waits up to 15, and still fails if the copy never goes
 
 **Not done:** Regenesys itself isn't on the chain. No round, vote or score reaches it yet. That's phase 2.
 
