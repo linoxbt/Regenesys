@@ -2,6 +2,26 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December, core phase 5: the subnet's evidence on the site
+
+**Built**
+
+- A page for one published run, `/run`. Each clip is a column of its five votes. Pick one to read what happened. Below it: how the pay split, what each account earned next to what the chain paid, and the ten lies we told, with the two that weren't caught listed first
+- The cheat page now shows the 18 attacks on the real code instead of the formula table. The code word that's over our limit and the machine voice have their own buttons, marked "Over our limit" and "Not solved"
+- The home page shows the same run. "Faking it doesn't pay" became "Most tricks don't pay", because a machine voice does
+
+**Went wrong**
+
+- On a phone, tapping a clip changed text that was off the screen. The result now sits above the clips
+- The first labels said a listener "didn't find it" when they had, but in the wrong language. They now say yes vote and no vote
+
+**Decided**
+
+- Every number on these pages is read from `evidence/` when the site is built. The build stops if the run it shows isn't marked as simulated on a private chain, so the words can't be left on a real run by mistake, or the other way round
+- The formula-only table stays in `evidence/attacks/simulation.md` and `make verify` still repeats it
+
+**Not done:** nobody outside the project has tried the pages.
+
 ## 24 December, core phase 4: every attack
 
 **Built**

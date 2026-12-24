@@ -36,14 +36,15 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 | The 20-clip test page, AI comparison and report | Ready. No recordings yet | `benchmark/` |
 | Regenesys on Bittensor's test network | **Not started.** Waits for the 20-clip test | [Plan](PLAN.md) |
 
-## 4 clicks for judges
+## 5 clicks for judges
 
 No install, no key, no wallet.
 
 1. **[Play a round](https://regenesys-two.vercel.app/play)** with someone who shares a language with you. The recording never leaves your browser.
-2. **[Try to cheat](https://regenesys-two.vercel.app/cheat)** and see what each attack earns in our simulation.
-3. **[See the gap](https://regenesys-two.vercel.app/results)**: what's published about AI and Eggon, and what we haven't measured.
-4. **[Read the limits](https://regenesys-two.vercel.app/limits)**: what we can't stop.
+2. **[Try to cheat](https://regenesys-two.vercel.app/cheat)** and see what each attack earns in our simulation, including the ones that beat us.
+3. **[See a run](https://regenesys-two.vercel.app/run)**: every vote in one simulated run, and what the private chain paid for it.
+4. **[See the gap](https://regenesys-two.vercel.app/results)**: what's published about AI and Eggon, and what we haven't measured.
+5. **[Read the limits](https://regenesys-two.vercel.app/limits)**: what we can't stop.
 
 ## For the judges
 
