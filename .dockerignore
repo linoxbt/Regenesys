@@ -1,5 +1,7 @@
 *
 !pyproject.toml
+!requirements.lock
+!docker-start.sh
 !packages
 !benchmark
 !station

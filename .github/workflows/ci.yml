@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: git config --global --add safe.directory "$PWD"
-      - run: pip install -e '.[ai,dev,chain]'
+      - run: pip install -c requirements.lock -e '.[ai,dev,chain]'
       - run: python -m pytest
       - run: python attacks/simulate.py --epochs 500 --out /tmp/sim
   verify:       # what a judge would run: a bare Python, nothing installed
@@ -35,7 +35,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: pip install -e '.[dev]'
+      - run: pip install -c requirements.lock -e '.[dev]'
       - run: npm ci --prefix web && npm run build --prefix web
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: PYTHON=python node tests/e2e/gate1.js
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: pip install -c requirements.lock -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
       - run: python scripts/chain_check.py     # hidden weights, as on testnet
       - run: scripts/localnet.sh stop
         if: always()
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
-      - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: pip install -c requirements.lock -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
       - run: python scripts/local_round.py --epoch 60
       - run: scripts/localnet.sh stop
         if: always()
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
-      - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: pip install -c requirements.lock -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
       - run: npm ci --prefix web && npm run build --prefix web
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: python scripts/local_round.py --epoch 60 --phones
@@ -88,7 +88,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
-      - run: pip install -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: pip install -c requirements.lock -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
       - run: python scripts/local_round.py --open --hard
       - run: scripts/localnet.sh stop
         if: always()
