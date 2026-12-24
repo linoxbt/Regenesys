@@ -36,7 +36,7 @@ The owner said it plainly: they had asked for languages people can speak, and go
 **Put live, with the owner's yes**
 
 - The server first, with sign-up open, then the site. The 20-clip session's 15 links gave exactly the same answers before and after
-- One join, agree, record, play back and delete through the public address. The sound was a synthetic beep in the live app's storage, which had no recordings in it, and it was deleted straight away. It wasn't in the 20-clip session
+- One join, agree, record, play back and delete through the public address. The sound was a synthetic beep in the live app's storage, minutes after sign-up opened, and it was deleted straight away. It wasn't in the 20-clip session
 
 **Not done:** no real person has used it.
 
