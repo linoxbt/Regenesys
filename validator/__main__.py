@@ -30,6 +30,7 @@ from chain.metagraph import Watcher, read  # noqa: E402
 from core.evidence import Run  # noqa: E402
 from core.evidence import read as entries  # noqa: E402
 from core.protocol import Hotkey  # noqa: E402
+from validator import scheduler as rounds  # noqa: E402
 from validator.epochs import Epochs  # noqa: E402
 from validator.miners import Miners  # noqa: E402
 from validator.run import Validator, setup  # noqa: E402
@@ -70,6 +71,7 @@ def main() -> None:
     r.add_argument("--capacity", type=float, default=20, help="passed clips at full rate that make a full epoch")
     r.add_argument("--epoch", type=float, default=72 * 60, help="seconds. Testnet's tempo is about 72 minutes")
     r.add_argument("--every", type=float, default=1.5, help="seconds between looks at the stations")
+    r.add_argument("--listen", type=float, help="seconds someone has to answer. For tests on the local chain")
     r.add_argument("--evidence", type=Path, help="this run's folder. The same one after a restart")
     g = sub.add_parser("gold")
     g.add_argument("hotkey")
@@ -82,6 +84,10 @@ def main() -> None:
     if a.cmd == "status":
         return print(json.dumps(Scheduler(folder(), None).summary(), indent=1))
 
+    if a.listen:
+        if a.network != "local":
+            p.error("--listen is only for the local chain")
+        rounds.LISTEN_S = a.listen
     import bittensor as bt
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("httpx").setLevel(logging.WARNING)

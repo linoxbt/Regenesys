@@ -171,10 +171,16 @@ def test_someone_who_keeps_missing_known_answers_never_gets_a_vote(world):
 def test_yes_to_everything_loses_trust_even_with_every_picture_right(world, monkeypatch):
     honest, yes = (world.join(x, roles=("listen",)) for x in "ab")
     world.qualify([honest, yes], gold=24, extra="hau")
-    monkeypatch.setattr(sched, "GOLD_SHARE", 1.0)
-    for _ in range(12):
+    for _ in range(6):          # until ten were in Eggon
         world.s.tick()
         world.listen(honest), world.listen(yes, says="yes")
+    monkeypatch.setattr(sched, "GOLD_SHARE", 0.5)            # a known-answer clip beside every real one
+    monkeypatch.setattr(sched, "WRONG_LANGUAGE_SHARE", 1.0)
+    a = world.join("speaker")
+    for _ in range(4):
+        world.s.tick(), world.speak(a), world.s.tick()
+        for _ in range(2):
+            world.listen(honest), world.listen(yes, says="yes")
     planted = world.rows("SELECT * FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r ON r.task_id=c.round "
                          "WHERE r.language<>s.asked AND s.state='answered' AND s.listener=?", world.station.id_of(yes))
     assert len(planted) >= scoring.MIN_PLANTED
@@ -226,6 +232,45 @@ def test_eggon_and_hausa_run_side_by_side(world):
                        "WHERE purpose='panel'")
     assert all(v["asked"] == v["language"] for v in votes)
     assert world.station.id_of(only_eggon) not in {v["listener"] for v in votes if v["language"] == "hau"}
+
+
+def test_panels_are_drawn_from_everyone_not_from_whoever_is_free_first(world, monkeypatch):
+    """Friends who never left and answered at once once got half the seats on a cheat's panels, with 30% of the listeners."""
+    monkeypatch.setattr(sched, "GOLD_SHARE", 0.0)
+    ears = [world.join(f"l{i}", roles=("listen",)) for i in range(5)]
+    world.qualify(ears), world.drain(ears)
+    a = world.join("speaker")
+    for _ in range(3):
+        world.s.tick(), world.speak(a)
+    world.s.tick()              # nobody has answered anything, so everyone is busy, and still in every draw
+    assert [r["n"] for r in world.rows("SELECT count(*) AS n FROM seats WHERE purpose='panel' GROUP BY clip")] == [5, 5, 5]
+    for x in ears:              # but a phone never holds more than two
+        me = world.person(x)
+        with world.station.db() as con:
+            assert con.execute("SELECT count(*) FROM tasks WHERE person=? AND status='open'", (me,)).fetchone()[0] == 2
+    world.t += 600
+    world.listen(ears[0]), world.s.tick()
+    late = world.rows("SELECT expires_at FROM seats WHERE listener=? AND state='open' ORDER BY rowid DESC", world.person(ears[0]))
+    assert late[0]["expires_at"] == world.t + sched.LISTEN_S        # the clock starts when their phone gets it
+
+
+def test_a_panel_member_who_lets_it_lapse_is_replaced_by_someone_new(world, monkeypatch):
+    monkeypatch.setattr(sched, "GOLD_SHARE", 0.0)
+    ears = [world.join(f"l{i}", roles=("listen",)) for i in range(6)]
+    world.qualify(ears), world.drain(ears)
+    a = world.join("speaker")
+    world.s.tick(), world.speak(a), world.s.tick()
+    spare, = {world.person(x) for x in ears} - {s["listener"] for s in world.rows("SELECT listener FROM seats WHERE purpose='panel'")}
+    idle = next(x for x in ears if world.person(x) != spare)
+    for x in ears:
+        if x != idle:
+            world.listen(x)
+    world.t += sched.LISTEN_S + sched.GRACE_S + 1
+    for x in ears:
+        world.state(x)          # everyone's page is still open
+    world.s.tick()
+    seat, = world.rows("SELECT listener FROM seats WHERE purpose='panel' AND state='open'")
+    assert seat["listener"] == spare
 
 
 def test_audited_clips_get_a_second_panel_of_different_people(world, monkeypatch):
