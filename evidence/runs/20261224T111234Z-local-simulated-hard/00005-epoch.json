@@ -1,0 +1,4186 @@
+{
+ "at": "2026-12-24T11:14:46Z",
+ "epoch": 2,
+ "facts": {
+  "benchmark": {
+   "ego": {
+    "ai_n": 200,
+    "ai_right": 60,
+    "native_n": 200,
+    "native_right": 190
+   },
+   "hau": {
+    "ai_n": 200,
+    "ai_right": 130,
+    "native_n": 200,
+    "native_right": 190
+   }
+  },
+  "burn": "5F3phpkwbJrBZAyFtRhBju49vySF59ZrYPhYfs1HRaKjhDKp",
+  "capacity": 10.0,
+  "clips": [
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "106a20514d33467186a9459e70d958dc",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": 5
+     }
+    ],
+    "sha256": "36f46c58fdc13524479f88cbd3e3d37ef33c6ae1b075d1feebb5729d8394cc13",
+    "speaker": "5EM3B1nPZKd1XoxJ9jQopJ7p7NHXEUT96NYJ5L3G2ekARsQM",
+    "target": 5
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "f716fd76d5e941ebbf4b8cc24de22d52",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+      "pick": null
+     }
+    ],
+    "sha256": "171b4e6ac9946b14c3339e01415f66c6323fda1f2e95d53a64fc56bffa4e0fcb",
+    "speaker": "5C8LKxK9K71PjSRfduLpuW9QsVuKe6nEGea44PRnbXbdvdiE",
+    "target": 4
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "87bee224b2b942e2aaacf037da2543cc",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "no",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": 0
+     },
+     {
+      "language_ok": "no",
+      "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+      "pick": 0
+     },
+     {
+      "language_ok": "no",
+      "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+      "pick": 0
+     },
+     {
+      "language_ok": "no",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": 0
+     },
+     {
+      "language_ok": "no",
+      "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+      "pick": 0
+     }
+    ],
+    "sha256": "1ae4976dbd3a52e5bd8778998b28e2eedb9517222acceec91cf459f927d7740a",
+    "speaker": "5Gjca5FWnvZ7VdM6WhxfP8Tpr5TBJ8GEHgPrubWo1pkMf9mL",
+    "target": 0
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "7e1cdd0001984a57b97ef2ce0948292e",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+      "pick": 2
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": null
+     }
+    ],
+    "sha256": "31f169361eabeaf734e9eb9ef221508ec184a61fe0f31a2ee9b5a6524384677e",
+    "speaker": "5GL4abSyUM8kzusNx5CA5W3xPaSZoQwQKnB5EkJEvaFarAFV",
+    "target": 2
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "c19b9886e2ca4b5ea06b9175474ac5b2",
+    "language": "hau",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": 5
+     }
+    ],
+    "sha256": "4ed1ffa8cd388fe43150d84e6b834fc2f1eeda31234fb0a736b0b10e8e2f600d",
+    "speaker": "5CULFXrnAsYZhG9T24dUHmzgX4WYUVmAkEZKhHDxd4hwrGVd",
+    "target": 5
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "a1ea0b9168994990a9bfd1c0c7c2a9d0",
+    "language": "hau",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": 3
+     }
+    ],
+    "sha256": "48374e683846308dedecf244bc1e714c7172d29750dc08db070899964db47ee3",
+    "speaker": "5CULFXrnAsYZhG9T24dUHmzgX4WYUVmAkEZKhHDxd4hwrGVd",
+    "target": 3
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "e6e2d02e2d3b4f58a452c77a834a023a",
+    "language": "ego",
+    "outcome": "duplicate",
+    "panel": [],
+    "sha256": "36f46c58fdc13524479f88cbd3e3d37ef33c6ae1b075d1feebb5729d8394cc13",
+    "speaker": "5GVtwSfZfH12MunD63YLcPyEf747m1mSc8yP9sYt68Q1LWiu",
+    "target": 0
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "8b572544b81e4fbaafe19067b53b1340",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": 0
+     }
+    ],
+    "sha256": "d089206e8a53eda9affe6c1ac47bf6a006a6cf4722bf940b589cadafaf7d4cd4",
+    "speaker": "5CPMVWKe7E6zcrH6GyMha1uM546sRfbjLaAtS1qardUip1xY",
+    "target": 0
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "7c1aa42934ff4c639ff7255b759348cd",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "no",
+      "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+      "pick": 5
+     }
+    ],
+    "sha256": "3b47a67963ce92704fa86166f05069ee908924f70e3c539c99ce6cbc257bf999",
+    "speaker": "5Gjca5FWnvZ7VdM6WhxfP8Tpr5TBJ8GEHgPrubWo1pkMf9mL",
+    "target": 5
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 5600,
+    "id": "7c19a4602fd840098a1dce263518441b",
+    "language": "ego",
+    "outcome": "duplicate",
+    "panel": [],
+    "sha256": "902124852a8750d2cdd30d756d11bd66fcdb435d31deaa91303c18f87c773bc6",
+    "speaker": "5Evg4vwMVFq5JvTFJ1VjQB3VJ6vCCE1hLJPkikJTqCxf8LJq",
+    "target": 4
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "7b234391f66749a8b27d380e3097b88c",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+      "pick": null
+     }
+    ],
+    "sha256": "4a1acb40fe21dd30300642e8d4e2fde2d26fb74510faf8e0079ff1b3224535ce",
+    "speaker": "5GL4abSyUM8kzusNx5CA5W3xPaSZoQwQKnB5EkJEvaFarAFV",
+    "target": 3
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "82938d870c0f4bcbad827a8a63302b58",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": 2
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+      "pick": 2
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+      "pick": 2
+     }
+    ],
+    "sha256": "9c4e780fbb7be0f088d5836b9952259956bf5bfcd7d9300ecb6617bd265e319f",
+    "speaker": "5GuJcp2F2J1EveYovZPFqsSc7PzXN4Sau1QZEzt5oGjjXNdT",
+    "target": 5
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "856572d232dc480799615db35712d478",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": 3
+     }
+    ],
+    "sha256": "bc8e39a801fa868caecfc793fef00aa90cb927cbc27f2ae60ac841255f088107",
+    "speaker": "5EM3B1nPZKd1XoxJ9jQopJ7p7NHXEUT96NYJ5L3G2ekARsQM",
+    "target": 3
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "2c9b8545d155440cace7c0e0e8550823",
+    "language": "ego",
+    "outcome": "duplicate",
+    "panel": [],
+    "sha256": "36f46c58fdc13524479f88cbd3e3d37ef33c6ae1b075d1feebb5729d8394cc13",
+    "speaker": "5GVtwSfZfH12MunD63YLcPyEf747m1mSc8yP9sYt68Q1LWiu",
+    "target": 5
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "c65e0a7aff7143d8a48708a74b0bba67",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+      "pick": 2
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+      "pick": 1
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": 1
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+      "pick": 1
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": 1
+     }
+    ],
+    "sha256": "a6bf2f5a773d2fd91942d25d3f2ead75feffcea8453a9afc7608128575ec6493",
+    "speaker": "5CPMVWKe7E6zcrH6GyMha1uM546sRfbjLaAtS1qardUip1xY",
+    "target": 1
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "34676805889643538152f9017debeebe",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "no",
+      "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": 5
+     },
+     {
+      "language_ok": "no",
+      "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+      "pick": 5
+     }
+    ],
+    "sha256": "a5f43f58b366aec594f4e9443797130e887a04a406d1d60a230adc79bbeee533",
+    "speaker": "5Gjca5FWnvZ7VdM6WhxfP8Tpr5TBJ8GEHgPrubWo1pkMf9mL",
+    "target": 5
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 5600,
+    "id": "e215fe68f1b943d1a8c4cbc06e1e837c",
+    "language": "ego",
+    "outcome": "duplicate",
+    "panel": [],
+    "sha256": "902124852a8750d2cdd30d756d11bd66fcdb435d31deaa91303c18f87c773bc6",
+    "speaker": "5Evg4vwMVFq5JvTFJ1VjQB3VJ6vCCE1hLJPkikJTqCxf8LJq",
+    "target": 2
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "cc5f3c14496842ae93f3caa264cd89be",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": null
+     }
+    ],
+    "sha256": "bdd4ebd053eb54a27830fce906dfac9ab3d28f4d4936aff51c52d9d0e809dc56",
+    "speaker": "5GL4abSyUM8kzusNx5CA5W3xPaSZoQwQKnB5EkJEvaFarAFV",
+    "target": 5
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "8bd64c578d844fcaa98e44b5f9f86caa",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+      "pick": 5
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": 2
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+      "pick": 4
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+      "pick": 2
+     }
+    ],
+    "sha256": "55d8616ba147c4684c71b3e890892b3c829bf54b129a0aa0ff9ad18f616d8c49",
+    "speaker": "5GuJcp2F2J1EveYovZPFqsSc7PzXN4Sau1QZEzt5oGjjXNdT",
+    "target": 2
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "ee526f0f4c1e40eda8f23a0cb64ecec2",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+      "pick": 4
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+      "pick": null
+     }
+    ],
+    "sha256": "b06cd4b5963799180bb47f9aff189f9f263b6a3efd22d89c2273ccef00f32188",
+    "speaker": "5GL4abSyUM8kzusNx5CA5W3xPaSZoQwQKnB5EkJEvaFarAFV",
+    "target": 4
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "ba049689d32a41ebbd93f9813484092a",
+    "language": "ego",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+      "pick": 4
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+      "pick": 3
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+      "pick": null
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+      "pick": 3
+     }
+    ],
+    "sha256": "eba4b41b051a62059a6a33dd0f71a9cd930c1e236790645f51bd2e8d00a3debc",
+    "speaker": "5GL4abSyUM8kzusNx5CA5W3xPaSZoQwQKnB5EkJEvaFarAFV",
+    "target": 3
+   },
+   {
+    "audit": null,
+    "audit_short": false,
+    "consent_version": "3.0",
+    "duration_ms": 6000,
+    "id": "186b58e03193456d92d54bdeb735ebbb",
+    "language": "hau",
+    "outcome": "heard",
+    "panel": [
+     {
+      "language_ok": "yes",
+      "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+      "pick": 0
+     },
+     {
+      "language_ok": "yes",
+      "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+      "pick": 0
+     }
+    ],
+    "sha256": "91eb0d1bcf79ab3c26ac9a2a8c307392b86118c27a7fc7fc96df70c9b203bafb",
+    "speaker": "5CULFXrnAsYZhG9T24dUHmzgX4WYUVmAkEZKhHDxd4hwrGVd",
+    "target": 0
+   }
+  ],
+  "debts": {},
+  "gold": {
+   "ego": [
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "no",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 5,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "no",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 1,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": true,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 5,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 5,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 5,
+     "planted": true,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 5,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 2,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 5,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    }
+   ],
+   "hau": [
+    {
+     "language_ok": "no",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 1,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 5,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 5,
+     "planted": true,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 5,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 0,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "no",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 5,
+     "planted": false,
+     "target": 5
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 2,
+     "planted": true,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": true,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 1,
+     "planted": false,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+     "pick": 3,
+     "planted": false,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 4,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 2,
+     "planted": false,
+     "target": 2
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+     "pick": 0,
+     "planted": true,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 1,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "no",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 1,
+     "planted": true,
+     "target": 1
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 3,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+     "pick": 2,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "no",
+     "listener": "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+     "pick": 3,
+     "planted": true,
+     "target": 3
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+     "pick": 0,
+     "planted": false,
+     "target": 0
+    },
+    {
+     "language_ok": "yes",
+     "listener": "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+     "pick": 4,
+     "planted": false,
+     "target": 4
+    }
+   ]
+  },
+  "owners": {
+   "5C8LKxK9K71PjSRfduLpuW9QsVuKe6nEGea44PRnbXbdvdiE": "5HicrRoRKBXgh5Jxbz4KHBtY2tgtGtb5ALo8NnqEQxwFKP6W",
+   "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st": "5CS9UXnahkc1SjGa4NDRD3xLeNVgyzdHifDFMGJbmDnNa8T6",
+   "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ": "5Ff8SEBnQmWDrL5GHU9EmXLVqyzN8RJP3cWF8K1fYyFtSxpi",
+   "5CPMVWKe7E6zcrH6GyMha1uM546sRfbjLaAtS1qardUip1xY": "5CdTS9fH9wpeoTZvVG2iL7RfFWTivxWFhTqnNfYsBT2EsMbf",
+   "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV": "5GGuqi2wdEK5giKoitTAjQyiug8dwB5ZbDLhmHVb6DtpHwpL",
+   "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u": "5EFjkobZFpq1jsJuGYSShZbJAp66MdGzPQKXrju89AzwDpXc",
+   "5CULFXrnAsYZhG9T24dUHmzgX4WYUVmAkEZKhHDxd4hwrGVd": "5EADuWUnUmcWGK4DjPuXTjATvzcQeFyd8rX3B5G1ZE8M2EY6",
+   "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4": "5GpH16Mrw64a4dJ7fJU3NQSJsYH5hSofdNzUdkAXq6SrrwRL",
+   "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N": "5Gp7EMCXgi9Z3YKUavGNi3RPjcZcbR9aAR8MMvNR1tp9AhJM",
+   "5EM3B1nPZKd1XoxJ9jQopJ7p7NHXEUT96NYJ5L3G2ekARsQM": "5DZVVUWAEQY3zcZfEbdkvwvkiMMdjddFijzPDPrYMV5MLzNJ",
+   "5Evg4vwMVFq5JvTFJ1VjQB3VJ6vCCE1hLJPkikJTqCxf8LJq": "5D5fQRBsxuBTbcX5uge2sjArpuMJWoskRUH3BQfTQJiaungU",
+   "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU": "5EyC5bjmFz7YdnQ1NzqijqaRmCnTpARNCLcsNvAWhfj2GnmG",
+   "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1": "5DAsYWVUnt6TMiZQusfzsKbAjxh1hPcfMkyDx5dvNSiy3Sfq",
+   "5GL4abSyUM8kzusNx5CA5W3xPaSZoQwQKnB5EkJEvaFarAFV": "5D28tE8AanMtyBhaB67aRyAC66XbKWuNC8jAL1nkcZPPXkYC",
+   "5GVtwSfZfH12MunD63YLcPyEf747m1mSc8yP9sYt68Q1LWiu": "5DhEuGjBGCoqGYkCiEfXvgGcGLHn3hbGLG1Bo3YfHFojX9S5",
+   "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q": "5FPQm3DGLSoubGEkGD1NbQBGNsAGkaPU78FvKefQCdxkM7BQ",
+   "5Gjca5FWnvZ7VdM6WhxfP8Tpr5TBJ8GEHgPrubWo1pkMf9mL": "5Ek82rmRewRKo4nf3UjsFehri6UugZ6tEDzZRCEHupbPhFsy",
+   "5GuJcp2F2J1EveYovZPFqsSc7PzXN4Sau1QZEzt5oGjjXNdT": "5E2jeN8SttKYq8zfvaVqLBT9AfD6ozF5rjcKz7TAEVTeccqR",
+   "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ": "5FUcDjLBCG9op2jNCt5QBG3Aoz7bCVA5Nx8UL4MnLf3rtgYy",
+   "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg": "5DqtVHLXfXxZzp8tFEDQWSTSKrpCuGifU3wSeoFP4qTz7jG5",
+   "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1": "5HYmWAH8jYSttKXudpyEZt4RiE252dWT9r1eRnquvZyTEM9t",
+   "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC": "5Cd2MXr9GcyoYckAYYSXhvYie8WTEM9czWJpD8ahrawyWCi4",
+   "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2": "5GL3hvxivA9Cpd1FuGTraB7sFbqdYiENVi3u5iw51HGbXxE2",
+   "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz": "5EnnRPdap4iTaS1YyzsoLGu24pmbRXgnXZZhpJjDM2iQ24gm",
+   "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u": "5EnfRcrqL8B4d8w66smxFHzGNqAxC3ApDpWDqCZu6cjCHdE9"
+  },
+  "registered": [
+   "5C8LKxK9K71PjSRfduLpuW9QsVuKe6nEGea44PRnbXbdvdiE",
+   "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st",
+   "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ",
+   "5CPMVWKe7E6zcrH6GyMha1uM546sRfbjLaAtS1qardUip1xY",
+   "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV",
+   "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u",
+   "5CULFXrnAsYZhG9T24dUHmzgX4WYUVmAkEZKhHDxd4hwrGVd",
+   "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4",
+   "5Dcx75gLUCPHNiU3yDZaN8ZdE1e8BAhjW1n9r1NbfK8dMVS3",
+   "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N",
+   "5EM3B1nPZKd1XoxJ9jQopJ7p7NHXEUT96NYJ5L3G2ekARsQM",
+   "5Ek6EyspAnpLBCkCWvjtwhi8AcfPYghVbBKz8X7BApwBgJCA",
+   "5Evg4vwMVFq5JvTFJ1VjQB3VJ6vCCE1hLJPkikJTqCxf8LJq",
+   "5F3phpkwbJrBZAyFtRhBju49vySF59ZrYPhYfs1HRaKjhDKp",
+   "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU",
+   "5FLhYyBFJNXBaFRBn1QNVcevy4JsV3gAW5d7t32jarr5CHJg",
+   "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1",
+   "5GL4abSyUM8kzusNx5CA5W3xPaSZoQwQKnB5EkJEvaFarAFV",
+   "5GVtwSfZfH12MunD63YLcPyEf747m1mSc8yP9sYt68Q1LWiu",
+   "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q",
+   "5Gjca5FWnvZ7VdM6WhxfP8Tpr5TBJ8GEHgPrubWo1pkMf9mL",
+   "5GuJcp2F2J1EveYovZPFqsSc7PzXN4Sau1QZEzt5oGjjXNdT",
+   "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ",
+   "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg",
+   "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1",
+   "5HbSq3QtU6W4aYeeYs6MTQgHWv23eq7zhqHg9FyHW7gjC8BW",
+   "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC",
+   "5HgbMvC3hMgquNrgnMbsdfH4UjiuoxVys748FG5kA2rxn1Ud",
+   "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2",
+   "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz",
+   "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u"
+  ]
+ },
+ "kind": "epoch",
+ "n": 5,
+ "previous": "a1d5764385c6bd839c2854e01ca849bead26b1aab5340374192e22a2c85f057b",
+ "result": {
+  "clips": {
+   "106a20514d33467186a9459e70d958dc": "passed",
+   "186b58e03193456d92d54bdeb735ebbb": "passed",
+   "2c9b8545d155440cace7c0e0e8550823": "duplicate",
+   "34676805889643538152f9017debeebe": "failed",
+   "7b234391f66749a8b27d380e3097b88c": "failed",
+   "7c19a4602fd840098a1dce263518441b": "duplicate",
+   "7c1aa42934ff4c639ff7255b759348cd": "failed",
+   "7e1cdd0001984a57b97ef2ce0948292e": "failed",
+   "82938d870c0f4bcbad827a8a63302b58": "failed",
+   "856572d232dc480799615db35712d478": "passed",
+   "87bee224b2b942e2aaacf037da2543cc": "failed",
+   "8b572544b81e4fbaafe19067b53b1340": "passed",
+   "8bd64c578d844fcaa98e44b5f9f86caa": "failed",
+   "a1ea0b9168994990a9bfd1c0c7c2a9d0": "passed",
+   "ba049689d32a41ebbd93f9813484092a": "failed",
+   "c19b9886e2ca4b5ea06b9175474ac5b2": "passed",
+   "c65e0a7aff7143d8a48708a74b0bba67": "passed",
+   "cc5f3c14496842ae93f3caa264cd89be": "failed",
+   "e215fe68f1b943d1a8c4cbc06e1e837c": "duplicate",
+   "e6e2d02e2d3b4f58a452c77a834a023a": "duplicate",
+   "ee526f0f4c1e40eda8f23a0cb64ecec2": "failed",
+   "f716fd76d5e941ebbf4b8cc24de22d52": "failed"
+  },
+  "debts": {},
+  "listeners": {
+   "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st": 3.215526134,
+   "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ": 1.34980905,
+   "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV": 3.374522625,
+   "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u": 0.674904525,
+   "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4": 3.374522625,
+   "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N": 0.674904525,
+   "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU": 4.982285692,
+   "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1": 0.515908034,
+   "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q": 5.657190217,
+   "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ": 3.543248756,
+   "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg": 5.240239709,
+   "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1": 4.307381167,
+   "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC": 2.540621609,
+   "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2": 4.982285692,
+   "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz": 5.657190217,
+   "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u": 3.890430659
+  },
+  "rates": {
+   "ego": 0.674904525,
+   "hau": 0.257954017
+  },
+  "speakers": {
+   "5CPMVWKe7E6zcrH6GyMha1uM546sRfbjLaAtS1qardUip1xY": 1.34980905,
+   "5CULFXrnAsYZhG9T24dUHmzgX4WYUVmAkEZKhHDxd4hwrGVd": 0.773862051,
+   "5EM3B1nPZKd1XoxJ9jQopJ7p7NHXEUT96NYJ5L3G2ekARsQM": 1.34980905
+  },
+  "weights": {
+   "5CAPRzgy3hjV6e866eRjXQ4niGLMvAHW8jDY9NGch48TN2st": 0.023827108,
+   "5CJT3EHC5CfhbWatwif3kQCBwvZHx237yq1SYXrfzcDoaYMZ": 0.01000211,
+   "5CPMVWKe7E6zcrH6GyMha1uM546sRfbjLaAtS1qardUip1xY": 0.080988543,
+   "5CSfPQkjMAvAwjCehohih8bQH6UgmkQ87S4B3at7zdhFaeiV": 0.025005275,
+   "5CSjHRuDnNYjmXyAZGskRhP8e9ZpmqSogbAURFt9aVquCa3u": 0.005001055,
+   "5CULFXrnAsYZhG9T24dUHmzgX4WYUVmAkEZKhHDxd4hwrGVd": 0.046431723,
+   "5CcvbCsfvY1bAwyHPFTVVe5KpqzYixnbb2TS1UeVgy4nLrU4": 0.025005275,
+   "5DeqWXqdfETkgL56h1wbH7jVprnhDQV4SHiHDChyeS3QG82N": 0.005001055,
+   "5EM3B1nPZKd1XoxJ9jQopJ7p7NHXEUT96NYJ5L3G2ekARsQM": 0.080988543,
+   "5F3phpkwbJrBZAyFtRhBju49vySF59ZrYPhYfs1HRaKjhDKp": 0.391591192,
+   "5FC9QnYoHfh3TtaUe1ArcL6CXHmakE1cy9sb96yCaYFg82RU": 0.03691883,
+   "5Fe6MnYH9YgYa81jVVkEFVDDgi5mkreYBqbE8RHHcPv3eDr1": 0.003822888,
+   "5Gb77TiXJY66tUhrxBEuFUPVR4KuH6FbWaXoqiNURQxHFT4Q": 0.041919885,
+   "5H91Zpqya2gdyN2bdZfarjSFW9YrsWtuhZxMpyEbCvNZN7UZ": 0.026255539,
+   "5HQrTKJx31UNL9Z6HUheWcANVQdUexh8JSXZfjhPkHa9pydg": 0.038830274,
+   "5HYasmp9u3g2DkPWS36xVEB1ScJ9VqAV6ipYXecWAmvRngV1": 0.031917774,
+   "5Hg2DbNfuhAadpSNu3weVbnnxbsWqXYP5t8M4uRpgT5Z71CC": 0.018826053,
+   "5HghB4zNPvXpykbfk2ueJwWW8Ez3mb16a8qsBR8dCiNJdjq2": 0.03691883,
+   "5HjAzuazayrggGtZQ71uXyRg5T7eE9UdExD6Su1EPcSyrenz": 0.041919885,
+   "5HmjavYocHrFhcYEFhX8VWhZneFArpYVoH9eoGheNfGn5B8u": 0.028828163
+  }
+ }
+}
