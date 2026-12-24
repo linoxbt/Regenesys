@@ -25,9 +25,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-      - run: pip install -e .
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -e '.[dev]'
+      - run: npm ci --prefix web && npm run build --prefix web
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: PYTHON=python node tests/e2e/gate1.js
+      - run: PYTHON=python node tests/e2e/app.js
   private:
     runs-on: ubuntu-latest
     timeout-minutes: 5

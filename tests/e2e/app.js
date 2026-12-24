@@ -1,0 +1,96 @@
+// The real app on a phone-sized screen with a fake microphone: record, lose signal, close the page, come back, listen, delete.
+// Build web/ first. Run: node tests/e2e/app.js [folder for screenshots]
+const {chromium, devices} = require('playwright'), {spawn} = require('child_process'), path = require('path');
+const PORT = 8124, BASE = `http://localhost:${PORT}`, shots = process.argv[2];
+const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); console.log('ok  ', why); };
+(async () => {
+  const py = process.env.PYTHON || path.join(__dirname, '../../.venv/bin/python');
+  const server = spawn(py, [path.join(__dirname, 'serve_app.py'), PORT], {stdio: ['ignore', 'pipe', 'inherit']});
+  let browser;
+  try {
+    const links = JSON.parse(await new Promise((r, j) => { let b = ''; server.on('exit', c => j(new Error('server exited ' + c))); server.stdout.on('data', d => { b += d; if (b.includes('\n')) r(b); }); }));
+    for (let i = 0; ; i++) { try { await fetch(BASE + '/healthz'); break; } catch (e) { if (i > 50) throw e; await new Promise(r => setTimeout(r, 100)); } }
+    browser = await chromium.launch({args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
+    const {deviceScaleFactor, ...phone} = devices['Galaxy S9+'];
+    const person = () => browser.newContext({...phone, viewport: {width: 360, height: 740}, permissions: ['microphone']});
+    const open = async (ctx, token) => {
+      const page = await ctx.newPage(); page.setDefaultTimeout(12000);
+      page.on('pageerror', e => { console.log('page error:', e.message); process.exitCode = 1; });
+      page.on('console', m => { if (/Content Security Policy/.test(m.text())) { console.log(m.text()); process.exitCode = 1; } });
+      await page.goto(`${BASE}/#${token}`); return page;
+    };
+    const shot = (page, name) => shots && page.screenshot({path: path.join(shots, name + '.png'), fullPage: true});
+    const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    const agree = async page => { await page.check('text=I am 18 or older.'); await page.check('text=I agree to take part.'); await page.click('button:text-is("Start")'); };
+    const hold = async (page, ms) => {
+      const b = await page.locator('button:has-text("Hold and speak")'); await b.scrollIntoViewIfNeeded();
+      const {x, y, width, height} = await b.boundingBox();
+      await page.mouse.move(x + width / 2, y + height / 2); await page.mouse.down(); await page.waitForTimeout(ms);
+      return () => page.mouse.up();
+    };
+
+    const speaker = async () => {
+      const ctx = await person(); let page = await open(ctx, links.speaker);
+      await page.click('button:text-is("Start")');
+      assert(/18 or older/.test(await page.textContent('[role=alert]')), 'no consent, no recording');
+      assert(await page.isChecked('[name=demo] >> nth=0') && await page.isChecked('[name=research] >> nth=0'), 'sharing starts at No');
+      await shot(page, '1-consent'); await agree(page);
+      await page.click('button:text-is("Turn on")');
+      await page.waitForSelector('text=Describe the glowing picture in Eggon');
+      assert(await page.locator('img[alt$="the one to describe"]').count() === 1 && await page.locator('img').count() === 6, 'six pictures, one glowing');
+      assert(await fits(page), 'speaking page fits a phone'); await shot(page, '2-speak');
+      await (await hold(page, 1200))();
+      await page.waitForSelector('text=too short'); assert(true, 'short recording is refused');
+      const letGo = await hold(page, 5700); await shot(page, '3-recording'); await letGo();
+      await page.waitForSelector('text=Listen, then send it'); await shot(page, '4-review');
+      await page.click('text=mistake'); await page.waitForSelector('text=Hold and speak'); assert(true, 'a mistake can be recorded again');
+      const b = page.locator('button:has-text("Hold and speak")'); await b.click(); await page.waitForTimeout(5700);
+      await page.click('text=Let go to finish'); await page.waitForSelector('text=Listen, then send it'); assert(true, 'one tap to start, one to stop');
+      await ctx.setOffline(true); await page.click('button:has-text("Send")');
+      await page.waitForSelector('text=Saved on this phone'); await shot(page, '5-offline');
+      await page.close(); await ctx.setOffline(false);
+      page = await open(ctx, links.speaker);
+      await page.waitForFunction(async () => (await indexedDB.databases()).length > 0);
+      let mine = [];
+      for (let i = 0; i < 60 && !mine.some(c => c.status === 'passed'); i++) { await page.waitForTimeout(500); mine = (await (await fetch(BASE + '/test/clips')).json()).filter(c => c.theirs); }
+      assert(mine.length === 1 && mine[0].status === 'passed', 'saved clip sent itself after reopening, once, and a synthetic panel passed it');
+      await page.click('text=Delete everything I gave'); await shot(page, '6-delete'); await page.click('text=Yes, delete it');
+      await page.waitForSelector('h1:has-text("Deleted")');
+      await page.waitForTimeout(1000);
+      assert(!(await (await fetch(BASE + '/test/clips')).json()).some(c => c.theirs), 'one-tap delete drops the clip');
+    };
+    const listener = async () => {
+      const page = await open(await person(), links.listener);
+      assert(!/record your voice/.test(await page.textContent('body')), 'listeners aren\'t asked about voice');
+      await agree(page);
+      for (let i = 0; i < 4; i++) {
+        await page.waitForSelector(`text=${i} finished`);
+        if (i === 0) {
+          await page.click('main img >> nth=0'); assert(/play the recording/.test(await page.textContent('[role=alert]')), 'must listen before choosing');
+          assert(await page.locator('img[alt*="describe"]').count() === 0 && await fits(page), 'listener sees no hint, and the page fits'); await shot(page, '7-listen');
+        }
+        await page.click('button:has-text("▶ Play")'); await page.waitForSelector('text=/Stop|Play again/');
+        await (i === 1 ? page.click('text=I can\'t tell >> nth=0') : page.click(`main img >> nth=${i}`));
+        await page.waitForSelector('text=Was that Eggon?'); if (i === 0) await shot(page, '8-language');
+        await page.click(i === 2 ? 'text=Mixed with another language' : 'button:text-is("Yes")');
+      }
+      await page.waitForSelector('text=4 finished'); assert(true, 'four listens answered');
+    };
+    const both = async () => {
+      const page = await open(await person(), links.both);
+      await agree(page); await page.click('button:has-text("Listen")'); await page.waitForSelector('text=Which picture do they mean?');
+      await page.click('text=Do something else'); await page.click('button:has-text("Speak")'); await page.click('button:text-is("Turn on")');
+      await page.waitForSelector('text=Describe the glowing'); const first = await page.locator('img').first().getAttribute('src');
+      await page.click('text=I don\'t have a word for this');
+      await page.waitForFunction(old => { const i = document.querySelector('img'); return i && i.src !== old; }, first);
+      assert(true, 'someone who does both can switch, and can skip a picture');
+    };
+    const stranger = async () => {
+      const page = await open(await person(), 'not-a-real-link');
+      await page.waitForSelector('text=This link isn\'t valid'); assert(true, 'a made-up link opens nothing');
+    };
+    await Promise.all([speaker(), listener(), both(), stranger()]);
+    console.log('PASS');
+  } catch (e) { console.error(e.message); process.exitCode = 1; }
+  finally { if (browser) await browser.close(); server.kill(); }
+})();

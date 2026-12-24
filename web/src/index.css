@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+/* Plain on purpose. The look comes after the 20-clip test. */
+@layer base {
+  body { @apply bg-white text-black text-lg leading-snug; }
+  h1 { @apply text-2xl font-bold leading-tight; }
+  :focus-visible { outline: 5px solid #0a58ca; outline-offset: 2px; }
+  h1:focus { outline: none; }
+}
