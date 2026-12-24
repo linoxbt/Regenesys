@@ -2,6 +2,31 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 24 December 2026: the public site, and going live
+
+The owner took the public site off hold and asked for separate pages, a menu, Vercel for the pages and Railway for the server only.
+
+**Built**
+
+- Seven public pages, each with its own address, and a menu on every one. The app's screens have their own addresses and menu too
+- A practice round for two people that works without a login. The recording stays in the browser
+- Numbers on the site come from the evidence files when it's built, so they can't drift apart
+- Pages on Vercel, a server without pages on Railway. The old front page is gone and its address leads to the site. The 20-clip test kept its links and data
+- `scripts/live_check.py` runs whole rounds through a live address with synthetic people
+
+**Broke, and fixed**
+
+- Vercel doesn't see the project's settings when it reads a `vercel.ts` file, so the server's address was missing. `vercel.json` has a documented form for it
+- The practice round failed once on the live site. It didn't happen again on demand. The likely cause: the "too short" message pushed the record button down, so a quick second press missed. The message now shows on the recorder's own screen, in the app as well, and the browser test checks that the button stays put, on a slowed-down phone
+- A phone losing signal during an upload filled the server log with errors. It's handled quietly now
+
+**Decided**
+
+- The owner wrote "add the railway service to the Netlify environment". Regenesys has nothing on Netlify, so the server's address went into the Vercel project's settings
+- `regenesys.vercel.app` belongs to someone else. Ours is `regenesys-two.vercel.app`
+
+**Not done:** no real phone, no real people, no real recordings.
+
 ## 24 December 2026: the look and the logo
 
 The owner asked for a real design now, taken from a Framer template, and picked the logo. That lifts the hold on the app's look only. The 20-clip rule, the subnet and the public site haven't moved.

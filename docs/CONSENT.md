@@ -26,7 +26,7 @@ This isn't legal advice. Have it checked before collecting at scale.
 | Sharing starts at no | `test_sharing_defaults_to_no` |
 | Delete removes the voice file | `test_delete_removes_the_voice_and_drops_the_clip` |
 | No names, links or voices in Git | `scripts/check_private.py`, `test_export_holds_no_links_labels_or_voices` |
-| Private storage | A Railway volume only the page can read. The finished session can be downloaded with the operator key, and is deleted from our computers too when someone withdraws |
+| Private storage | A Railway volume only our server can read. Recordings pass through Vercel, which hosts the pages, on the way there. We don't store them on Vercel. The finished session can be downloaded with the operator key, and is deleted from our computers too when someone withdraws |
 | Paid Google tier only | `benchmark/run_ai.py`. [Google's terms](https://ai.google.dev/gemini-api/terms#data-use-paid) say paid content isn't used to improve products and is logged for a limited time |
 
 If the wording changes, change the version here, in `CONSENT_VERSION` and on the page.

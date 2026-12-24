@@ -1,64 +1,194 @@
-# Regenesys
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/brand/logo-on-dark.svg"><img src="web/src/brand/logo.svg" alt="Regenesys" width="300"></picture></p>
 
-Regenesys pays people to speak languages AI still gets wrong, and proves each recording carries real meaning because strangers who speak the language can pick the right picture from it.
+<h1 align="center">Get paid to speak the languages AI gets wrong</h1>
 
-It's being built for the 2026 Bittensor Global Hackathon, Track 1. Testnet rewards have no cash value.
+<p align="center"><b>Regenesys pays people to speak languages AI still gets wrong, and proves each recording carries real meaning because strangers who speak the language can pick the right picture from it.</b></p>
 
-## Where it stands
+<p align="center">
+<b>Live site:</b> <a href="https://regenesys-two.vercel.app">regenesys-two.vercel.app</a> ·
+<b>Play a round:</b> <a href="https://regenesys-two.vercel.app/play">/play</a> ·
+<b>Video:</b> not published yet ·
+<b>Verify:</b> <a href="#run-it-yourself">run the tests and attacks</a>
+</p>
 
-**Early prototype. There are no results yet and no subnet.** The first test, 20 Eggon clips with real speakers, hasn't been recorded. Its [pass rule](evidence/PROTOCOL.md) was fixed first.
+Built for the 2026 Bittensor Global Hackathon, Track 1. Testnet rewards have no cash value.
 
-| Works today | See |
+[![A round on the live site: six pictures, one glowing, and a recorder](docs/images/site.png)](https://regenesys-two.vercel.app)
+
+---
+
+## The result so far
+
+**There isn't one yet.** The first test compares Eggon speakers with the best AI on the same 20 recordings. Nobody has recorded for it yet, so there's no score to show, and no subnet is running.
+
+The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go here whichever way they fall, with the sample size beside them.
+
+## What it does today
+
+| Part | State | See |
+|---|---|---|
+| Public site, with a practice round that needs no login | Live | [Site](https://regenesys-two.vercel.app) |
+| The app: consent, record, listen, delete, English and draft Hausa | Live, by invitation. **Only simulated people have used it** | `web/`, `station/` |
+| Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
+| Scoring and picture rounds | Works | `packages/core/` |
+| The 20-clip test page, AI comparison and report | Ready. No recordings yet | `benchmark/` |
+| Miners, validators and weights on Bittensor's test network | **Not built.** Waits for the 20-clip test | [Plan](PLAN.md) |
+
+## 4 clicks for judges
+
+No install, no key, no wallet.
+
+1. **[Play a round](https://regenesys-two.vercel.app/play)** with someone who shares a language with you. The recording never leaves your browser.
+2. **[Try to cheat](https://regenesys-two.vercel.app/cheat)** and see what each attack earns in our simulation.
+3. **[See the gap](https://regenesys-two.vercel.app/results)**: what's published about AI and Eggon, and what we haven't measured.
+4. **[Read the limits](https://regenesys-two.vercel.app/limits)**: what we can't stop.
+
+## For the judges
+
+| Criterion | Weight | Where to look | What's missing |
+|---|---|---|---|
+| Incentive design | 30 | [How pay works](#how-pay-works), [`scoring.py`](packages/core/scoring.py), [15 attack rows](evidence/attacks/simulation.md) | Real people instead of assumed ones |
+| Technical execution | 25 | [Run it yourself](#run-it-yourself), [`tests/`](tests), [live check](scripts/live_check.py) | The chain part |
+| Market | 15 | [Published error rates by language](FACTS.md#eggon-and-ai) | A named buyer |
+| Bittensor fit | 10 | [Bittensor facts we checked](FACTS.md#bittensor) | A running subnet |
+| Scalability and economics | 10 | A language's rate falls as AI catches up, so pay moves to where it's needed | Measured costs per clip |
+| Go-to-market | 10 | [Plan](PLAN.md): start with Eggon and Hausa around Lafia | Real speakers, not signed up yet |
+
+## The problem
+
+AI hears some languages far better than others. In Meta's own published table, its large speech model gets **32.3%** of characters wrong in Eggon, which had 6.5 hours of training audio. In Hausa it's **3.5%**, from 836 hours. ([Source and other languages](FACTS.md#eggon-and-ai))
+
+AI does know some Eggon, and some recordings exist. There just isn't much, and it's hard to pay strangers for more, because you can't tell whether a clip in a language you don't speak means anything.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Six similar pictures,<br>one glows] --> B[Speaker describes it aloud]
+  B --> C[Five random listeners<br>pick a picture]
+  C --> D{Four of five right,<br>and right language?}
+  D -->|yes| E[Clip passes]
+  D -->|no| F[No pay for the clip]
+  E --> G[About 15 in 100 go to<br>a second panel]
+  K[Clips with known answers] --> C
+```
+
+- **The pictures are alike on purpose,** so no single word gives the answer away.
+- **Nobody types a transcript.** If strangers find the picture, the words carried the meaning.
+- **AI never judges a clip.** If it did, mumbling to confuse it would pay.
+
+### Where it runs
+
+| Piece | Where | What it holds |
+|---|---|---|
+| All pages | Vercel | Nothing about people. It passes recordings on to our server and doesn't store them |
+| The server: rounds, votes, voices | Railway, one private volume | Voices and answers. No names |
+| Server address | `API_URL` in the Vercel project's settings | |
+
+## How pay works
+
+This is the plan for the test network, where rewards have no cash value. The scoring code exists and is tested. The chain part doesn't exist yet.
+
+1. **Each language has a rate from 0 to 1.** It's how far native speakers beat the best AI on separate clean clips, counting luck against us. If AI does as well as people, the rate is zero.
+2. **Speakers share 60%,** by clips that passed.
+3. **Listeners share 40%,** by how they do on clips with known answers. "I can't tell" costs nothing and a wrong pick costs half a point, so guessing loses.
+4. **A listener's vote counts** only after 10 known-answer clips with at least 70% right.
+5. **A clip that fails its second panel** cancels three good ones.
+6. **What isn't earned isn't handed out.** It goes to the burn.
+
+## Attacks
+
+**Simulation, no people took part.** 30,000 made-up clips per row. It assumes an honest listener is right 90% of the time, which is a guess until the 20-clip test.
+
+| Attack | Pays, next to honest work |
 |---|---|
-| Scoring and picture rounds | `packages/core` |
-| Simulated attacks, using assumed listener accuracy | [Results](evidence/attacks/simulation.md) |
-| The app: record, listen, consent, delete. Tested with simulated people only | `web`, `station` |
-| Sending out rounds, filling panels and deciding clips. No chain yet | `validator` |
-| Recording and listening page for the first test | `benchmark/gate1.py` |
-| AI comparison and report, not yet run on real clips | `benchmark/run_ai.py`, `benchmark/report.py` |
+| Secret code, 30% of listeners are friends and the rest guess | 8.3% |
+| Secret code, 50% of listeners are friends | **15.0%** |
+| Speaking Hausa for the Eggon rate | 0.0% |
+| Sending an old clip again, caught by the copy check | 0.0% |
+| Saying "picture two" | 0.3% |
+| Mumbling to confuse AI | 6.0% |
+| Listener clicking at random | 0.0% |
 
-## Run it
+[Every row, and the assumptions](evidence/attacks/simulation.md)
 
-You need Python 3.12 and ffmpeg.
+## What isn't solved
+
+- **Friends can cheat together.** Half the listeners being friends is enough for 15% of honest pay.
+- **One person can hold many accounts.** Invitations slow that down and don't stop it.
+- **A good synthetic voice could pass as a person.**
+- **We can't prove a mother tongue,** only that strangers understood.
+- **Short copied clips can slip past the copy check.** New pictures every round are the main defence.
+- **Not shown yet:** real speakers, a real phone, a subnet, a video.
+
+[The full list](docs/LIMITS.md)
+
+## Run it yourself
+
+You need Python 3.12, ffmpeg and Node 22.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-git config core.hooksPath .githooks
-pytest
-python attacks/simulate.py
-```
-
-To try the recording page on your own computer:
-
-```bash
-export REGENESYS_DATA=~/regenesys-private/try
-python benchmark/gate1.py setup
-python benchmark/gate1.py links --base http://localhost:8000
-python benchmark/gate1.py serve
-```
-
-To try the app itself (Node 22 builds the page):
-
-```bash
 npm ci --prefix web && npm run build --prefix web
-python -m station invite "Me" --speak --listen --languages ego
-python -m station serve
+git config core.hooksPath .githooks   # stops keys and voices from being committed
+
+pytest                                # rules, scoring, privacy, whole rounds
+python attacks/simulate.py            # rebuilds the attack table, same seed
 ```
 
-Add `--drafts` to `serve` to see the Hausa screens, which [no Hausa speaker has checked yet](docs/HAUSA_CHECK.md).
+**Try the app on your computer:**
+
+```bash
+python -m station invite "Me" --speak --listen --languages ego
+python -m station serve               # add --drafts for the Hausa screens
+```
 
 Listeners get nothing until known-answer clips exist. Someone who records beside you makes those, with a link from `--speak --gold`.
 
-Phones need HTTPS to use the microphone. The `Dockerfile` runs the same page on a server, with voices kept on a private volume.
+**Check the site in a browser,** here or live (needs Playwright):
 
-## Read more
+```bash
+node tests/e2e/site.js
+BASE=https://regenesys-two.vercel.app node tests/e2e/site.js
+```
 
-[Facts and sources](FACTS.md) · [Plan](PLAN.md) · [Build log](BUILDLOG.md) · [Consent](docs/CONSENT.md) · [What isn't solved](docs/LIMITS.md)
+**Run whole rounds through a live server** with `scripts/live_check.py`. Its people and tones are synthetic, so it only runs while the server points at throwaway storage.
 
-## Credit
+### Settings for hosting
 
-- [Ohùn](https://github.com/DrApkFile/Ohun), a testnet subnet for mixed English-Yoruba transcription. It scores against existing transcripts. We make new speech where none exist.
+| Where | Setting | What it does |
+|---|---|---|
+| Vercel | `API_URL` | The server's address |
+| Server | `SITE_URL` | The site's address, used in links |
+| Server | `REGENESYS_APP_DATA`, `REGENESYS_DATA` | Private folders for the app and the 20-clip test |
+| Server | `OWNER_KEY` | Lets the owner make invitations from their own computer |
+| Server | `GATE1_OPERATOR_KEY` | Opens the 20-clip test's progress page |
+
+### What's where
+
+```
+web/          the site and the app's screens
+station/      the app's server
+validator/    rounds, panels and decisions
+packages/core scoring, pictures, audio checks
+benchmark/    the 20-clip test, AI runs, report
+attacks/      the simulation
+evidence/     the pass rule and every result
+```
+
+## Documentation
+
+[Facts and sources](FACTS.md) · [Plan](PLAN.md) · [Build log](BUILDLOG.md) · [Pass rule](evidence/PROTOCOL.md) · [Consent](docs/CONSENT.md) · [Limits](docs/LIMITS.md) · [Running the 20-clip test](docs/GATE1_OWNER.md) · [Hausa check sheet](docs/HAUSA_CHECK.md)
+
+## What came before
+
+- [Ohùn](https://github.com/DrApkFile/Ohun) is a testnet subnet for mixed English-Yoruba transcription. It scores against existing transcripts. We make new speech where none exist.
 - [Speaker-listener picture games](https://arxiv.org/abs/2005.07064) and a [Ghanaian project](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12301755/) that collected speech from image descriptions came first.
+- The app's recorder look took its idea from Tonal, a free Framer template. No code or artwork was copied.
 
-MIT licence.
+## How it was built
+
+Everything here was written during the event. AI coding tools wrote most of the code and docs under the owner's direction, and the [build log](BUILDLOG.md) records what was decided, what broke and what was cut.
+
+MIT licence. See [LICENSE](LICENSE).

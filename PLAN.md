@@ -15,7 +15,7 @@ About 6 hours a day, which is a guess until the owner confirms it. That makes ro
 | 17 Jan | **Submit** | 3 | Sent |
 | 18-19 Jan | Spare | | Closes 19 Jan 08:59 |
 
-**Changed 24 December:** the owner asked for the app to start before Gate 1, with the 20-clip rule unchanged. The app and its server came forward. The owner then asked for the app's look and logo, which are done. The subnet and the public site still wait for Gate 1.
+**Changed 24 December:** the owner asked for the app to start before Gate 1, with the 20-clip rule unchanged. The app and its server came forward. The owner then asked for the app's look and logo, which are done. Later that day the owner took the public site off hold too, so it came forward and is live. Only the subnet still waits for Gate 1.
 
 Targets by 10 January: 100 Eggon clips, 8 speakers, 10 listeners, 40 Hausa clips. If we get fewer, we publish the real number.
 

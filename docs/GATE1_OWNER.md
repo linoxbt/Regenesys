@@ -29,6 +29,8 @@ The pictures can only change **before** links go out. If a word is rejected, tel
 4. Don't help anyone choose, and don't tell anyone whether they were right. The results stay hidden until everyone has finished.
 5. Watch the operator page. It's finished at 20 of 20 and 10 of 10 clips, and 60 of 60 and 30 of 30 listens.
 
+The links open on the public site, under `/test/`. Links to the old address still work.
+
 Keep the operator page to yourself. It lists everyone's private link.
 
 If a speaker can't finish, tell me and I'll move their pictures to someone else.
