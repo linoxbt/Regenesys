@@ -14,7 +14,7 @@
 - **Most of our languages aren't measured.** People can speak Yoruba, Igbo, French, Spanish, Mandarin or Korean, but a language pays nothing until people have been tested against AI in it. AI is probably already good at the last four, so they may never pay much.
 - **One person can hold many accounts.** Anyone can join the open app, as often as they like, and nothing proves two people aren't one. On the subnet it's one vote per coldkey, but a coldkey costs little.
 - **The open app's first listens don't count.** Until a language has known-answer clips, listeners hear strangers and speakers see how they did, but nobody's trust, score or pay moves.
-- **Nobody listens before a stranger does.** In the open app a listener may hear something rude or private. They can report it, two reports hide a clip, and the owner then hears it and decides.
+- **Nobody listens before a stranger does.** In the open app a listener may hear something rude or private. They can report it. One report hides the clip from everybody else until the owner has heard it and decided.
 - **Dishonest validators.** Every epoch's votes, scores and weights go into a record, and `make verify` redoes the sums. It can't catch a validator that invents votes, wrongly says someone left the subnet or deleted their voice, makes up a better language rate from the start of a run nobody else measured, leaves out a whole run, or cuts the end off one. We run the only validator for now.
 - **Sealing hides what is said, not that it's said.** Everything between our programs is encrypted, but someone on the network can still see which servers talk, when, and how much.
 - **Second panels need ten trusted listeners** for a language. With fewer, no second panel is drawn, so that check on cheats is off.
