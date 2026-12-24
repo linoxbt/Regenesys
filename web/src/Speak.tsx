@@ -181,7 +181,7 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
     <p id="again" className="font-medium">{t('Record again')}</p>
     <div role="group" aria-labelledby="again" className="grid grid-cols-3 gap-2">
       {([['noise', t('Noise')], ['interrupted', t('Interrupted')], ['mistake', t('Mistake')]]).map(([r, label]) =>
-        <button key={r} type="button" onClick={() => again(r)} className="min-h-14 rounded-xl border-2 border-line px-1 text-base font-medium active:bg-panel">{label}</button>)}
+        <button key={r} type="button" onClick={() => again(r)} className="min-h-14 rounded-xl border-2 border-line px-1 text-sm font-medium active:bg-panel">{label}</button>)}
     </div>
   </>
   const live = step.is === 'recording'
@@ -198,7 +198,7 @@ export function Speak({ task, language, done, next }: { task: SpeakTask; languag
         {!live ? listening ? t('Hold and speak') : t('Loading…') : secs < task.min_s + SPARE_S ? t('{0} s. Keep going', Math.floor(secs)) : t('{0} s. Let go to finish', Math.floor(secs))}
       </Big>
     </div>
-    {!live && <div className="flex items-center justify-between gap-4 text-base"><span className="whitespace-nowrap font-medium">{t('{0} sent', done)}</span>
+    {!live && <div className="flex items-center justify-between gap-4 text-sm"><span className="whitespace-nowrap font-medium">{t('{0} sent', done)}</span>
       <Small className="text-right" disabled={busy} onClick={skip}>{t('No word for this')}</Small></div>}
   </div>
 }

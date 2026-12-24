@@ -11,7 +11,7 @@ export const Big = ({ look = 'plain', className = '', ...rest }: ButtonProps & {
   <button type="button" {...rest} className={`key ${LOOK[look]} ${className}`} />
 
 export const Small = ({ className = '', ...rest }: ButtonProps) =>
-  <button type="button" {...rest} className={`min-h-12 py-2 text-left text-base text-soft underline decoration-line decoration-2 underline-offset-4 ${className}`} />
+  <button type="button" {...rest} className={`min-h-12 py-2 text-left text-sm text-soft underline decoration-line decoration-2 underline-offset-4 ${className}`} />
 
 /** Slides from one screen to the next where the browser can, and just changes where it can't. */
 export function smoothly(change: () => void) {

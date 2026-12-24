@@ -10,7 +10,7 @@ const tagOf = (code: string) => LANGUAGES[code as keyof typeof LANGUAGES]?.tag
 /** A tall key with its own drawing. */
 const Choice = ({ look, title, about, disabled, onClick, children }: { look: 'main' | 'plain'; title: string; about: string; disabled?: boolean; onClick: () => void; children: ReactNode }) =>
   <Big look={look} disabled={disabled} onClick={onClick} className="h-44 items-end justify-between overflow-hidden p-5 text-left">
-    <span><span className="block text-3xl">{title}</span><span className="text-lg font-medium">{about}</span></span>
+    <span><span className="block text-[1.375rem]">{title}</span><span className="text-base font-medium">{about}</span></span>
     <svg viewBox="-28 -8 132 136" aria-hidden="true" className="h-28 shrink-0 self-center fill-current">{children}</svg>
   </Big>
 
@@ -37,7 +37,7 @@ export function Start() {
     <Title>{t('Which language do you speak?')}</Title>
     <div className="enter grid grid-cols-2 gap-3">{Object.entries(doors.language_names).map(([code, english]) =>
       <Big key={code} onClick={() => smoothly(() => setPicked(code))} className="min-h-24 flex-col items-start justify-center gap-0 px-4 text-left">
-        <span lang={tagOf(code)} className="text-2xl">{own(code, english)}</span>{own(code, english) !== nameOf(code, english) && <span className="text-base font-medium text-soft">{nameOf(code, english)}</span>}</Big>)}</div>
+        <span lang={tagOf(code)} className="text-[1.125rem]">{own(code, english)}</span>{own(code, english) !== nameOf(code, english) && <span className="text-sm font-medium text-soft">{nameOf(code, english)}</span>}</Big>)}</div>
   </>
   return <>
     <Title key="what">{t('What would you like to do?')}</Title>
@@ -71,7 +71,7 @@ export function Invite({ language }: { language: string }) {
   const url = `${location.origin}/app?speak=${language}`
   const share = () => navigator.share ? navigator.share({ url }).catch(() => undefined)
     : navigator.clipboard ? navigator.clipboard.writeText(url).then(() => setSaid(t('Link copied')), () => setSaid(url)) : setSaid(url)
-  return <><Big onClick={share}>{t('Invite someone to listen')}</Big>{said && <p role="status" className="break-all text-base">{said}</p>}</>
+  return <><Big onClick={share}>{t('Invite someone to listen')}</Big>{said && <p role="status" className="break-all text-sm">{said}</p>}</>
 }
 
 function outcome(c: Mine): string {
@@ -97,12 +97,12 @@ export function MyRecordings({ s, speak }: { s: State; speak: () => void }) {
     {clips?.length === 0 && <><p>{t('Nothing here yet.')}</p><Big look="main" onClick={speak}>{t('Speak')}</Big></>}
     <ul className="flex flex-col gap-3">{clips?.map(c => <li key={c.clip} className="enter rounded-2xl bg-panel p-3 ring-1 ring-line">
       <div className="flex items-center gap-3"><img src={picture(c.picture)} alt="" className="size-20 shrink-0 rounded-xl" />
-        <div className="min-w-0 grow"><p className="font-bold">{nameOf(c.language, s.language_names[c.language])}</p>{s.tells && <p className="text-base">{outcome(c)}</p>}</div>
-        {open !== c.clip && <button type="button" onClick={() => hear(c.clip)} className="min-h-12 shrink-0 rounded-xl border-2 border-line px-3 text-base font-medium active:bg-body">{t('Play')}</button>}</div>
+        <div className="min-w-0 grow"><p className="font-bold">{nameOf(c.language, s.language_names[c.language])}</p>{s.tells && <p className="text-sm">{outcome(c)}</p>}</div>
+        {open !== c.clip && <button type="button" onClick={() => hear(c.clip)} className="min-h-12 shrink-0 rounded-xl border-2 border-line px-3 text-sm font-medium active:bg-body">{t('Play')}</button>}</div>
       {open === c.clip && <div className="deck mt-3"><Player sound={sound} label={sound ? t('Play') : t('Loading…')} /></div>}
     </li>)}</ul>
     {!!clips?.length && <Invite language={clips[0].language} />}
     <Small onClick={copy}>{t('Copy my private link')}</Small>
-    <p role="status" className="break-all text-base text-soft">{saved ? <>{saved}. {t('It opens your page on another phone. Don\'t share it.')}</> : null}</p>
+    <p role="status" className="break-all text-sm text-soft">{saved ? <>{saved}. {t('It opens your page on another phone. Don\'t share it.')}</> : null}</p>
   </>
 }

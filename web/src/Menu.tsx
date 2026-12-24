@@ -6,7 +6,7 @@ import { howPage, t } from './words'
 
 const LINES = 'before:absolute before:inset-x-0 before:h-[3px] before:rounded-full before:bg-current before:transition-transform after:absolute after:inset-x-0 after:h-[3px] after:rounded-full after:bg-current after:transition-transform'
 const BUTTON = 'grid size-12 shrink-0 place-items-center rounded-2xl bg-panel ring-1 ring-line active:bg-line'
-const ROW = 'flex min-h-14 w-full items-center border-t border-line text-left text-2xl font-bold tracking-tight aria-[current]:after:ml-auto aria-[current]:after:size-3.5 aria-[current]:after:rounded-full aria-[current]:after:bg-voice aria-[current]:after:ring-2 aria-[current]:after:ring-voice-edge'
+const ROW = 'flex min-h-14 w-full items-center border-t border-line text-left text-[1.125rem] font-bold tracking-tight aria-[current]:after:ml-auto aria-[current]:after:size-3.5 aria-[current]:after:rounded-full aria-[current]:after:bg-voice aria-[current]:after:ring-2 aria-[current]:after:ring-voice-edge'
 
 /** Every page of the app in one place. The two public pages open beside the app, so a recording is never lost. */
 export function Menu({ name, at, go, s }: { name: string; at: Place; go: (to: Place) => void; s: State | null }) {
@@ -26,7 +26,7 @@ export function Menu({ name, at, go, s }: { name: string; at: Place; go: (to: Pl
     {open && <dialog ref={box} aria-label={name} onClose={close} onClick={e => { if (e.target === box.current) close() }}
       className="side m-0 ml-auto h-dvh max-h-none w-[min(24rem,100vw)] max-w-none flex-col overflow-y-auto bg-body px-4 pb-6 pt-3 text-ink open:flex">
       <div className="mb-4 flex items-center justify-between">
-        <span className="flex items-center gap-2.5 font-dial text-lg tracking-[-.045em]"><Mark className="h-8" />{name}</span>
+        <span className="flex items-center gap-2.5 font-dial text-base tracking-[-.045em]"><Mark className="h-8" />{name}</span>
         <button type="button" aria-label={t('Close the menu')} className={BUTTON} onClick={close}><span className={`relative h-[3px] w-6 ${LINES} before:rotate-45 after:-rotate-45`} /></button>
       </div>
       <nav>

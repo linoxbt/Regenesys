@@ -54,7 +54,7 @@ export function Listen({ task, language, done, next, reported }: { task: Task; l
         : <Player sound={sound} problem={problem} label={sound ? t('Play') : t('Loading…')} onPlayed={() => { setHeard(true); setProblem('') }}
             beside={<Big onClick={() => choose(null)}>{t('I can\'t tell')}</Big>} />}
     </div>
-    <div className="flex items-center justify-between gap-4 text-base text-soft"><span>{t('{0} finished', done)}</span>
+    <div className="flex items-center justify-between gap-4 text-sm text-soft"><span>{t('{0} finished', done)}</span>
       {reported && heard && <Small className="text-right" onClick={() => setAsking(true)}>{t('Report')}</Small>}</div>
   </>
 }
