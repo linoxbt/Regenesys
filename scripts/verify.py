@@ -73,6 +73,7 @@ def _check(entries: list[dict], say) -> dict:
         start["network"] in NETWORKS and (start["network"] == "local") == start["simulated"]
         and ("SIMULATED" in start["note"]) == start["simulated"], start["network"])
     say("It ran on code that was saved, with no changes on top", bool(re.fullmatch("[0-9a-f]{40}", start["code"])), start["code"][:12])
+    burn = epochs[0]["facts"]["burn"] if epochs else None
     say("The rates and capacity never changed mid-run",
         all(e["facts"]["benchmark"] == start["benchmark"] and e["facts"]["capacity"] == start["capacity"] for e in epochs)
         and len({e["facts"]["burn"] for e in epochs}) == 1)
@@ -146,9 +147,15 @@ def _check(entries: list[dict], say) -> dict:
         all(close(expected(e), sent[e["epoch"]]["uids"], 1e-6) for e in done), f"{len(done)} of {len(epochs)} epochs sent")
     say("What the chain showed is what was sent", all(close(sent[n]["uids"], s["uids"], 1e-4) for n, s in seen.items() if n in sent)
         and set(seen) <= set(sent), f"{len(seen)} read back")
+    burns = {n: {u for u, h in e["hotkeys"].items() if h == burn} for n, e in sent.items()}
+    # When everything was to be burned and the chain gave nobody anything, nobody was paid either way. That's the only gap allowed
+    nothing = [n for n, p in paid.items() if n in sent and not p["uids"] and {u for u, x in sent[n]["uids"].items() if x} <= burns[n]]
     say("The chain paid in the shares that were sent", all(
-        n in seen and p["block"] > seen[n]["block"] and close(sent[n]["uids"], p["uids"], 2e-4) for n, p in paid.items()),
+        n in seen and p["block"] > seen[n]["block"] and (n in nothing or close(sent[n]["uids"], p["uids"], 2e-4)) for n, p in paid.items()),
         f"{len(paid)} paid")
+    if nothing:
+        print(f"        In {len(nothing)} of them everything was to be burned, and the chain gave nobody a share. It didn't act on this")
+        print("        validator's shares then, because other stake on the subnet outweighed it. See docs/TESTNET.md")
     burned = sorted({w for e in epochs for w in (*e["result"]["speakers"], *e["result"]["listeners"]) if w not in e["facts"]["registered"]
                      and not w.startswith("gone")})
     if burned:
@@ -169,13 +176,17 @@ def main() -> int:
 
     runs = [a.runs] if (a.runs / "00000-start.json").exists() else sorted(
         d for d in a.runs.iterdir() if d.is_dir()) if a.runs.exists() else []
-    made_up = 0
+    made_up = real = 0
     for folder in runs:
         print(f"\nRun {folder.name}")
         start = check_run(folder, say)
         if start.get("simulated"):
             made_up += 1
             print("        SIMULATED: scripted people and made-up language rates.")
+        elif start:
+            real += 1
+            clips = sum(len(e["facts"]["clips"]) for e in evidence.read(folder) if e["kind"] == "epoch")
+            print(f"        On Bittensor's public testnet, subnet {start['netuid']}. Clips from people in it: {clips}. Its tokens have no cash value.")
     if not runs:
         print("\nNo runs are published yet.")
     gate1 = ROOT / "evidence" / "benchmark" / "gate1"
@@ -203,6 +214,8 @@ def main() -> int:
     print("  - Whether somebody who deleted their data shared a coldkey with another listener")
     print("  - Whether a run was left out, cut short at the end, or rewritten from scratch. For that, compare its")
     print("    last hash (\"ends in\") with one you saw earlier, such as in our Git history")
+    if real:
+        print("  - Whether the public chain agrees with a testnet run. For that: python scripts/on_chain.py")
     if made_up:
         print("  - Whether made-up language rates were chosen to suit somebody. They only ever apply to the private chain")
         print(f"  - Anything about real people from {made_up} simulated run{'s' * (made_up != 1)}. The private chain they ran on is gone,")

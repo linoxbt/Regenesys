@@ -309,3 +309,49 @@ def test_clip_too_few_people_heard_pays_them_and_costs_its_speaker_nothing():
     c["panel"] = c["panel"][:3]
     r = settle(facts(c, debts={}))
     assert r["clips"] == {"c0": "unheard"} and r["weights"]["ear0"] > 0 and "sam" not in r["weights"] and r["debts"] == {}
+
+
+def nobody_paid(e, burned=True):
+    """What the chain does with a validator that other stake outweighs."""
+    if burned:
+        f = facts(owners={x: f"cold {x}" for x in ("sam", *EARS)})
+        e[0].update(benchmark=f["benchmark"], capacity=f["capacity"])
+        e[1].update(facts=f, result=settle(f))
+        e[2].update(uids={"0": 1.0}, hotkeys={"0": "burn"})
+        e[3].update(uids={"0": 1.0})
+    e[4].update(uids={})
+
+
+def test_burned_pay_the_chain_never_gave_out_is_no_lie_but_unpaid_people_are(tmp_path, capsys):
+    assert rewritten(tmp_path / "burned", nobody_paid) == set()
+    assert "gave nobody a share" in capsys.readouterr().out
+    assert rewritten(tmp_path / "owed", lambda e: nobody_paid(e, burned=False)) == {"The chain paid in the shares that were sent"}
+
+
+def test_burned_pay_that_went_to_somebody_is_caught(tmp_path):
+    assert "The chain paid in the shares that were sent" in rewritten(tmp_path, lambda e: (nobody_paid(e), e[4].update(uids={"3": 1.0})))
+
+
+def test_record_brought_from_the_server_is_kept_as_it_was(tmp_path):
+    from scripts.get_record import save
+    files = {f.name: f.read_text() for f in make_run(tmp_path / "server").iterdir()}
+    first = {k: v for k, v in files.items() if k < "00003"}
+    assert save(first, tmp_path / "ours") == 3 and save(files, tmp_path / "ours") == 2 and save(files, tmp_path / "ours") == 0
+    assert evidence.head(tmp_path / "ours") == evidence.head(tmp_path / "server")
+    with pytest.raises(SystemExit):
+        save(files | {"00001-epoch.json": files["00001-epoch.json"] + " "}, tmp_path / "ours")
+    with pytest.raises(SystemExit):
+        save({"../../outside.json": "{}"}, tmp_path / "ours")
+    assert evidence.head(tmp_path / "ours") == evidence.head(tmp_path / "server")
+
+
+def test_shares_are_only_found_on_chain_when_this_validator_signed_them_there():
+    from types import SimpleNamespace as N
+
+    from scripts.on_chain import signed
+    call = {"call_module": "SubtensorModule", "call_function": "commit_timelocked_mechanism_weights", "call_args": [{"name": "netuid", "value": 782}]}
+    block = N(hash="0xaa", extrinsics=[{"call": {}}, {"address": "val", "call": call}])
+    sent = {"extrinsic": "50-0001", "block_hash": "0xaa"}
+    assert signed(block, sent, "val", 782)
+    assert not signed(block, sent, "other", 782) and not signed(block, sent, "val", 2) and not signed(None, sent, "val", 782)
+    assert not signed(block, sent | {"block_hash": "0xbb"}, "val", 782) and not signed(block, sent | {"extrinsic": "50-0009"}, "val", 782)

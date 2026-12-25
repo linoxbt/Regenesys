@@ -163,3 +163,18 @@ def test_the_validator_names_its_code_where_there_is_no_git(monkeypatch):
     monkeypatch.setenv("PATH", "")
     monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "abc123")
     assert code() == "abc123"
+
+
+def test_only_the_owner_can_bring_out_the_validators_record(station, subnet, tmp_path):
+    from core.evidence import Run
+    client = TestClient(make_app(station, "", built=None, owner_key=OWNER, scheduler=Scheduler(tmp_path / "validator", station, open_doors=True),
+                                 open_doors=True, site="http://testserver", subnet=subnet))
+    owner = {"Authorization": "Bearer " + OWNER}
+    assert client.get("/api/owner/record", headers=owner).status_code == 404
+    Run(subnet.record).add("start", note="x")
+    (subnet.record / "wallet.txt").write_text("not part of it")
+    for key in ({}, {"Authorization": "Bearer wrong-" + OWNER}):
+        refused = client.get("/api/owner/record", headers=key)
+        assert refused.status_code != 200 and "00000" not in refused.text
+    files = client.get("/api/owner/record", headers=owner).json()
+    assert list(files) == ["00000-start.json"] and files["00000-start.json"] == (subnet.record / "00000-start.json").read_text()

@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import Response
 from pydantic import Field
 
-from core import scenes
+from core import evidence, scenes
 from core.config import LANGUAGES
 from core.protocol import Id
 from station.school import Body, Languages
@@ -73,6 +73,13 @@ def add_control(app: FastAPI, station: Station, scheduler, learning, owner, trus
                     "waiting": clips.get(x, {}).get("waiting", 0), "passed": clips.get(x, {}).get("passed", 0), "failed": clips.get(x, {}).get("failed", 0),
                     "trusted": clips.get(x, {}).get("trusted_listeners", 0), "out_of_known": clips.get(x, {}).get("listeners_out_of_known_answers", 0),
                     "oldest_waiting_hours": clips.get(x, {}).get("oldest_waiting_hours")} for x, name in LANGUAGES.items()]}
+
+    @app.get("/api/owner/record", dependencies=guard)
+    def record():
+        """The subnet validator's record, file by file, to publish. It has no voices, names or links in it."""
+        if subnet is None or not subnet.record.exists():
+            raise HTTPException(404, "There's no record yet.")
+        return {f.name: f.read_text() for f in sorted(subnet.record.iterdir()) if evidence.NAME.match(f.name)}
 
     @app.get("/api/owner/reports", dependencies=guard)
     def reports():

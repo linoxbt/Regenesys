@@ -53,8 +53,11 @@ python scripts/subnet.py stake --network test --netuid N --wallet owner --addres
 
 Someone else can still run the parts apart, with keys of their own: `python -m station serve --netuid N` and `python -m validator run --netuid N`. `scripts/local_round.py` does that with three stations.
 
+## Checking its record
+
+`make verify` redoes the sums in a testnet record, and `python scripts/on_chain.py` finds its shares on the public chain, signed by its validator. `python scripts/get_record.py` brings the record from the server, with the owner's key.
+
 ## Not done yet
 
 - People who already use the app can't move themselves onto the subnet
 - Language rates, which wait for the 20-clip test
-- `make verify` on a testnet record, and a list of our hotkeys, once there is one
