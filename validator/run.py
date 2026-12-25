@@ -27,7 +27,8 @@ def setup(network: str, netuid: int, me: str, epochs: Epochs, epoch_s: float, co
     """The rules this run was held to, written down before the first round."""
     return {"network": network, "netuid": netuid, "validator": me, "code": commit, "simulated": simulated,
             "note": "SIMULATED: scripted people and made-up language rates. Not evidence that people understand anything."
-                    if simulated else "Real people took part.",
+                    if simulated else "On testnet, whose tokens have no cash value. Nobody here is scripted, and an epoch with no clips "
+                                      "means nobody took part in it.",
             "consent": SUBNET_CONSENT_VERSION, "epoch_s": epoch_s, "capacity": epochs.capacity, "benchmark": epochs.benchmark,
             "rules": {k: getattr(m, k) for m, names in ((scoring, SCORING_RULES), (rules, ROUND_RULES)) for k in names}}
 

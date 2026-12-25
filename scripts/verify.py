@@ -70,7 +70,7 @@ def _check(entries: list[dict], say) -> dict:
     ours = {k: getattr(scoring, k) for k in config.SCORING_RULES} | {k: getattr(config, k) for k in config.ROUND_RULES}
     say("The rules are the ones in this code, and all of them are written down", start["rules"] == ours, f"{len(ours)} rules")
     say("The run says which network it was on, and calls the private one simulated",
-        start["network"] in NETWORKS and (start["network"] != "local" or start["simulated"] is True)
+        start["network"] in NETWORKS and (start["network"] == "local") == start["simulated"]
         and ("SIMULATED" in start["note"]) == start["simulated"], start["network"])
     say("It ran on code that was saved, with no changes on top", bool(re.fullmatch("[0-9a-f]{40}", start["code"])), start["code"][:12])
     say("The rates and capacity never changed mid-run",

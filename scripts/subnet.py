@@ -115,6 +115,10 @@ def main() -> None:
     if not a.yes and input("Go ahead? Type yes: ").strip().lower() != "yes":
         raise SystemExit("Nothing was sent.")
     wallets = [bt.Wallet(name=a.wallet, hotkey=name, path=a.wallet_path) for name in a.hotkey]
+    if a.step != "publish":     # the only step the hotkey signs by itself
+        from bittensor.wallets import resolve_wallet_password
+        for w in wallets:       # asks at the keyboard, unless BT_WALLET_PASSWORD_FILE names a private file
+            w.get_coldkey(resolve_wallet_password(w))
     if a.step == "create":
         client = connect(a.network, new_subnet=True)
         price = client.read("subnet_registration_cost").tao

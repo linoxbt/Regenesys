@@ -1,7 +1,7 @@
 """Everything that touches Bittensor. The rest of the code runs and tests without it."""
 
-# Networks this code may use. Testnet is added once the owner has seen the 20-clip result and said yes. Mainnet never.
-NETWORKS = {"local": "ws://127.0.0.1:9944"}
+# Networks this code may use. The owner opened testnet on 25 December 2026, before the 20-clip test. Mainnet never.
+NETWORKS = {"local": "ws://127.0.0.1:9944", "test": "wss://test.finney.opentensor.ai:443"}
 
 
 def connect(network: str, netuid: int | None = None, max_spend_tao: float = 0, new_subnet: bool = False):

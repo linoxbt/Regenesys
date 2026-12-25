@@ -28,8 +28,8 @@ def test_operator_script_only_reaches_the_networks_we_allow():
     from chain import NETWORKS, connect
     code = (SCRIPTS / "subnet.py").read_text()
     assert "Subtensor(" not in code and "ws" + "s://" not in code
-    assert set(NETWORKS) == {"local"}           # testnet waits for the 20-clip result and the owner's yes. Mainnet never
-    for name in ("test", "finney", "wss://entrypoint-finney.opentensor.ai:443"):
+    assert set(NETWORKS) == {"local", "test"} and "test." in NETWORKS["test"]      # mainnet never
+    for name in ("finney", "main", "wss://entrypoint-finney.opentensor.ai:443"):
         with pytest.raises(SystemExit):
             connect(name)
 

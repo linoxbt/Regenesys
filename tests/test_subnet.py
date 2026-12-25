@@ -878,8 +878,8 @@ def test_uid_that_changed_hands_never_gets_the_old_owners_pay():
     assert chain_weights.by_uid({"old": 0.5, "burn": 0.5}, Graph(1, "burn", m), "burn") == {0: 1.0}
 
 
-def test_only_the_local_chain_is_open():
-    for name in ("finney", "main", "test", "wss://entrypoint-finney.opentensor.ai:443"):
+def test_mainnet_is_never_open():
+    for name in ("finney", "main", "wss://entrypoint-finney.opentensor.ai:443"):
         with pytest.raises(SystemExit):
             connect(name)
 
