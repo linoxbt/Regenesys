@@ -38,10 +38,10 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 | AI that learns: approved teams get understood clips as lessons, then take the same picture test. A public chart shows each result | Works, tested with a simulated team and tones. **No real lessons yet** | [Teach AI](#teach-ai), `/team`, `station/learn.py` |
 | Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
 | Miner and validator as separate programs, signed and sealed requests, votes to pay, pay to weights, and the app on top | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |
-| A record of every vote that anyone can check | Works. [Simulated runs only](evidence/runs) | `make verify` |
+| A record of every vote that anyone can check | Works. [Two simulated runs, and one on testnet with nobody in it yet](evidence/runs) | `make verify`, `python scripts/on_chain.py` |
 | Scoring and picture rounds | Works | `packages/core/` |
 | The 20-clip test page, AI comparison and report | Ready. No recordings yet | `benchmark/` |
-| Regenesys on Bittensor's test network | **Not started.** Waits for the 20-clip test | [Plan](PLAN.md) |
+| Regenesys on Bittensor's test network | **Subnet 782 is up, with only our own keys on it.** All pay is burned until the 20-clip test | [Testnet](docs/TESTNET.md) |
 
 ## 5 clicks for judges
 
@@ -176,6 +176,13 @@ python attacks/validator.py           # 24 lies a corrupt validator could tell
 
 ```bash
 make verify       # or: pnpm verify
+```
+
+**Compare our testnet run with the public chain.** It reads only, and needs no keys:
+
+```bash
+pip install -e ".[chain]"
+python scripts/on_chain.py
 ```
 
 **Run a whole round on a private Bittensor chain** (needs Docker). It's free and uses throwaway keys. Scripted phones speak in tones and other scripted phones decode them, so it tests the machinery, not people:

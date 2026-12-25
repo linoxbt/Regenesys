@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-25T16:32:02Z",
+ "epoch": 1,
+ "facts": {
+  "benchmark": {},
+  "burn": "5DX75m3XQbz7gAyKcmZ81bW4pu1f2npJknedp4Y5XFXxYnHo",
+  "capacity": 20,
+  "clips": [],
+  "debts": {},
+  "gold": {},
+  "owners": {},
+  "registered": [
+   "5DX75m3XQbz7gAyKcmZ81bW4pu1f2npJknedp4Y5XFXxYnHo",
+   "5H6bHpa6skcnjx89JqFfzd3kmpgmZRb8Zc6AWfv8QcdmUmee"
+  ],
+  "retired": 0
+ },
+ "kind": "epoch",
+ "n": 1,
+ "previous": "2b9cc2c4d5512ee50b74c60decf3042293eaa5700af08d1adc976ebc7c70d8e2",
+ "result": {
+  "clips": {},
+  "debts": {},
+  "listeners": {},
+  "rates": {},
+  "speakers": {},
+  "weights": {
+   "5DX75m3XQbz7gAyKcmZ81bW4pu1f2npJknedp4Y5XFXxYnHo": 1
+  }
+ }
+}
