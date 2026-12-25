@@ -270,7 +270,7 @@ def test_changed_status_or_body_is_noticed(tmp_path):
     assert theirs.open_request(box.seal_request(b"hello")) == b"hello"
     sent = theirs.seal_reply(404, b"gone")
     assert box.open_reply(404, sent) == b"gone"
-    for status, data in ((200, sent), (404, sent[:-1] + b"x"), (404, b"")):
+    for status, data in ((200, sent), (404, sent[:-1] + bytes([sent[-1] ^ 1])), (404, b"")):
         with pytest.raises(seal.NotSealed):
             box.open_reply(status, data)
     for bad in ("", "zz", "00" * 31, "00" * 32):
