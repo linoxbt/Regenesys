@@ -102,7 +102,7 @@ def main() -> int:
             p.start()
         speaker = httpx.Client(base_url=http.base_url, headers={"Authorization": "Bearer " + people[1][3]}, timeout=20, trust_env=False)
         wait("strangers understood a recording, and its speaker can see it",
-             lambda: any(c["status"] == "passed" and c["found"] >= 4 for c in speaker.get("mine").json()["clips"]), 200)
+             lambda: any(c["status"] == "passed" and c["found"] >= 4 for c in speaker.get("mine").raise_for_status().json()["clips"]), 200)     # refused until they agree
         wait("its votes are in the record", lambda: any(c["outcome"] == "heard" and len(c["panel"]) == 5 for e in entries("epoch") for c in e["facts"]["clips"]), 90)
         n = next(e["epoch"] for e in entries("epoch") if e["facts"]["clips"])
         wait("the chain shows the weights they became", lambda: any(e["epoch"] >= n for e in entries("seen")), 200)
