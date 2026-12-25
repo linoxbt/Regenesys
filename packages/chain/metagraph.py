@@ -64,7 +64,7 @@ class Watcher:
                     self.tried = self.now()
                     self.graph = self.load()
             except Exception as e:      # any failure to read the chain means the same: keep what we have
-                logging.warning("Couldn't read the subnet, using the last copy: %s", type(e).__name__)
+                logging.warning("Couldn't read the subnet, using the last copy: %s: %s", type(e).__name__, str(e)[:200])
             finally:
                 self.lock.release()
         return self.graph

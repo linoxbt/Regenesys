@@ -12,7 +12,8 @@ COPY station station
 COPY validator validator
 RUN pip install --no-cache-dir -c requirements.lock -e ".${EXTRAS}"
 COPY docker-start.sh /docker-start.sh
-ENV REGENESYS_DATA=/data/gate1 REGENESYS_APP_DATA=/data/app PORT=8000 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV REGENESYS_DATA=/data/gate1 REGENESYS_APP_DATA=/data/app PORT=8000 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
+# HOME is somewhere the app may look and write once root's powers are gone. The Bittensor library keeps a small cache there.
 # A volume arrives owned by root, so root hands it over and then gives up its powers. ffmpeg reads strangers' files.
 ENTRYPOINT ["sh", "-c", "mkdir -p /data && chown -R app:app /data && exec setpriv --reuid=app --regid=app --clear-groups --no-new-privs --inh-caps=-all \"$@\"", "--"]
 CMD ["sh", "/docker-start.sh"]
