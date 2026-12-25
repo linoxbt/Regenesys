@@ -33,7 +33,7 @@ python scripts/subnet.py start  --network test --netuid N --wallet owner     # o
 # 3. On a new subnet a place starts at about 1 token and halves every 72 minutes, so wait about 8 hours for it to fall below 0.01.
 #    Then: a place and a little stake for the server's validator, paid by the owner's wallet. Then send the payer some test tokens
 python scripts/subnet.py join  --network test --netuid N --wallet owner --address VALIDATOR --most 0.01
-python scripts/subnet.py stake --network test --netuid N --wallet owner --address VALIDATOR --amount 0.1 --most 0.12
+python scripts/subnet.py stake --network test --netuid N --wallet owner --address VALIDATOR --amount 0.02 --most 0.03
 
 # 4. The server waits until a place costs less than SUBNET_MOST (0.02). Invite people from the control page, and tick "Put them on the test subnet"
 ```

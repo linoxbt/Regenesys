@@ -155,3 +155,11 @@ def test_a_missing_subnet_is_an_ordinary_error(subnet, monkeypatch):
     monkeypatch.setattr(code, "connect", lambda *_: None)
     monkeypatch.setattr(code, "read", missing)
     assert subnet.graph.get() is None and subnet.status()["block"] is None
+
+
+def test_the_validator_names_its_code_where_there_is_no_git(monkeypatch):
+    """The hosted image has neither a Git folder nor Git."""
+    from validator.__main__ import code
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "abc123")
+    assert code() == "abc123"

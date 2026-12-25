@@ -18,6 +18,8 @@ The owner asked for two things: let listeners browse, and connect the chain, usi
 - The first try to make the subnet on testnet was refused, because someone else had taken the slot seconds before. Nothing was spent. The script now waits for the block a slot opens
 - Stopping the server left its validator running. It now stops with it
 - On the live server the chain couldn't be read. The server gives up root's powers but still had root's home folder, where the Bittensor library looks for a cache. My GitHub test never got that far, because its chain can't be reached. The app and the 20-clip test weren't touched
+- The live validator crashed the first time it ran: it asks Git which code it's running, and the hosted image has no Git. Nothing was sent. GitHub's test of the image only loaded the validator and never started it
+- Our first stake was refused, with nothing staked. A new subnet's pool is so small that 0.1 test tokens would move the price about 19%, so we staked 0.02
 - The server could have paid twice for one person's place, by trusting an old copy of the subnet. It now looks at the chain first, and there's a test for it
 - Opening testnet made one of our own checks weaker. A validator that calls a simulated run a testnet run used to be caught twice, and is now caught once, by the language rates. We still catch 20 of 24 lies. `evidence/attacks/validator.md` has the new result
 
