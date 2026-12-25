@@ -33,7 +33,9 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 | Public site, with a practice round that never leaves the browser | Live | [Site](https://regenesys-two.vercel.app) |
 | The app: consent, record, listen, delete. In English. Seven more languages are written and switched off until a native speaker checks each | Built so anyone can start. **Only simulated people have used it** | `web/`, `station/` |
 | Signing in with a fingerprint, face or phone PIN (a passkey). No email, no password | Works, tested with a software sensor. No real phone yet | `station/passkeys.py` |
-| AI that learns: approved teams get understood clips as lessons, then take the same picture test. A public chart shows each result | Works, tested with a simulated team and tones. **No real lessons yet** | [Teach AI](#teach-ai), `station/learn.py` |
+| The owner's page: answer AI teams, hear reported recordings, look after known answers, invite people | Works, tested with simulated people | `/owner`, `station/control.py` |
+| My pay: what counted, and a place to save a public wallet address. It shows no amount until a chain holds one | Works. **Nobody has been paid** | `web/src/Pay.tsx` |
+| AI that learns: approved teams get understood clips as lessons, then take the same picture test. A public chart shows each result | Works, tested with a simulated team and tones. **No real lessons yet** | [Teach AI](#teach-ai), `/team`, `station/learn.py` |
 | Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
 | Miner and validator as separate programs, signed and sealed requests, votes to pay, pay to weights, and the app on top | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |
 | A record of every vote that anyone can check | Works. [Simulated runs only](evidence/runs) | `make verify` |
@@ -92,7 +94,8 @@ Clips that strangers understood can teach AI the language, if their speaker says
 - **Lessons and tests never mix.** Each heard clip is drawn for one or the other before anyone asks. A lesson comes with its answer. A test never does, not even afterwards.
 - **A clip with its answer out stops checking people,** or a cheat could buy the answers.
 - **AI has no vote and no pay.** A test result doesn't change a language's rate. That still comes from our own test of the best AI.
-- **Teams are let in one at a time,** because they're given people's voices: `python -m station team "Name" --languages yor`
+- **Teams ask to join at `/team`,** and the owner answers each one, because they're given people's voices. Until then their key opens nothing.
+- **Clips paid for on the subnet can teach too,** if their speaker said yes. Run the validator with `--school-port`. Tested with simulated people only.
 
 [`examples/ai_learner.py`](examples/ai_learner.py) is a small working agent. It learns which sounds go with which words, enough for the tones in our tests and not for real speech. Swap in your own model.
 

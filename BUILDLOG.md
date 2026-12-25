@@ -2,6 +2,24 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 25 December 2026: pages for the owner, for AI teams, and for pay
+
+The owner asked whether every page was built. Three weren't: running the app needed a command line, AI teams had no way in, and nobody could see their pay.
+
+**Built, not live yet**
+
+- `/owner`: answer AI teams, hear reported recordings and keep or delete them, take out bad known answers, invite people, and see what each language needs next
+- `/team`: a team asks to join, waits for a yes, then downloads lessons and starts a test
+- My pay, in the app's menu. It says "No pay yet", because nobody has been paid. People can save a public wallet address. Anything that looks like secret words is stopped on the phone and never sent
+- A clip the subnet paid for can become a lesson, if its speaker said yes. That changed what subnet speakers agree to, so the wording is now version 3.1
+
+**Went wrong**
+
+- The new wording made our own published runs fail `make verify`, which compared every clip with today's version. A run now names the version its speakers agreed to, and every clip must match it. The first runs are held to 3.0
+- A team waiting for an answer would have been let in if we ever went back to the version that's live now. It's stored as stopped until the owner says yes
+
+**Not done:** no real person or AI team has used any of this. The new sentences in seven languages are unchecked. There's still no public address where people can write to us.
+
 ## 24 December 2026: smaller on a computer
 
 The owner found everything too big on their monitor. I had made words and pictures grow with the screen so the wider page wouldn't look empty. That was the wrong fix.
