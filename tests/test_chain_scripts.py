@@ -73,6 +73,51 @@ def test_a_stake_whose_answer_was_lost_is_not_sent_again(lost):
     assert len(sent) == 1
 
 
+class Slots:
+    """A chain where a new subnet is only allowed every so often. Ours is asked for at 1 token, and costs 2 once somebody takes one."""
+    def __init__(self, answers, taken_at=None):
+        self.block, self.newest, self.answers, self.taken_at, self.sent = 100, 90, list(answers), taken_at, 0
+
+    def read(self, _):
+        from types import SimpleNamespace as N
+        if self.taken_at and self.block >= self.taken_at:
+            self.newest, self.taken_at = self.block, None
+            return N(tao=2.0)
+        return N(tao=1.0)
+
+    def execute(self, step, wallet):
+        from types import SimpleNamespace as N
+        self.sent += 1
+        self.block += 1
+        what = self.answers.pop(0)
+        return N(success=what == "made", message=what, data={"netuid": 9} if what == "made" else {"submission_outcome_unknown": what == "lost"})
+
+
+def wait_for(chain, monkeypatch, slots=1):
+    pytest.importorskip("bittensor")
+    from scripts import subnet
+    monkeypatch.setattr(subnet, "next_slot", lambda c: (c.newest, c.newest + 20))
+    return subnet.create_when_open(lambda: chain, None, 1.2, slots, pause=lambda s: setattr(chain, "block", chain.block + max(1, int(s // 12))))
+
+
+def test_waiting_for_a_slot_asks_only_as_it_opens_and_makes_one_subnet(monkeypatch):
+    chain = Slots(["a rate limit blocked this", "a rate limit blocked this", "made", "made"])
+    assert wait_for(chain, monkeypatch) == 9 and chain.sent == 3 and chain.block >= 110
+
+
+def test_waiting_for_a_slot_never_pays_more_and_goes_on_to_the_next(monkeypatch):
+    chain = Slots(["made"], taken_at=109)
+    assert wait_for(chain, monkeypatch, slots=2) == 9 and chain.sent == 1 and chain.block >= 128
+
+
+@pytest.mark.parametrize("answer,says", [("lost", "may have gone through"), ("not enough tokens", "failed")])
+def test_waiting_for_a_slot_stops_at_anything_unsure(answer, says, monkeypatch):
+    chain = Slots([answer, "made"])
+    with pytest.raises(SystemExit, match=says):
+        wait_for(chain, monkeypatch, slots=3)
+    assert chain.sent == 1
+
+
 def test_server_does_not_run_as_root():
     text = (SCRIPTS.parent / "Dockerfile").read_text()
     assert "setpriv --reuid=app" in text and "useradd" in text
