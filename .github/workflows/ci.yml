@@ -123,6 +123,14 @@ jobs:
           docker exec server stat -c '%U %n' /data/app /data/gate1/gate1.sqlite
           docker restart server && sleep 5 && curl -sf localhost:8000/healthz     # and again on a volume that's in use
           docker run --rm chain python -c 'import bittensor, chain.seal; import validator.run'
+      - run: |      # put on a subnet whose chain can't be reached: it still makes its keys, and the app still answers
+          key=$(openssl rand -hex 20)
+          docker run -d --name onchain -p 8001:8000 -v data2:/data -e SITE_URL=https://pages.example -e OPEN=yes -e OWNER_KEY="$key" -e SUBNET=local:2 -e SUBNET_ADDRESS=192.0.2.5:4000 chain
+          for i in $(seq 40); do curl -sf localhost:8001/healthz && break; sleep 1; done
+          docker logs onchain
+          curl -sf localhost:8001/api/subnet
+          curl -sf -H "Authorization: Bearer $key" localhost:8001/api/owner/overview | python3 -c 'import json, sys; assert json.load(sys.stdin)["subnet"]["payer"].startswith("5")'
+          test "$(docker exec onchain stat -c %a /data/app/subnet/wallets)" = 700
   private:
     runs-on: ubuntu-latest
     timeout-minutes: 5
