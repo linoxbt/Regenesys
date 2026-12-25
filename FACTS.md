@@ -80,6 +80,8 @@ Gwandara (`gwn`) and Tiv (`tiv`) aren't in the table. Other models may still kno
 | Spending limit and new subnets | With `max_spend_tao` set, `RegisterSubnet` is refused, because its price isn't known beforehand. On testnet we read the price, get the owner's yes, then send that one step without the limit | Seen on the local chain |
 | Trying too early for a new subnet | Refused with "rate limit", and nothing is spent | Tried on testnet, 25 December |
 | How fast a free slot goes | Within seconds. The last ones were 720 or 721 blocks apart, so `scripts/subnet.py create --slots 1` waits for the block | Live read, testnet, 25 December |
+| Our subnet | **NetUID 782** on testnet, made at block 8,737,800 for 1 test TAO | Read back from the chain, 25 December |
+| A place on a new subnet | Starts at 1 test TAO, halves every 360 blocks (72 minutes) down to 0.0005, and goes up by about a quarter each time someone joins | Live read, `Burn`, `BurnHalfLife` and `BurnIncreaseMult` on subnet 782 |
 | Stake a validator needs, testnet | Any amount above zero | Live read, `StakeThreshold` is 0 |
 | Subnet settings | Can't be changed in the last blocks before an epoch. Wait and send again | Seen on the local chain |
 

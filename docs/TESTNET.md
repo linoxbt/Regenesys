@@ -2,13 +2,15 @@
 
 The owner opened testnet on 25 December 2026, before the 20-clip test. That test and its pass rule haven't changed. **Until it gives a language a rate, the validator burns every token,** so nobody is paid for a gap we haven't measured. The code can't reach mainnet (`packages/chain/__init__.py`).
 
+**Regenesys is subnet 782 on testnet,** made at block 8,737,800 on 25 December 2026. Nobody has joined it yet, and its validator isn't running yet.
+
 Testnet tokens have no cash value. **We made every key below and we hold them.** They show who did what. They don't show that people are independent.
 
 ## Who holds what
 
 | Key | Where | What it does |
 |---|---|---|
-| Subnet owner | The build machine, with a backup the owner of Regenesys holds | Made the subnet. Pay sent to it is burned |
+| Subnet owner: coldkey `5Gy9bCQj3ucnmnG5nR7wRhyxZnhZwSZMT697DTdVh11kAG9J`, hotkey `5DX75m3XQbz7gAyKcmZ81bW4pu1f2npJknedp4Y5XFXxYnHo` | The build machine, with a backup the owner of Regenesys holds | Made the subnet. Pay sent to it is burned |
 | Payer | The server's private volume | Pays for people's places. What's in it is the most that can be spent |
 | Validator | The server's private volume | Hands out rounds, counts votes, sets weights |
 | One for each invited person | The server's private volume | Their place on the subnet. They never need a wallet |
@@ -28,11 +30,12 @@ python scripts/subnet.py start  --network test --netuid N --wallet owner     # o
 #    Build with EXTRAS=[chain], open a TCP proxy to port 8091, and set SUBNET=test:N
 #    On Railway the proxy's address is found by itself. Elsewhere set SUBNET_ADDRESS=host:port
 
-# 3. A place and a little stake for the server's validator, paid by the owner's wallet. Then send the payer some test tokens
+# 3. On a new subnet a place starts at about 1 token and halves every 72 minutes, so wait about 8 hours for it to fall below 0.01.
+#    Then: a place and a little stake for the server's validator, paid by the owner's wallet. Then send the payer some test tokens
 python scripts/subnet.py join  --network test --netuid N --wallet owner --address VALIDATOR --most 0.01
 python scripts/subnet.py stake --network test --netuid N --wallet owner --address VALIDATOR --amount 0.1 --most 0.12
 
-# 4. Invite people from the control page, and tick "Put them on the test subnet"
+# 4. The server waits until a place costs less than SUBNET_MOST (0.02). Invite people from the control page, and tick "Put them on the test subnet"
 ```
 
 `python scripts/hosted_round.py` does all of this on a private chain with scripted people, and checks that votes became weights.
