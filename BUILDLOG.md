@@ -2,6 +2,16 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 25 December 2026: one dashboard, one account page
+
+The owner found the app's pages scattered. Recordings, pay, languages, choices and sign-in each had a page of their own.
+
+- **Dashboard:** speak, listen, pay, what counted, and every recording
+- **Account:** sign-in, languages, choices, where pay will go, and deleting
+- The menu went from nine places in the app to five. Deleting stays in it, because the words people agree to say it's there. The old addresses lead to the page that has each thing now
+- The logo and name lead to the front page. For someone whose key is only in their link it opens beside the app, or they'd lose their place
+- On the website, "Sign in" says "Dashboard" on a phone that's already signed in
+
 ## 25 December 2026: pages for the owner, for AI teams, and for pay
 
 The owner asked whether every page was built. Three weren't: running the app needed a command line, AI teams had no way in, and nobody could see their pay.

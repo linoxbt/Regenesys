@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { getSound } from './api'
+import { getSound, remembered } from './api'
 import { usePlayer, Wave } from './wave'
-import { nameOf, t } from './words'
+import { homePage, nameOf, t } from './words'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 const LOOK = { main: 'key-main', plain: 'key-plain', danger: 'key-danger' }
@@ -26,6 +26,10 @@ export const Mark = ({ className = '', waiting = false }: { className?: string; 
     <path d="M5 52V26A21 21 0 1 1 30.01 46.61M34.82 37.5L46 52" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
     <circle cx="26" cy="26" r="7" className={`fill-voice ${waiting ? 'wait' : ''}`} />
   </svg>
+
+/** The logo and the name, which lead to the website's front page. An unsent recording stays on the phone meanwhile. */
+export const Home = ({ name, className = '' }: { name: string; className?: string }) =>
+  <a href={homePage()} target={remembered() ? undefined : '_blank'} className="mr-auto flex min-h-[44px] items-center gap-2.5 font-dial text-base tracking-[-.045em]"><Mark className="h-8" /><span className={className}>{name}</span></a>
 
 const ICONS = {
   play: <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" />,

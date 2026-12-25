@@ -17,7 +17,7 @@ const PAGES = [
 // The evidence. It's for people who want to check us, so it stays out of the way of people who came to speak.
 const SMALL = [{ path: '/privacy', name: 'Privacy' }, { path: '/results', name: 'Results' }, { path: '/cheat', name: 'Try to cheat' }, { path: '/run', name: 'See a run' }, { path: '/limits', name: 'Limits' }]
 const START = '<a class="key key-main start" href="/app">Start speaking</a>'
-const SIGN_IN = '<a class="sign-in" href="/app?signin">Sign in</a>'
+const SIGN_IN = '<a class="sign-in" href="/app?signin" data-in="Dashboard">Sign in</a>'
 
 const here = (p: string, path: string) => p === path ? ' aria-current="page"' : ''
 const links = (pages: typeof PAGES, at: string) => pages.map(p => `<a href="${p.path}"${here(p.path, at)}>${p.name}</a>`).join('')

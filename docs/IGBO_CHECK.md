@@ -24,8 +24,6 @@ The most important part. It has to mean the same as the English.
 | Before you start, agree any pay with the person who invited you. | Tupu ị malite, gị na onye kpọrọ gị òkù kwekọrịta banyere ụgwọ ọrụ ọ bụla. | |
 | I am 18 or older. | Adị m afọ 18 ma ọ bụ karịa. | |
 | I agree to take part. | Ekwetara m isonye. | |
-| May we play your recordings on our website and in our video? | Ànyị nwere ike ịkpọ olu gị na webụsaịtị anyị na vidiyo anyị? | |
-| May we share your recordings with language researchers? | Ànyị nwere ike ịkekọrịta olu gị na ndị nchọcha asụsụ? | |
 | Start | Malite | |
 | This is an early test, and there's no pay yet. | Nke a bụ nnwale mbido, enwebeghịkwa ịkwụ ụgwọ. | |
 | We record your voice. Anyone using the app may hear it. | Anyị na-edekọ olu gị. Onye ọ bụla na-eji ngwa a nwere ike ịnụ ya. | |
@@ -51,6 +49,8 @@ The most important part. It has to mean the same as the English.
 | Keep this page open. The next one will appear by itself. | Hapụ ibe a ka ọ meghee. Nke na-esonụ ga-apụta n'onwe ya. | |
 | Earned so far: {0} test tokens. They have no cash value. | Ihe i nwetala ruo ugbu a: token nnwale {0}. Ha enweghị uru ego. | |
 | Delete everything I gave | Hichapụ ihe niile m nyere | |
+| May we play your recordings on our website and in our video? | Ànyị nwere ike ịkpọ olu gị na webụsaịtị anyị na vidiyo anyị? | |
+| May we share your recordings with language researchers? | Ànyị nwere ike ịkekọrịta olu gị na ndị nchọcha asụsụ? | |
 | Yes | Ee | |
 | No | Mba | |
 | Delete everything you gave? | Hichapụ ihe niile i nyere? | |
@@ -114,7 +114,6 @@ The most important part. It has to mean the same as the English.
 | That recording is too big. Please keep it short. | Ihe ahụ e dekọrọ buru oke ibu. Biko mee ka ọ dị mkpụmkpụ. | |
 | Open the menu | Meghee ndepụta ibe | |
 | Close the menu | Mechie ndepụta ibe | |
-| Start page | Ibe mmalite | |
 | How it works | Otu o si arụ ọrụ | |
 | Privacy | Nzuzo | |
 | Language | Asụsụ | |
@@ -173,7 +172,6 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | Anyị amaghị igodo mbanye ahụ. O nwere ike ịbụ nke akaụntụ ị hichapụrụ. | |
 | Turn on sign-in first, or you couldn't get back in. | Buru ụzọ gbanye mbanye, ma ọ bụghị ya ị gaghị enwe ike ịlọghachi. | |
 | Too many people are signing in right now. Please try again in an hour. | Ọtụtụ mmadụ na-abanye ugbu a. Biko nwaa ọzọ n'otu awa. | |
-| My pay | Ụgwọ m | |
 | No pay yet | Enwebeghị ụgwọ | |
 | We can't read your pay right now. | Anyị enweghị ike ịhụ ụgwọ gị ugbu a. | |
 | Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Ọ dịbeghị ihe nwetara ego ebe a. Ụgwọ mbụ ga-abụ token nnwale, nke na-enweghị uru ego. | |
@@ -187,6 +185,10 @@ The most important part. It has to mean the same as the English.
 | Never type secret words or a private key, here or anywhere else. We'll never ask for them. | Edela okwu nzuzo ma ọ bụ igodo nzuzo mgbe ọ bụla, ebe a ma ọ bụ ebe ọzọ. Anyị agaghị ajụ gị ha. | |
 | Those look like secret words. Don't type them here, and don't give them to anyone. | Nke ahụ yiri okwu nzuzo. Edela ha ebe a, enyekwala onye ọ bụla. | |
 | That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Nke ahụ abụghị adreesị Bittensor. Ọ na-amalite na 5 ma nwee ihe dị ka mkpụrụedemede na ọnụọgụ 48. | |
+| Dashboard | Dashibọọdụ | |
+| Account | Akaụntụ | |
+| Saved | Echekwala | |
+| Show all {0} | Gosi ha niile {0} | |
 
 ## 3. The website
 

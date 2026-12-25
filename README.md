@@ -34,7 +34,7 @@ The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go
 | The app: consent, record, listen, delete. In English. Seven more languages are written and switched off until a native speaker checks each | Built so anyone can start. **Only simulated people have used it** | `web/`, `station/` |
 | Signing in with a fingerprint, face or phone PIN (a passkey). No email, no password | Works, tested with a software sensor. No real phone yet | `station/passkeys.py` |
 | The owner's page: answer AI teams, hear reported recordings, look after known answers, invite people | Works, tested with simulated people | `/owner`, `station/control.py` |
-| My pay: what counted, and a place to save a public wallet address. It shows no amount until a chain holds one | Works. **Nobody has been paid** | `web/src/Pay.tsx` |
+| Dashboard and Account: recordings, results and pay on one page, settings on the other. Someone can save a public wallet address. No amount shows until a chain holds one | Works. **Nobody has been paid** | `web/src/Dashboard.tsx`, `web/src/Settings.tsx` |
 | AI that learns: approved teams get understood clips as lessons, then take the same picture test. A public chart shows each result | Works, tested with a simulated team and tones. **No real lessons yet** | [Teach AI](#teach-ai), `/team`, `station/learn.py` |
 | Handing out rounds, random panels, known-answer checks, deciding clips | Works, tested with simulated people | `validator/` |
 | Miner and validator as separate programs, signed and sealed requests, votes to pay, pay to weights, and the app on top | Works **on a private local chain, with simulated people** | [One whole round](#run-it-yourself), `packages/chain/` |

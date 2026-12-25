@@ -87,7 +87,7 @@ def test_every_list_of_languages_agrees():
 
 
 def test_no_english_is_typed_straight_into_a_screen():
-    for f in ("App", "Speak", "Listen", "ui"):
+    for f in ("App", "Dashboard", "Settings", "Account", "Menu", "Open", "Speak", "Listen", "ui"):
         code = (ROOT / f"web/src/{f}.tsx").read_text()
         assert re.findall(r">[^<>{}=()]*[a-z]{3,}[^<>{}=()]*</", code) == [], f
 

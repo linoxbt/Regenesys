@@ -24,8 +24,6 @@ The most important part. It has to mean the same as the English.
 | Before you start, agree any pay with the person who invited you. | Antes de empezar, acuerde cualquier pago con la persona que le invitó. | |
 | I am 18 or older. | Tengo 18 años o más. | |
 | I agree to take part. | Acepto participar. | |
-| May we play your recordings on our website and in our video? | ¿Podemos poner sus grabaciones en nuestro sitio web y en nuestro video? | |
-| May we share your recordings with language researchers? | ¿Podemos compartir sus grabaciones con investigadores de idiomas? | |
 | Start | Empezar | |
 | This is an early test, and there's no pay yet. | Esta es una prueba inicial y todavía no hay pago. | |
 | We record your voice. Anyone using the app may hear it. | Grabamos su voz. Cualquiera que use la aplicación puede oírla. | |
@@ -51,6 +49,8 @@ The most important part. It has to mean the same as the English.
 | Keep this page open. The next one will appear by itself. | Deje esta página abierta. La siguiente aparecerá sola. | |
 | Earned so far: {0} test tokens. They have no cash value. | Ganado hasta ahora: {0} tokens de prueba. No tienen valor en dinero. | |
 | Delete everything I gave | Eliminar todo lo que di | |
+| May we play your recordings on our website and in our video? | ¿Podemos poner sus grabaciones en nuestro sitio web y en nuestro video? | |
+| May we share your recordings with language researchers? | ¿Podemos compartir sus grabaciones con investigadores de idiomas? | |
 | Yes | Sí | |
 | No | No, gracias | |
 | Delete everything you gave? | ¿Eliminar todo lo que dio? | |
@@ -114,7 +114,6 @@ The most important part. It has to mean the same as the English.
 | That recording is too big. Please keep it short. | Esa grabación es demasiado grande. Hágala más corta. | |
 | Open the menu | Abrir el menú | |
 | Close the menu | Cerrar el menú | |
-| Start page | Página de inicio | |
 | How it works | Cómo funciona | |
 | Privacy | Privacidad | |
 | Language | Idioma | |
@@ -173,7 +172,6 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | No conocemos esa clave de acceso. Puede ser de una cuenta que usted borró. | |
 | Turn on sign-in first, or you couldn't get back in. | Active primero el inicio de sesión, o no podría volver a entrar. | |
 | Too many people are signing in right now. Please try again in an hour. | Ahora mismo está iniciando sesión demasiada gente. Inténtelo de nuevo en una hora. | |
-| My pay | Mis ganancias | |
 | No pay yet | Todavía no hay pagos | |
 | We can't read your pay right now. | Ahora mismo no podemos ver sus ganancias. | |
 | Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Nada de lo que hay aquí ha generado dinero todavía. Los primeros pagos serán en tokens de prueba, que no tienen valor en efectivo. | |
@@ -187,6 +185,10 @@ The most important part. It has to mean the same as the English.
 | Never type secret words or a private key, here or anywhere else. We'll never ask for them. | No escriba nunca palabras secretas ni una clave privada, ni aquí ni en ningún otro sitio. Nunca se las pediremos. | |
 | Those look like secret words. Don't type them here, and don't give them to anyone. | Eso parecen palabras secretas. No las escriba aquí ni se las dé a nadie. | |
 | That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Eso no es una dirección de Bittensor. Empieza por 5 y tiene unas 48 letras y números. | |
+| Dashboard | Panel | |
+| Account | Cuenta | |
+| Saved | Guardado | |
+| Show all {0} | Ver todo ({0}) | |
 
 ## 3. The website
 

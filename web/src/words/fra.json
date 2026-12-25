@@ -96,7 +96,6 @@
 "That recording is too big. Please keep it short.": "Cet enregistrement est trop lourd. Faites plus court.",
 "Open the menu": "Ouvrir le menu",
 "Close the menu": "Fermer le menu",
-"Start page": "Page de départ",
 "How it works": "Comment ça marche",
 "Privacy": "Confidentialité",
 "Language": "Langue",
@@ -157,7 +156,6 @@
 "We don't know that passkey. It may belong to an account you deleted.": "Nous ne connaissons pas cette clé d'accès. Elle appartient peut-être à un compte que vous avez supprimé.",
 "Turn on sign-in first, or you couldn't get back in.": "Activez d'abord la connexion, sinon vous ne pourriez plus revenir.",
 "Too many people are signing in right now. Please try again in an hour.": "Trop de personnes se connectent en ce moment. Réessayez dans une heure.",
-"My pay": "Mes gains",
 "No pay yet": "Pas encore de paiement",
 "We can't read your pay right now.": "Nous ne pouvons pas lire vos gains pour le moment.",
 "Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value.": "Rien ici n'a encore rapporté d'argent. Les premiers paiements seront en jetons de test, qui n'ont aucune valeur monétaire.",
@@ -170,5 +168,9 @@
 "Public address": "Adresse publique",
 "Never type secret words or a private key, here or anywhere else. We'll never ask for them.": "Ne tapez jamais de mots secrets ni de clé privée, ici ou ailleurs. Nous ne vous les demanderons jamais.",
 "Those look like secret words. Don't type them here, and don't give them to anyone.": "Cela ressemble à des mots secrets. Ne les tapez pas ici et ne les donnez à personne.",
-"That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers.": "Ce n'est pas une adresse Bittensor. Elle commence par 5 et compte environ 48 lettres et chiffres."
+"That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers.": "Ce n'est pas une adresse Bittensor. Elle commence par 5 et compte environ 48 lettres et chiffres.",
+"Dashboard": "Tableau de bord",
+"Account": "Compte",
+"Saved": "Enregistré",
+"Show all {0}": "Tout afficher ({0})"
 }

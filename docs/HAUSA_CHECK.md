@@ -26,8 +26,6 @@ The most important part. It has to mean the same as the English.
 | Before you start, agree any pay with the person who invited you. | Kafin ku fara, ku yi yarjejeniya kan kuɗin aiki da wanda ya gayyace ku. | |
 | I am 18 or older. | Shekaruna 18 ne ko fiye. | |
 | I agree to take part. | Na yarda in shiga. | |
-| May we play your recordings on our website and in our video? | Za mu iya kunna sautinku a shafinmu na intanet da kuma a bidiyonmu? | |
-| May we share your recordings with language researchers? | Za mu iya raba sautinku da masu binciken harshe? | |
 | Start | Fara | |
 | This is an early test, and there's no pay yet. | Wannan gwajin farko ne, kuma babu biyan kuɗi tukuna. | |
 | We record your voice. Anyone using the app may hear it. | Za mu ɗauki muryarku. Duk mai amfani da manhajar zai iya jin ta. | |
@@ -53,6 +51,8 @@ The most important part. It has to mean the same as the English.
 | Keep this page open. The next one will appear by itself. | Ku bar wannan shafin a buɗe. Na gaba zai fito da kansa. | |
 | Earned so far: {0} test tokens. They have no cash value. | Kun samu zuwa yanzu: alamun gwaji {0}. Ba su da darajar kuɗi. | |
 | Delete everything I gave | Goge duk abin da na bayar | |
+| May we play your recordings on our website and in our video? | Za mu iya kunna sautinku a shafinmu na intanet da kuma a bidiyonmu? | |
+| May we share your recordings with language researchers? | Za mu iya raba sautinku da masu binciken harshe? | |
 | Yes | Eh | |
 | No | A'a | |
 | Delete everything you gave? | A goge duk abin da kuka bayar? | |
@@ -116,7 +116,6 @@ The most important part. It has to mean the same as the English.
 | That recording is too big. Please keep it short. | Sautin ya yi yawa. Ku taƙaita shi. | |
 | Open the menu | Buɗe jerin shafuka | |
 | Close the menu | Rufe jerin shafuka | |
-| Start page | Shafin farko | |
 | How it works | Yadda yake aiki | |
 | Privacy | Sirrinku | |
 | Language | Harshe | |
@@ -175,7 +174,6 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | Ba mu san wannan mabuɗin shiga ba. Wataƙila na asusun da kuka goge ne. | |
 | Turn on sign-in first, or you couldn't get back in. | Ku fara kunna shiga, in ba haka ba ba za ku iya dawowa ba. | |
 | Too many people are signing in right now. Please try again in an hour. | Mutane da yawa suna shiga yanzu. Ku sake gwadawa bayan awa guda. | |
-| My pay | Kuɗina | |
 | No pay yet | Babu biya tukuna | |
 | We can't read your pay right now. | Ba mu iya ganin kuɗinku yanzu. | |
 | Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Babu abin da ya samu kuɗi a nan har yanzu. Biyan farko zai kasance da alamun gwaji, waɗanda ba su da darajar kuɗi. | |
@@ -189,6 +187,10 @@ The most important part. It has to mean the same as the English.
 | Never type secret words or a private key, here or anywhere else. We'll never ask for them. | Kada ku taɓa rubuta kalmomin sirri ko maɓallin sirri, a nan ko a ko'ina. Ba za mu taɓa tambayarku su ba. | |
 | Those look like secret words. Don't type them here, and don't give them to anyone. | Waɗannan sun yi kama da kalmomin sirri. Kada ku rubuta su a nan, kuma kada ku ba kowa. | |
 | That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Wannan ba adireshin Bittensor ba ne. Yana farawa da 5 kuma yana da haruffa da lambobi kusan 48. | |
+| Dashboard | Dashibod | |
+| Account | Asusu | |
+| Saved | An ajiye | |
+| Show all {0} | Nuna duka {0} | |
 
 ## 3. The website
 

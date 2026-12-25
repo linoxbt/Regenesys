@@ -24,8 +24,6 @@ The most important part. It has to mean the same as the English.
 | Before you start, agree any pay with the person who invited you. | 开始之前，请先与邀请您的人商定报酬。 | |
 | I am 18 or older. | 我已年满 18 岁。 | |
 | I agree to take part. | 我同意参加。 | |
-| May we play your recordings on our website and in our video? | 我们可以在网站和视频中播放您的录音吗？ | |
-| May we share your recordings with language researchers? | 我们可以把您的录音分享给语言研究人员吗？ | |
 | Start | 开始 | |
 | This is an early test, and there's no pay yet. | 这是早期测试，目前还没有报酬。 | |
 | We record your voice. Anyone using the app may hear it. | 我们会录下您的声音。使用本应用的任何人都可能听到。 | |
@@ -51,6 +49,8 @@ The most important part. It has to mean the same as the English.
 | Keep this page open. The next one will appear by itself. | 请保持此页面打开。下一个会自动出现。 | |
 | Earned so far: {0} test tokens. They have no cash value. | 目前已获得：{0} 个测试代币。它们没有现金价值。 | |
 | Delete everything I gave | 删除我提供的所有内容 | |
+| May we play your recordings on our website and in our video? | 我们可以在网站和视频中播放您的录音吗？ | |
+| May we share your recordings with language researchers? | 我们可以把您的录音分享给语言研究人员吗？ | |
 | Yes | 可以 | |
 | No | 不可以 | |
 | Delete everything you gave? | 要删除您提供的所有内容吗？ | |
@@ -114,7 +114,6 @@ The most important part. It has to mean the same as the English.
 | That recording is too big. Please keep it short. | 录音太大了。请说短一点。 | |
 | Open the menu | 打开菜单 | |
 | Close the menu | 关闭菜单 | |
-| Start page | 起始页 | |
 | How it works | 运作方式 | |
 | Privacy | 隐私 | |
 | Language | 语言 | |
@@ -173,7 +172,6 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | 我们不认识这个通行密钥。它可能属于您已删除的账户。 | |
 | Turn on sign-in first, or you couldn't get back in. | 请先开启登录，否则您将无法再进入。 | |
 | Too many people are signing in right now. Please try again in an hour. | 现在登录的人太多。请一小时后再试。 | |
-| My pay | 我的收入 | |
 | No pay yet | 还没有报酬 | |
 | We can't read your pay right now. | 现在无法读取您的收入。 | |
 | Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | 到目前为止，这里还没有产生任何收入。最初的报酬将是测试代币，没有现金价值。 | |
@@ -187,6 +185,10 @@ The most important part. It has to mean the same as the English.
 | Never type secret words or a private key, here or anywhere else. We'll never ask for them. | 无论在这里还是别处，都不要输入助记词或私钥。我们绝不会向您索要。 | |
 | Those look like secret words. Don't type them here, and don't give them to anyone. | 这看起来像是助记词。请不要在这里输入，也不要告诉任何人。 | |
 | That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | 这不是 Bittensor 地址。它以 5 开头，大约有 48 个字母和数字。 | |
+| Dashboard | 概览 | |
+| Account | 账户 | |
+| Saved | 已保存 | |
+| Show all {0} | 显示全部 {0} 条 | |
 
 ## 3. The website
 

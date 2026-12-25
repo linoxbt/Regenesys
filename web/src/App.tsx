@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
-import { KeepAccount, SignOut } from './Account'
-import { cameBack, enter, forget, getState, key, post, Refused, type Choices, type State } from './api'
+import { KeepAccount } from './Account'
+import { cameBack, enter, forget, getState, key, post, Refused, type State } from './api'
+import { Dashboard } from './Dashboard'
 import { Listen } from './Listen'
 import { Menu } from './Menu'
-import { Invite, MyLanguages, MyRecordings, SpeakOrListen, Start } from './Open'
+import { Invite, Start } from './Open'
 import { dropAll, keepOnly, sendWaiting } from './outbox'
-import { MyPay } from './Pay'
+import { answers, MyAccount, Sharing } from './Settings'
 import { micOff, Speak } from './Speak'
-import { Big, Mark, Problem, Quiet, smoothly, Spoken, Title } from './ui'
+import { Big, Home, Problem, Quiet, smoothly, Spoken, Title } from './ui'
 import { englishName, load, m, nameOf, ownName, preferred, ready, remember, show, t, tag, type Screen } from './words'
 
 const CHECK_MS = 1500, SEND_MS = 15_000, SLOWEST_MS = 15_000        // the server counts someone as gone after two minutes
 
 // Each screen has its own address, so Back works and a page can be reopened. The link key stays after the #.
-const PLACES = ['', 'speak', 'listen', 'mine', 'languages', 'choices', 'pay', 'account', 'delete'] as const
+const PLACES = ['', 'dashboard', 'speak', 'listen', 'account', 'pay', 'delete'] as const
+const MOVED: Record<string, Place> = { mine: 'dashboard', languages: 'account', choices: 'account' }      // pages that used to stand alone
 export type Place = typeof PLACES[number]
-const place = (): Place => PLACES.find(p => p === location.pathname.replace(/^\/app\/?/, '')) ?? ''
+const place = (): Place => { const at = location.pathname.replace(/^\/app\/?/, ''); return PLACES.find(p => p === at) ?? MOVED[at] ?? '' }
 // The words people agree to are on this page, so it says which version they are. tests/test_languages.py compares.
 const WORDING = { open: '2.3', subnet: '3.1' }
 
 export function App() {
   const [s, setS] = useState<State | null>(null), [problem, setProblem] = useState('')
   const [at, setAt] = useState(place)
-  const go = (to: Place) => { if (to !== place()) smoothly(() => { history.pushState(null, '', '/app' + (to && '/' + to) + location.hash); setAt(to) }) }
+  const go = (to: Place) => { if (to !== place() || !location.pathname.endsWith(to)) smoothly(() => { history.pushState(null, '', '/app' + (to && '/' + to) + location.hash); setAt(to) }) }
   useEffect(() => {
     const moved = () => setAt(place())
     addEventListener('popstate', moved)
@@ -63,58 +65,47 @@ export function App() {
     return () => { clearInterval(n); removeEventListener('online', out); document.removeEventListener('visibilitychange', hide) }
   }, [])
 
-  const leaving = at === 'delete' && s?.step === 'work'
-  const choosing = at === 'choices' && s?.step === 'work' && !!s.choices && s.roles.includes('speak')
-  const mine = at === 'mine' && s?.step === 'work' && s.tells !== undefined && s.roles.includes('speak')
-  const tongues = at === 'languages' && s?.step === 'work' && !!s.joined
-  const pay = at === 'pay' && s?.step === 'work' && s.wallet !== undefined
-  const account = at === 'account' && s?.step === 'work' && !!s.passkeys
   const [kept, setKept] = useState(() => { try { return localStorage.getItem('kept') === '1' } catch { return false } })
   const keepNow = s?.step === 'work' && !!s.joined && s.passkeys !== undefined && !s.signed && !kept      // before their first picture, once
   const carryOn = () => { try { localStorage.setItem('kept', '1') } catch { /* asked again next time */ } setKept(true); refresh() }
-  const kind = s?.step !== 'work' ? null : s.roles.length === 1 ? s.roles[0] : at === 'speak' || at === 'listen' ? at : null
+  // Someone invited to do one thing goes straight to it. Everyone else starts at the dashboard
+  const desk = at === 'dashboard' || at === 'account' || at === 'pay' || at === 'delete' ? at : null
+  const kind = s?.step !== 'work' || desk || keepNow ? null : s.roles.length === 1 ? s.roles[0] : at === 'speak' || at === 'listen' ? at : null
   const task = kind && s?.[kind]?.task
   useEffect(() => {       // nothing to do yet: look again soon, which also tells the server we're here
-    if (s?.step !== 'work' || (task && !moving) || leaving || mine || tongues || pay || account || keepNow) return
+    if (!kind || (task && !moving)) return
     let t = 0
     const again = () => { clearTimeout(t); if (!document.hidden) t = window.setTimeout(refresh, Math.min(SLOWEST_MS, CHECK_MS * 1.15 ** quiet.current)) }
     const back = () => { quiet.current = 0; again() }
     again()
     document.addEventListener('visibilitychange', back)
     return () => { clearTimeout(t); document.removeEventListener('visibilitychange', back) }
-  }, [turn, task, moving, leaving, mine, tongues, pay, account, keepNow])
-  useEffect(() => { if (kind !== 'speak' || leaving || choosing || pay || account || keepNow) micOff() }, [kind, leaving, choosing, pay, account, keepNow])
+  }, [turn, task, moving, kind])
+  useEffect(() => { if (kind !== 'speak') micOff() }, [kind])
+  const work = (to: 'speak' | 'listen') => { quiet.current = 0; go(to); refresh() }       // the dashboard doesn't ask for work, so what it knows may be old
 
   function page() {
     if (!key) return <Start />
     if (!s) return problem ? <><Title>{t('We couldn\'t open this')}</Title><Problem>{problem}</Problem>
       {lost ? <Big onClick={startOver}>{t('Start again')}</Big> : <Big onClick={refresh}>{t('Try again')}</Big>}</> : <Quiet><p>{t('Loading…')}</p></Quiet>
     if (s.step === 'left') return <><Title>{t('Deleted')}</Title><p>{t('We removed what you gave us. Thank you for your time.')}</p>{s.joined && <Big onClick={startOver}>{t('Start again')}</Big>}</>
-    if (leaving) return <Leave s={s} recorded={!!s.on_subnet} back={() => go('')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
-    if (keepNow) return <KeepAccount place={s.passkeys} next={carryOn} />
-    if (account) return s.signed ? <><Title>{t('Sign out')}</Title><p>{t('You can sign in again any time with your fingerprint, face or phone PIN.')}</p><SignOut s={s} /></>
-      : <KeepAccount place={s.passkeys} next={() => { go(''); refresh() }} />
-    if (mine) return <MyRecordings s={s} speak={() => go('speak')} />
-    if (pay) return <MyPay s={s} refresh={refresh} recordings={() => go('mine')} />
-    if (tongues) return <MyLanguages s={s} back={() => { go(''); refresh() }} />
-    if (choosing) return <MyChoices teaches={!!s.teaches} now={s.choices!} back={() => { go(''); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
-    if (!kind) return <>
-      <Title>{t('What would you like to do?')}</Title>
-      <SpeakOrListen go={go} />
-    </>
+    if (desk === 'delete') return <Leave s={s} recorded={!!s.on_subnet} back={() => go('account')} gone={() => { history.replaceState(null, '', '/app' + location.hash); setAt(''); refresh() }} />
+    if (keepNow) return <KeepAccount place={s.passkeys} next={carryOn} />
+    if (desk === 'account' || desk === 'pay') return <MyAccount s={s} refresh={refresh} open={desk === 'pay' ? 'pay' : undefined} leave={() => go('delete')} />
+    if (!kind) return <Dashboard s={s} work={work} address={() => go('pay')} />
     if (moving || (!task && quiet.current < 2 && !problem)) return <Quiet><Title>{t('Getting the next one…')}</Title><Problem>{problem}</Problem></Quiet>
     if (!task && kind === 'speak' && s.joined && s.speak!.done > 0) return <>
       <Title>{t('That\'s plenty for now')}</Title>
       <p role="status">{t('You can record more later.')}</p>
       <Problem>{problem}</Problem>
-      <Big look="main" onClick={() => go('mine')}>{t('My recordings')}</Big><Invite language={s.languages[0]} />
+      <Big look="main" onClick={() => go('dashboard')}>{t('My recordings')}</Big><Invite language={s.languages[0]} />
     </>
     if (!task && kind === 'listen' && s.joined) return <>
       <Title>{t('Nothing to hear yet')}</Title>
       <p role="status">{t('Keep this page open. The next one will appear by itself.')}</p>
       <Problem>{problem}</Problem>
-      <Big look="main" onClick={() => go('speak')}>{t('Speak')}</Big><Invite language={s.languages[0]} />
+      <Big look="main" onClick={() => work('speak')}>{t('Speak')}</Big><Invite language={s.languages[0]} />
     </>
     if (!task) return <Quiet>
       <Title>{t('Nothing for you right now')}</Title>
@@ -132,17 +123,17 @@ export function App() {
 
   return <div className="shell mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3 md:max-w-2xl lg:max-w-[134rem] lg:px-[clamp(1.15rem,4vw,5rem)] lg:pt-4">
     <header className="flex min-h-[44px] flex-wrap items-center gap-x-2 lg:min-h-14">
-      <span className="mr-auto flex items-center gap-2.5 font-dial text-base tracking-[-.045em]"><Mark className="h-8" /><span className={s && s.screens.length > 1 ? 'max-[359px]:sr-only' : ''}>{s?.name ?? 'Regenesys'}</span></span>
+      <Home name={s?.name ?? 'Regenesys'} className={s && s.screens.length > 1 ? 'max-[359px]:sr-only' : ''} />
       {s && s.screens.length > 1 && <select aria-label={t('Language')} value={shown} className="min-h-12 max-w-26 rounded-2xl bg-panel px-2 text-base ring-1 ring-line"
         onChange={async e => { const to = e.target.value as Screen; await load(to); if (ready(to)) { remember(to); setScreen(to); setNotice('') } else setNotice(m('No connection. Check your data, then try again.')) }}>
         {s.screens.map(x => <option key={x} value={x} lang={tag(x)}>{ownName(x)}</option>)}</select>}
-      <Menu name={s?.name ?? 'Regenesys'} at={at} go={go} s={s?.step === 'work' ? s : null} />
+      <Menu name={s?.name ?? 'Regenesys'} at={desk === 'pay' ? 'account' : desk ?? kind ?? 'dashboard'} go={to => to === 'speak' || to === 'listen' ? work(to) : go(to)} s={s?.step === 'work' ? s : null} />
       {s?.draft_screens.includes(shown) && <span className="w-full text-sm text-stop">{`Draft ${englishName(shown)}. Not checked by a ${englishName(shown)} speaker yet.`}</span>}
     </header>
     <main className="flex flex-col gap-4 pb-6">
       {notice && <p role="status" className="enter rounded-xl bg-panel p-3 font-medium ring-1 ring-line">{t(notice)}</p>}
       {page()}
-      {s?.step === 'work' && s.earned != null && !leaving && !pay && !!(s.speak?.done || s.listen?.done) && <p className="text-sm text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
+      {kind && s?.earned != null && !!(s.speak?.done || s.listen?.done) && <p className="text-sm text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
     </main>
   </div>
 }
@@ -150,11 +141,11 @@ export function App() {
 function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Promise<string> }) {
   const speaks = s.roles.includes('speak'), listens = s.roles.includes('listen')
   const [adult, setAdult] = useState(false), [testing, setTesting] = useState(false)
-  const [demo, setDemo] = useState(false), [research, setResearch] = useState(false), [learn, setLearn] = useState(false)
+  const [sharing, setSharing] = useState({ demo: false, research: false, learn: false })
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
   async function agree() {
     setBusy(true)
-    try { await post('agree', { adult, testing, public_demo: demo, research, ...(s.teaches && { learn }), screen, ...(s.version && { version: s.on_subnet ? WORDING.subnet : WORDING.open }) }); setProblem(await next()) }
+    try { await post('agree', { adult, testing, ...answers(sharing, !!s.teaches), screen, ...(s.version && { version: s.on_subnet ? WORDING.subnet : WORDING.open }) }); setProblem(await next()) }
     catch (e) { setProblem((e as Error).message) }
     setBusy(false)
   }
@@ -175,11 +166,7 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Pr
     </ul></div><div>
     <Tick on={adult} set={setAdult}>{t('I am 18 or older.')}</Tick>
     <Tick on={testing} set={setTesting}>{t('I agree to take part.')}</Tick>
-    {speaks && <>
-      <YesNo name="demo" ask={t('May we play your recordings on our website and in our video?')} yes={demo} set={setDemo} />
-      <YesNo name="research" ask={t('May we share your recordings with language researchers?')} yes={research} set={setResearch} />
-      {s.teaches && <TeachAI yes={learn} set={setLearn} />}
-    </>}
+    {speaks && <Sharing teaches={!!s.teaches} now={sharing} set={setSharing} />}
     <Problem>{problem}</Problem>
     <Big look="main" disabled={busy} onClick={agree}>{t('Start')}</Big></div></div>
   </>
@@ -188,37 +175,6 @@ function Consent({ s, screen, next }: { s: State; screen: Screen; next: () => Pr
 const Tick = ({ on, set, children }: { on: boolean; set: (v: boolean) => void; children: string }) =>
   <label className="flex min-h-16 items-center gap-3 rounded-2xl bg-panel p-4 font-medium ring-1 ring-line has-checked:ring-2 has-checked:ring-ink">
     <input type="checkbox" checked={on} onChange={e => set(e.target.checked)} />{children}</label>
-
-const YesNo = ({ name, ask, more, yes, set }: { name: string; ask: string; more?: string; yes: boolean; set: (v: boolean) => void }) =>
-  <fieldset className="rounded-2xl bg-panel px-4 py-3 ring-1 ring-line"><legend className="float-left mb-2 w-full font-medium">{ask}</legend>
-    <div className="clear-both flex gap-8">{[false, true].map(v => <label key={String(v)} className="flex min-h-[44px] items-center gap-2">
-      <input type="radio" name={name} checked={yes === v} onChange={() => set(v)} />{v ? t('Yes') : t('No')}</label>)}</div>
-    {more && <p className="mt-1 text-sm text-soft">{more}</p>}
-  </fieldset>
-
-const TeachAI = (p: { yes: boolean; set: (v: boolean) => void }) =>
-  <YesNo name="learn" ask={t('May AI teams we approve use your recordings to teach AI your language?')} more={t('If you delete your recordings, we stop sharing them. AI keeps what it has already learned.')} {...p} />
-
-/** The choices about sharing, which can be changed at any time. The last answer is the one that counts. */
-function MyChoices({ teaches, now, back }: { teaches: boolean; now: Choices; back: () => void }) {
-  const [demo, setDemo] = useState(now.public_demo), [research, setResearch] = useState(now.research), [learn, setLearn] = useState(!!now.learn)
-  const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
-  async function save() {
-    setBusy(true)
-    try { await post('choices', { public_demo: demo, research, ...(teaches && { learn }) }); back() }
-    catch (e) { setProblem((e as Error).message); setBusy(false) }
-  }
-  return <>
-    <Title>{t('My choices')}</Title>
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
-    <YesNo name="demo" ask={t('May we play your recordings on our website and in our video?')} yes={demo} set={setDemo} />
-    <YesNo name="research" ask={t('May we share your recordings with language researchers?')} yes={research} set={setResearch} />
-    {teaches && <TeachAI yes={learn} set={setLearn} />}
-    </div>
-    <Problem>{problem}</Problem>
-    <Big look="main" disabled={busy} onClick={save}>{t('Save')}</Big>
-  </>
-}
 
 function Leave({ s, recorded, back, gone }: { s: State; recorded: boolean; back: () => void; gone: () => void }) {
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)

@@ -24,8 +24,6 @@ The most important part. It has to mean the same as the English.
 | Before you start, agree any pay with the person who invited you. | 시작하기 전에, 보수가 있다면 초대한 사람과 먼저 합의하세요. | |
 | I am 18 or older. | 저는 만 18세 이상입니다. | |
 | I agree to take part. | 참여에 동의합니다. | |
-| May we play your recordings on our website and in our video? | 녹음을 저희 웹사이트와 영상에서 재생해도 될까요? | |
-| May we share your recordings with language researchers? | 녹음을 언어 연구자들과 공유해도 될까요? | |
 | Start | 시작 | |
 | This is an early test, and there's no pay yet. | 초기 테스트이며 아직 보수는 없습니다. | |
 | We record your voice. Anyone using the app may hear it. | 목소리를 녹음합니다. 앱을 쓰는 누구나 들을 수 있습니다. | |
@@ -51,6 +49,8 @@ The most important part. It has to mean the same as the English.
 | Keep this page open. The next one will appear by itself. | 이 페이지를 열어 두세요. 다음 과제가 저절로 나타납니다. | |
 | Earned so far: {0} test tokens. They have no cash value. | 지금까지 받은 테스트 토큰: {0}개. 현금 가치는 없습니다. | |
 | Delete everything I gave | 내가 제공한 내용 모두 삭제 | |
+| May we play your recordings on our website and in our video? | 녹음을 저희 웹사이트와 영상에서 재생해도 될까요? | |
+| May we share your recordings with language researchers? | 녹음을 언어 연구자들과 공유해도 될까요? | |
 | Yes | 예 | |
 | No | 아니요 | |
 | Delete everything you gave? | 제공하신 내용을 모두 삭제할까요? | |
@@ -114,7 +114,6 @@ The most important part. It has to mean the same as the English.
 | That recording is too big. Please keep it short. | 녹음이 너무 큽니다. 짧게 해 주세요. | |
 | Open the menu | 메뉴 열기 | |
 | Close the menu | 메뉴 닫기 | |
-| Start page | 시작 페이지 | |
 | How it works | 진행 방식 | |
 | Privacy | 개인정보 | |
 | Language | 언어 | |
@@ -173,7 +172,6 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | 모르는 패스키입니다. 삭제한 계정의 것일 수 있습니다. | |
 | Turn on sign-in first, or you couldn't get back in. | 먼저 로그인을 켜세요. 그러지 않으면 다시 들어올 수 없습니다. | |
 | Too many people are signing in right now. Please try again in an hour. | 지금 로그인하는 사람이 너무 많습니다. 한 시간 뒤에 다시 시도해 주세요. | |
-| My pay | 내 보수 | |
 | No pay yet | 아직 보수가 없습니다 | |
 | We can't read your pay right now. | 지금은 보수를 확인할 수 없습니다. | |
 | Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | 아직 여기서 돈을 번 것은 없습니다. 첫 보수는 테스트 토큰으로 지급되며, 현금 가치가 없습니다. | |
@@ -187,6 +185,10 @@ The most important part. It has to mean the same as the English.
 | Never type secret words or a private key, here or anywhere else. We'll never ask for them. | 여기서든 다른 곳에서든 비밀 단어나 개인 키를 절대 입력하지 마세요. 저희는 절대 묻지 않습니다. | |
 | Those look like secret words. Don't type them here, and don't give them to anyone. | 비밀 단어처럼 보입니다. 여기에 입력하지 말고, 누구에게도 알려 주지 마세요. | |
 | That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Bittensor 주소가 아닙니다. 5로 시작하고 글자와 숫자가 약 48개입니다. | |
+| Dashboard | 대시보드 | |
+| Account | 계정 | |
+| Saved | 저장했습니다 | |
+| Show all {0} | {0}개 모두 보기 | |
 
 ## 3. The website
 

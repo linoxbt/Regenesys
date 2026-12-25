@@ -6,9 +6,9 @@ import { Big, Mark, Problem, Small, smoothly, Title } from './ui'
 import { t } from './words'
 
 /** Runs one thing at a time and keeps what went wrong. */
-function useTry() {
+export function useTry() {
   const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false)
-  const run = async (what: () => Promise<unknown>) => { setBusy(true); setProblem(''); try { await what() } catch (e) { setProblem((e as Error).message) } setBusy(false) }
+  const run = async (what: () => Promise<unknown>) => { setBusy(true); setProblem(''); let ok = true; try { await what() } catch (e) { ok = false; setProblem((e as Error).message) } setBusy(false); return ok }
   return { problem, busy, run }
 }
 
@@ -21,7 +21,7 @@ export function CopyLink() {
   const [said, setSaid] = useState('')
   const copy = () => navigator.clipboard ? navigator.clipboard.writeText(linkOf()).then(() => setSaid(t('Link copied')), () => setSaid(linkOf())) : setSaid(linkOf())
   return <><Small onClick={copy}>{t('Copy my private link')}</Small>
-    <p role="status" className="break-all text-sm text-soft">{said ? <>{said}. {t('It opens your page on another phone. Don\'t share it.')}</> : null}</p></>
+    <p role="status" className="break-all text-sm text-soft empty:-mt-3">{said ? <>{said}. {t('It opens your page on another phone. Don\'t share it.')}</> : null}</p></>
 }
 
 /** For someone who has been here before, on this phone or another. */
@@ -55,10 +55,9 @@ export function KeepAccount({ place, next }: { place?: string | null; next: () =
   </Door>
 }
 
-/** What this person sees about their account, on the menu's last pages. */
 export function SignOut({ s }: { s: State }) {
   const { problem, busy, run } = useTry()
   if (!s.signed) return null
   // Anything still waiting on this phone goes first. It's kept under this key, so nobody could send it later
-  return <><Problem>{problem}</Problem><Big disabled={busy} onClick={() => run(async () => { await sendWaiting(); await post('signout'); await dropAll(); forget(); enter('') })}>{t('Sign out')}</Big></>
+  return <><Problem>{problem}</Problem><Big className="small" disabled={busy} onClick={() => run(async () => { await sendWaiting(); await post('signout'); await dropAll(); forget(); enter('') })}>{t('Sign out')}</Big></>
 }

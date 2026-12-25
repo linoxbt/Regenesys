@@ -26,6 +26,6 @@ with w.s.db() as con:
     con.execute("INSERT INTO reports VALUES(?,?,?)", (bad, new_id(), w.t))
     con.execute("UPDATE clips SET held=1 WHERE id=?", (bad,))
 w.team("Simulated team A", "yor")
-print("ready", flush=True)
+print(a, flush=True)      # the key of a simulated speaker with many recordings
 uvicorn.run(make_app(w.station, scheduler=w.s, open_doors=True, owner_key=KEY, trust_as_gold=w.s.trust_as_gold, site=f"http://localhost:{sys.argv[1]}"),
             port=int(sys.argv[1]), access_log=False, log_level="error")

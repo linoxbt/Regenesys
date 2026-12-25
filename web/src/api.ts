@@ -9,6 +9,8 @@ const saved = () => { try { return shelf().getItem(NAME) ?? '' } catch { return 
 const inLink = NAME === 'me' ? location.hash.slice(1) : ''
 export const key = inLink || saved()
 export const cameBack = !inLink && !!key
+/** False for someone whose key is only in their link. They'd lose their place if this tab went somewhere else. */
+export const remembered = () => !key || saved() === key
 export function keepKey(k: string) { try { shelf().setItem(NAME, k) } catch { /* private window: it has to be typed again */ } }
 /** Only if it's this person's. Somebody else on the same phone may have theirs here, and it's their only way back. */
 export function forget() { try { if (saved() === key) { shelf().removeItem(NAME); if (NAME === 'me') localStorage.removeItem('kept') } } catch { /* nothing was kept */ } }

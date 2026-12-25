@@ -33,6 +33,8 @@ export const englishName = (s: Screen) => s === 'en' ? 'English' : LANGUAGES[s].
 /** What a spoken language is called on these screens. The server's English name is the fallback. */
 export const nameOf = (language: string, english: string) => screen === 'en' ? english : (LANGUAGES[screen].names as Words)[language] ?? english
 /** The public page about how it works, in this language. */
+/** The website's front page, in their language. */
+export const homePage = () => screen === 'en' ? '/' : '/' + tag(screen)
 export const howPage = () => (screen === 'en' ? '' : '/' + tag(screen)) + '/how'
 
 /** Marks a sentence that is translated later, when it's shown. */

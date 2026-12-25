@@ -84,18 +84,19 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     const both = async () => {
       const page = await open(await person(), links.both);
       await agree(page); await page.click('button:has-text("Listen")'); await page.waitForSelector('text=Which picture?');
-      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Start page")'); await page.click('button:has-text("Speak")'); await page.click('button:text-is("Turn on")');
+      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Dashboard")'); await page.click('main button:has-text("Speak")'); await page.click('button:text-is("Turn on")');
       await page.waitForSelector('text=Describe the glowing'); const first = await page.locator('main img').first().getAttribute('src');
       await page.click('text=No word for this');
       await page.waitForFunction(old => { const i = document.querySelector('img'); return i && i.src !== old; }, first);
       assert(true, 'someone who does both can switch, and can skip a picture');
       await page.click('[aria-label="Open the menu"]'); await page.waitForTimeout(400); await shot(page, '13-menu');
-      const pages = await page.locator('dialog nav > *').allTextContents(), listed = ['Start page', 'Speak', 'Listen', 'My choices', 'How it works', 'Privacy', 'Delete everything I gave'];
+      const pages = await page.locator('dialog nav > *').allTextContents(), listed = ['Dashboard', 'Speak', 'Listen', 'Account', 'How it works', 'Privacy', 'Delete everything I gave'];
       assert(listed.every(p => pages.includes(p)) && pages.length === new Set(pages).size && await page.locator('dialog [aria-current=page]').textContent() === 'Speak', 'the menu lists every page and marks this one');
       await page.keyboard.press('Escape'); await page.waitForSelector('dialog', {state: 'detached'});
       await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Listen")'); await page.waitForSelector('text=Which picture?');
       assert(new URL(page.url()).pathname === '/app/listen' && page.url().endsWith('#' + links.both), 'each page has its own address, and the link key stays');
-      await page.goBack(); await page.waitForSelector('text=Hold and speak'); await page.goBack(); await page.waitForSelector('text=What would you like to do?'); assert(true, 'the Back button works');
+      await page.goBack(); await page.waitForSelector('text=Hold and speak'); await page.goBack(); await page.waitForSelector('h1:text-is("Dashboard")'); assert(true, 'the Back button works');
+      assert(await page.getAttribute('header a', 'target') === '_blank', 'the logo opens beside someone whose key is only in their link');
     };
     const hausa = async () => {
       const said = require('../../web/src/words/hau.json'), english = Object.keys(said).filter(k => k.length > 6).map(k => k.split(/\{\d\}/)[0]).filter(k => k.length > 6);
@@ -117,7 +118,8 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await first; await tap('Send'); await page.waitForSelector(`text=${said['{0} sent'].replace('{0}', 1)}`);
       await page.reload(); await page.waitForSelector('main h1'); await clean('page after closing and reopening'); assert(new URL(page.url()).pathname === '/app/speak', 'Hausa and the page are remembered');
       await page.click(`[aria-label="${said['Open the menu']}"]`); await page.waitForTimeout(400); await shot(page, '12-hausa-menu');
-      await page.click(`dialog button:text-is("${said['Start page']}")`); await page.waitForSelector(`text=${said['What would you like to do?']}`);
+      await page.click(`dialog button:text-is("${said['Dashboard']}")`); await page.waitForSelector(`h1:text-is("${said['Dashboard']}")`); await clean('dashboard');
+      await page.click(`[aria-label="${said['Open the menu']}"]`); await page.click(`dialog button:text-is("${said['Account']}")`); await page.waitForSelector(`h1:text-is("${said['Account']}")`); await clean('account'); await page.goBack();
       await page.click(`button:has-text("${said['Listen']}")`); await page.waitForSelector(`text=${said['Which picture?']}`); await clean('listening page');
       await page.click(`button:has-text("${said['Play']}")`); await page.waitForSelector(`text=/${said['Stop']}|${said['Play again']}/`); await tap('I can\'t tell');
       await page.waitForSelector(`text=${said['Mixed with another language']}`); await clean('language question'); await shot(page, '11-hausa-listen');
@@ -143,7 +145,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       };
       await each('consent', 'Before you start');
       const said = require('../../web/src/words/kor.json'); await page.check(`text=${said['I am 18 or older.']}`); await page.check(`text=${said['I agree to take part.']}`); await page.click(`button:text-is("${said.Start}")`);
-      await page.waitForSelector(`text=${said['What would you like to do?']}`); await each('choice', 'What would you like to do?');
+      await page.waitForSelector(`h1:text-is("${said['Dashboard']}")`); await each('dashboard', 'Dashboard');
       await page.click(`button:has-text("${said['Describe a picture']}")`); await page.click(`button:text-is("${said['Turn on']}")`); await page.waitForSelector(`text=${said['Hold and speak']}`);
       await each('speaking', 'Describe the glowing picture in {0}');
     };
@@ -158,10 +160,10 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
 
       await page.evaluate(() => { const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.given = []; window.stall = 700;
         navigator.mediaDevices.getUserMedia = async x => { await new Promise(r => setTimeout(r, window.stall)); const s = await real(x); window.given.push(s); return s; }; });
-      await page.click('button:text-is("Turn on")'); await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("My choices")'); await page.waitForSelector('h1:text-is("My choices")'); await page.waitForTimeout(1000);
+      await page.click('button:text-is("Turn on")'); await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Account")'); await page.waitForSelector('h2:text-is("My choices")'); await page.waitForTimeout(1000);
       assert(await page.evaluate(() => window.given.length === 1 && window.given[0].getTracks().every(t => t.readyState === 'ended')), 'a microphone allowed after they left stays off');
-      await page.check('[name=demo] >> nth=1'); await page.click('button:text-is("Save")'); await page.waitForSelector('button:text-is("Turn on")');
-      await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("My choices")'); assert(await page.isChecked('[name=demo] >> nth=1') && await page.isChecked('[name=research] >> nth=0'), 'a sharing choice can be changed later, and is remembered');
+      await page.check('[name=demo] >> nth=1'); await page.locator('section:has(h2:text-is("My choices")) button').click(); await page.waitForSelector('text=Saved');
+      await page.goBack(); await page.waitForSelector('button:text-is("Turn on")'); await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Account")'); assert(await page.isChecked('[name=demo] >> nth=1') && await page.isChecked('[name=research] >> nth=0'), 'a sharing choice can be changed later, and is remembered');
       await page.goBack(); await page.evaluate(() => { window.stall = 0; }); await page.click('button:text-is("Turn on")');
 
       const key = page.locator('button.key-main'); await key.dispatchEvent('click'); await page.waitForTimeout(1200); await page.click('[aria-label="Open the menu"]'); await page.waitForTimeout(400);

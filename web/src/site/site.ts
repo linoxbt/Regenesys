@@ -56,3 +56,6 @@ if (recorder) game(recorder, wide ? tape(wide) : undefined)
 document.querySelectorAll<HTMLCanvasElement>('[data-idle]').forEach(still)
 const school = document.querySelector<HTMLElement>('[data-school]')
 if (school) chart(school)
+
+// Someone signed in on this phone goes to their dashboard. The key itself is only looked for, never read into the page
+try { if (localStorage.getItem('me')) for (const a of document.querySelectorAll<HTMLAnchorElement>('.sign-in')) { a.textContent = a.dataset.in!; a.href = '/app/dashboard' } } catch { /* private window */ }

@@ -24,8 +24,6 @@ The most important part. It has to mean the same as the English.
 | Before you start, agree any pay with the person who invited you. | Kí ẹ tó bẹ̀rẹ̀, ẹ bá ẹni tó pè yín fẹnu kò lórí owó iṣẹ́. | |
 | I am 18 or older. | Mo ti pé ọmọ ọdún 18 tàbí jù bẹ́ẹ̀ lọ. | |
 | I agree to take part. | Mo gbà láti kópa. | |
-| May we play your recordings on our website and in our video? | Ṣé a lè lo ohùn yín lórí ìkànnì wa àti nínú fídíò wa? | |
-| May we share your recordings with language researchers? | Ṣé a lè pín ohùn yín pẹ̀lú àwọn olùwádìí èdè? | |
 | Start | Bẹ̀rẹ̀ | |
 | This is an early test, and there's no pay yet. | Ìdánwò ìbẹ̀rẹ̀ ni èyí, kò sì sí owó síbẹ̀. | |
 | We record your voice. Anyone using the app may hear it. | A máa ń gba ohùn yín sílẹ̀. Ẹnikẹ́ni tó ń lo áàpù náà lè gbọ́ ọ. | |
@@ -51,6 +49,8 @@ The most important part. It has to mean the same as the English.
 | Keep this page open. The next one will appear by itself. | Ẹ jẹ́ kí ojú ìwé yìí wà ní ṣíṣí. Èyí tó kàn yóò hàn fúnra rẹ̀. | |
 | Earned so far: {0} test tokens. They have no cash value. | Ohun tí ẹ ti rí gbà: tókìnì ìdánwò {0}. Wọn kò ní iye owó kankan. | |
 | Delete everything I gave | Pa gbogbo ohun tí mo fúnni rẹ́ | |
+| May we play your recordings on our website and in our video? | Ṣé a lè lo ohùn yín lórí ìkànnì wa àti nínú fídíò wa? | |
+| May we share your recordings with language researchers? | Ṣé a lè pín ohùn yín pẹ̀lú àwọn olùwádìí èdè? | |
 | Yes | Bẹ́ẹ̀ ni | |
 | No | Rárá | |
 | Delete everything you gave? | Ṣé kí a pa gbogbo ohun tí ẹ fúnni rẹ́? | |
@@ -114,7 +114,6 @@ The most important part. It has to mean the same as the English.
 | That recording is too big. Please keep it short. | Ohùn náà ti tóbi jù. Ẹ jọ̀ọ́ ẹ jẹ́ kó kúrú. | |
 | Open the menu | Ṣí àkójọ ojú ìwé | |
 | Close the menu | Ti àkójọ ojú ìwé | |
-| Start page | Ojú ìwé ìbẹ̀rẹ̀ | |
 | How it works | Bó ṣe ń ṣiṣẹ́ | |
 | Privacy | Ìpamọ́ àṣírí | |
 | Language | Èdè | |
@@ -173,7 +172,6 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | A kò mọ kọ́kọ́rọ́ ìwọlé yẹn. Ó lè jẹ́ ti àkántì tí ẹ ti pa rẹ́. | |
 | Turn on sign-in first, or you couldn't get back in. | Ẹ kọ́kọ́ tan ìwọlé, bí bẹ́ẹ̀ kọ́ ẹ kò ní lè padà wọlé. | |
 | Too many people are signing in right now. Please try again in an hour. | Àwọn ènìyàn tó ń wọlé báyìí ti pọ̀ jù. Ẹ jọ̀ọ́ ẹ tún gbìyànjú ní wákàtí kan sí i. | |
-| My pay | Owó mi | |
 | No pay yet | Kò tíì sí owó | |
 | We can't read your pay right now. | A kò lè rí owó yín báyìí. | |
 | Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Kò sí ohun tó ti mú owó wọlé níbí títí di báyìí. Owó àkọ́kọ́ yóò jẹ́ tókìnì ìdánwò, tí kò ní iye owó. | |
@@ -187,6 +185,10 @@ The most important part. It has to mean the same as the English.
 | Never type secret words or a private key, here or anywhere else. We'll never ask for them. | Ẹ má ṣe tẹ ọ̀rọ̀ àṣírí tàbí kọ́kọ́rọ́ àṣírí láé, níbí tàbí níbikíbi. A kò ní béèrè fún wọn láé. | |
 | Those look like secret words. Don't type them here, and don't give them to anyone. | Ó jọ pé ọ̀rọ̀ àṣírí nìyẹn. Ẹ má tẹ̀ wọ́n síbí, ẹ má sì fún ẹnikẹ́ni. | |
 | That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Ìyẹn kì í ṣe àdírẹ́sì Bittensor. Ó ń bẹ̀rẹ̀ pẹ̀lú 5, ó sì ní lẹ́tà àti nọ́ńbà bí 48. | |
+| Dashboard | Dáṣíbọ́ọ̀dù | |
+| Account | Àkántì | |
+| Saved | A ti fi pamọ́ | |
+| Show all {0} | Fi gbogbo {0} hàn | |
 
 ## 3. The website
 

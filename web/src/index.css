@@ -28,6 +28,7 @@
 @layer base {
   body { @apply bg-body text-ink text-base leading-snug antialiased; -webkit-tap-highlight-color: transparent; }
   h1 { @apply text-[1.25rem] font-bold leading-[1.18] tracking-tight text-balance; }
+  h2 { @apply text-[1.125rem] font-bold leading-tight tracking-tight; }
   button, label { cursor: pointer; touch-action: manipulation; }
   :focus-visible { outline: 4px solid #0a4fc4; outline-offset: 3px; }
   h1:focus { outline: none; }
@@ -94,6 +95,7 @@
   .side-by { display: contents; }
   .halves { display: contents; }
   .door { @apply flex flex-col gap-6; }
+  .dash, .cards { @apply flex flex-col gap-4; }
 
   /* A computer: the whole width, with the pictures on one side and the keys on the other */
   @media (min-width: 64rem) {
@@ -103,6 +105,8 @@
     .shell main > p, .halves li { max-width: 44rem; }
     .door { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(3rem, 7vw, 9rem); align-items: center; min-height: calc(100vh - 12rem); }
     .door > svg { justify-self: center; } .door .key { max-width: 32rem; } .door p { max-width: 36rem; }
+    .dash { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3.5rem); }
+    .cards { display: block; columns: 2; column-gap: 1.25rem; } .cards > * { break-inside: avoid; margin-bottom: 1.25rem; }
     .work { --tall: clamp(18rem, 100vh - 12.5rem, 36rem); display: grid; gap: 1.25rem clamp(2rem, 3.5vw, 4.5rem); grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr); }
     .work-speak { --side: min(56%, var(--tall)); }
     .work-listen { --side: min(68%, var(--tall) * 1.5); }

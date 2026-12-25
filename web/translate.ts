@@ -40,7 +40,7 @@ export function translate(html: string, code: Code, at: string, name: string): s
     .replace(/((?:canonical" href|og:url" content)="https:\/\/[^/"]+)(\/[^"]*)"/g, (_, a, to) => `${a}${inTag(tag, to)}"`)
     .replace(/<script[\s\S]*?<\/script>|<a [^>]*hreflang=[^>]*>[^<]*<\/a>/g, x => `<!--${kept.push(x) - 1}-->`)
     .replace(/>([^<>]+)</g, (_, s) => `>${say(s)}<`)
-    .replace(/\b(aria-label|alt)="([^"]+)"/g, (_, a, s) => `${a}="${say(s)}"`)
+    .replace(/\b(aria-label|alt|data-in)="([^"]+)"/g, (_, a, s) => `${a}="${say(s)}"`)
     .replace(/(<meta (?:name="description"|property="og:(?:title|description)") content=")([^"]+)"/g, (_, a, s) => `${a}${say(s)}"`)
     .replace(/<a ([^>]*)href="(\/(?:how|play)?)"/g, (_, a, to) => `<a ${a}href="${inTag(tag, to)}"`)
     .replace('<html lang="en"', `<html lang="${tag}"`)

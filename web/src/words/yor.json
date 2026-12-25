@@ -96,7 +96,6 @@
 "That recording is too big. Please keep it short.": "Ohùn náà ti tóbi jù. Ẹ jọ̀ọ́ ẹ jẹ́ kó kúrú.",
 "Open the menu": "Ṣí àkójọ ojú ìwé",
 "Close the menu": "Ti àkójọ ojú ìwé",
-"Start page": "Ojú ìwé ìbẹ̀rẹ̀",
 "How it works": "Bó ṣe ń ṣiṣẹ́",
 "Privacy": "Ìpamọ́ àṣírí",
 "Language": "Èdè",
@@ -157,7 +156,6 @@
 "We don't know that passkey. It may belong to an account you deleted.": "A kò mọ kọ́kọ́rọ́ ìwọlé yẹn. Ó lè jẹ́ ti àkántì tí ẹ ti pa rẹ́.",
 "Turn on sign-in first, or you couldn't get back in.": "Ẹ kọ́kọ́ tan ìwọlé, bí bẹ́ẹ̀ kọ́ ẹ kò ní lè padà wọlé.",
 "Too many people are signing in right now. Please try again in an hour.": "Àwọn ènìyàn tó ń wọlé báyìí ti pọ̀ jù. Ẹ jọ̀ọ́ ẹ tún gbìyànjú ní wákàtí kan sí i.",
-"My pay": "Owó mi",
 "No pay yet": "Kò tíì sí owó",
 "We can't read your pay right now.": "A kò lè rí owó yín báyìí.",
 "Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value.": "Kò sí ohun tó ti mú owó wọlé níbí títí di báyìí. Owó àkọ́kọ́ yóò jẹ́ tókìnì ìdánwò, tí kò ní iye owó.",
@@ -170,5 +168,9 @@
 "Public address": "Àdírẹ́sì gbangba",
 "Never type secret words or a private key, here or anywhere else. We'll never ask for them.": "Ẹ má ṣe tẹ ọ̀rọ̀ àṣírí tàbí kọ́kọ́rọ́ àṣírí láé, níbí tàbí níbikíbi. A kò ní béèrè fún wọn láé.",
 "Those look like secret words. Don't type them here, and don't give them to anyone.": "Ó jọ pé ọ̀rọ̀ àṣírí nìyẹn. Ẹ má tẹ̀ wọ́n síbí, ẹ má sì fún ẹnikẹ́ni.",
-"That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers.": "Ìyẹn kì í ṣe àdírẹ́sì Bittensor. Ó ń bẹ̀rẹ̀ pẹ̀lú 5, ó sì ní lẹ́tà àti nọ́ńbà bí 48."
+"That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers.": "Ìyẹn kì í ṣe àdírẹ́sì Bittensor. Ó ń bẹ̀rẹ̀ pẹ̀lú 5, ó sì ní lẹ́tà àti nọ́ńbà bí 48.",
+"Dashboard": "Dáṣíbọ́ọ̀dù",
+"Account": "Àkántì",
+"Saved": "A ti fi pamọ́",
+"Show all {0}": "Fi gbogbo {0} hàn"
 }
