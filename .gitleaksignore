@@ -1,3 +1,4 @@
 # Matches a person has read and found to be no secret. One line each, so the scanner still checks everything else.
-# scripts/hosted_round.py line 50 is code: coldkey.ss58_address, amount_tao=price
+# The first is an ordinary line of code that sends test tokens. The second is an earlier note here that quoted it.
 d8fd2a6f31f72f5ee908683d816791fa463c451d:scripts/hosted_round.py:generic-api-key:50
+1bfe933519a5e7c760a2a475df6559a9a34a6680:.gitleaksignore:generic-api-key:2
