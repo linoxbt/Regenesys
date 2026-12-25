@@ -175,7 +175,7 @@ python attacks/validator.py           # 24 lies a corrupt validator could tell
 **Check our claims.** Python 3.12 and nothing else. It redoes every sum in the published runs:
 
 ```bash
-make verify
+make verify       # or: pnpm verify
 ```
 
 **Run a whole round on a private Bittensor chain** (needs Docker). It's free and uses throwaway keys. Scripted phones speak in tones and other scripted phones decode them, so it tests the machinery, not people:

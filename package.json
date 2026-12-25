@@ -1,0 +1,8 @@
+{
+  "name": "regenesys",
+  "private": true,
+  "description": "Shortcuts only. The website's own packages are in web/",
+  "scripts": {
+    "verify": "python3 scripts/verify.py"
+  }
+}
