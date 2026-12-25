@@ -118,7 +118,7 @@ class Miners:
             if not h.here or h.seen_s_ago is None or not h.languages or not h.roles or member is None:
                 return None
             return {"person": hotkey, "roles": h.roles, "languages": h.languages, "last_seen": self.now() - h.seen_s_ago,
-                    "owner": member.coldkey}
+                    "owner": member.coldkey, "learn": h.learn}
 
         everyone = self.sources()
         if not everyone:

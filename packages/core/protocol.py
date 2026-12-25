@@ -123,4 +123,5 @@ class Health(Strict):
     roles: Annotated[list[Literal["speak", "listen"]], Field(max_length=2)] = []
     languages: Annotated[list[Language], Field(max_length=20)] = []
     seen_s_ago: Annotated[float, Field(ge=0)] | None = None
+    learn: bool = False         # they said AI may learn from their recordings. Asked for again and again, because they can change their mind
     software: Annotated[str, Field(max_length=20)] = ""      # the station's version, so an old one can be spotted

@@ -135,7 +135,8 @@ def make_run(folder):
     run, f = evidence.Run(folder), facts(clip(), owners={x: f"cold {x}" for x in ("sam", *EARS)})
     f["clips"][0]["consent_version"] = config.SUBNET_CONSENT_VERSION
     result = settle(f)
-    run.add("start", rules=RULES, benchmark=f["benchmark"], capacity=2, simulated=True, network="local", note=NOTE, code="a" * 40)
+    run.add("start", rules=RULES, benchmark=f["benchmark"], capacity=2, simulated=True, network="local", note=NOTE, code="a" * 40,
+            consent=config.SUBNET_CONSENT_VERSION)
     run.add("epoch", epoch=1, facts=f, result=result)
     uid = {k: n for n, k in enumerate(["burn", *sorted(set(result["weights"]) - {"burn"})])}
     uids = {str(uid[k]): v for k, v in result["weights"].items()}
@@ -175,6 +176,10 @@ def test_removed_file_is_caught(tmp_path):
     ("The rates and capacity never changed mid-run", lambda e: e[0].update(capacity=9)),
     ("The rules are the ones in this code, and all of them are written down", lambda e: e[0]["rules"].update(QUORUM=1)),
     ("Every clip that was heard has consent on record, for a public record", lambda e: e[1]["facts"]["clips"][0].update(consent_version=None)),
+    ("Every clip that was heard has consent on record, for a public record", lambda e: e[1]["facts"]["clips"][0].update(consent_version="3.0")),
+    ("Every clip that was heard has consent on record, for a public record", lambda e: e[0].pop("consent")),
+    ("Every clip that was heard has consent on record, for a public record",
+     lambda e: (e[0].update(consent="2.3"), e[1]["facts"]["clips"][0].update(consent_version="2.3"))),
     ("Nobody judged a clip from their own coldkey", lambda e: e[1]["facts"]["owners"].update(sam="x", ear0="x")),
     ("No coldkey heard the same clip twice", lambda e: e[1]["facts"]["owners"].update(ear1="x", ear0="x")),
 ])

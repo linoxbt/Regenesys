@@ -93,8 +93,10 @@ def _check(entries: list[dict], say) -> dict:
     say("No coldkey heard the same clip twice", all(
         len({e["facts"]["owners"].get(v["listener"], v["listener"]) for v in heard}) == len(heard)
         for e, c in clips for heard in [c["panel"] + (c["audit"] or [])]))
-    say("Every clip that was heard has consent on record, for a public record",
-        all(c["consent_version"] == config.SUBNET_CONSENT_VERSION for _, c in clips if c["outcome"] == "heard"))
+    # A run names the words its speakers agreed to. The first runs didn't yet, and those words were 3.0. docs/CONSENT.md has both
+    wording = start.get("consent", "3.0")
+    say("Every clip that was heard has consent on record, for a public record", wording in config.PUBLIC_RECORD_CONSENTS
+        and all(c["consent_version"] == wording for _, c in clips if c["outcome"] == "heard"), f"version {wording}")
 
     def label_fits(e: dict, c: dict) -> bool:
         if c["outcome"] == "heard":

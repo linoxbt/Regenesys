@@ -13,7 +13,7 @@ import time
 from chain import weights
 from chain.metagraph import Watcher
 from core import scoring
-from core.config import ROUND_RULES, SCORING_RULES
+from core.config import ROUND_RULES, SCORING_RULES, SUBNET_CONSENT_VERSION
 from core.evidence import Run, read
 from validator import scheduler as rules
 from validator.epochs import Epochs
@@ -28,7 +28,7 @@ def setup(network: str, netuid: int, me: str, epochs: Epochs, epoch_s: float, co
     return {"network": network, "netuid": netuid, "validator": me, "code": commit, "simulated": simulated,
             "note": "SIMULATED: scripted people and made-up language rates. Not evidence that people understand anything."
                     if simulated else "Real people took part.",
-            "epoch_s": epoch_s, "capacity": epochs.capacity, "benchmark": epochs.benchmark,
+            "consent": SUBNET_CONSENT_VERSION, "epoch_s": epoch_s, "capacity": epochs.capacity, "benchmark": epochs.benchmark,
             "rules": {k: getattr(m, k) for m, names in ((scoring, SCORING_RULES), (rules, ROUND_RULES)) for k in names}}
 
 

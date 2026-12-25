@@ -36,6 +36,7 @@ python -m station serve --network test --netuid N --miner-host SERVER_IP --valid
 # 5. The validator, on its own machine
 python -m validator gold RECORDERS_ADDRESS          # someone who records beside you
 python -m validator run --network test --netuid N --wallet validator --benchmark evidence/benchmark/rates.json --evidence evidence/runs/testnet-1
+#    add --school-port 8100 and OWNER_KEY to let approved AI teams learn from clips whose speakers said yes. It listens on this machine only
 ```
 
 The server needs one address and port the outside can reach directly, because validators talk to it by IP. Railway gives a service a shared web address, not its own IP, so the station for testnet probably has to live on a small rented machine. That hasn't been tried.

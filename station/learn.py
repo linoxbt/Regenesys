@@ -5,7 +5,10 @@ A test clip never does: the AI hears it, sees six pictures and picks one, the sa
 speaker said yes are used, asked afresh every time, and a team hears which lessons to delete once a speaker changes their mind.
 
 AI never votes. Nothing here writes a vote, and nothing in validator/ reads a test, so a team can't earn or judge anything.
-Teams are let in one at a time by the owner, because they're given people's voices.
+Teams are let in one at a time by the owner, because they're given people's voices. A team that asks gets its key at once, and
+the key opens nothing until the owner says yes.
+
+It works in the open app, and beside a validator, where the clips are the ones the subnet paid for (validator/__main__.py).
 """
 from __future__ import annotations
 
@@ -16,11 +19,12 @@ import time
 from core import scenes
 from core.config import LANGUAGES
 from core.protocol import new_id
-from station.store import NotAllowed, link_hash, open_database, reading, transaction
+from station.store import NotAllowed, add_columns, link_hash, open_database, reading, transaction
 
 EXAM_CLIPS = 20         # clips in a test. All new to that team
 EXAM_S = 24 * 3600      # a test nobody finished ends then. What wasn't answered counts as wrong, so a bad start can't be thrown away
 PAGE = 50               # lessons in one reply
+MAX_ASKING = 50         # teams waiting for the owner. More than this and nobody else can ask, so a flood can't fill the disk
 
 SCHEMA = """
 CREATE TABLE learners(id TEXT PRIMARY KEY, key_hash TEXT UNIQUE NOT NULL, name TEXT UNIQUE NOT NULL, languages TEXT NOT NULL,
@@ -33,13 +37,17 @@ CREATE TABLE questions(id TEXT PRIMARY KEY, exam TEXT NOT NULL REFERENCES exams(
   state TEXT NOT NULL DEFAULT 'open', pick INTEGER);
 CREATE INDEX questions_of ON questions(exam, state);
 """
+ADDED = {"learners": {"approved_at": "REAL", "refused_at": "REAL", "about": "TEXT", "link": "TEXT"}}      # about and link are what a team said when it asked
+OLD = "UPDATE learners SET approved_at=at WHERE approved_at IS NULL AND about IS NULL;"      # the owner made these by hand
 
 
 class Learning:
     def __init__(self, station, scheduler, now=time.time):
+        """`station` only has to say who the teachers are. Beside a validator that's the scheduler itself."""
         self.station, self.scheduler, self.now = station, scheduler, now
         self.path = scheduler.folder / "learn.sqlite"
         open_database(self.path, SCHEMA)
+        add_columns(self.path, ADDED, OLD)
 
     def db(self):
         return transaction(self.path)
@@ -51,31 +59,62 @@ class Learning:
 
     def let_in(self, name: str, languages: list[str]) -> str:
         """Its key. Only the hash is kept. The name goes on the public chart."""
-        key = "ai_" + secrets.token_urlsafe(24)
         with self.db() as con:
-            if con.execute("SELECT 1 FROM learners WHERE name=?", (name,)).fetchone():
-                raise ValueError("A team with that name is here already.")
-            con.execute("INSERT INTO learners(id,key_hash,name,languages,at) VALUES(?,?,?,?,?)",
-                        (new_id(), link_hash(key), name, json.dumps(sorted(set(languages))), self.now()))
+            return self._add(con, name, languages, self.now())
+
+    def ask(self, name: str, languages: list[str], about: str, link: str) -> str:
+        """A team asks to join. The key works once the owner has said yes."""
+        with self.db() as con:
+            if con.execute("SELECT count(*) FROM learners WHERE approved_at IS NULL AND refused_at IS NULL").fetchone()[0] >= MAX_ASKING:
+                raise ValueError("Many teams are waiting for an answer. Please try again in a few days.")
+            return self._add(con, name, languages, None, about, link)
+
+    def _add(self, con, name: str, languages: list[str], approved_at: float | None, about: str | None = None, link: str | None = None) -> str:
+        if con.execute("SELECT 1 FROM learners WHERE name=? COLLATE NOCASE", (name,)).fetchone():
+            raise ValueError("A team with that name is here already.")
+        key = "ai_" + secrets.token_urlsafe(24)
+        # A team that waits is stored as stopped, because older code knows only that. Going back to it must not let anyone in.
+        con.execute("INSERT INTO learners(id,key_hash,name,languages,at,approved_at,stopped_at,about,link) VALUES(?,?,?,?,?,?,?,?,?)",
+                    (new_id(), link_hash(key), name, json.dumps(sorted(set(languages))), self.now(), approved_at,
+                     None if approved_at else self.now(), about, link))
         return key
+
+    def decide(self, team: str, yes: bool) -> None:
+        """The owner's answer. After a no the name is free again, so nobody can keep somebody else's."""
+        said = "approved_at=?, stopped_at=NULL" if yes else "refused_at=?, name='no ' || id"
+        with self.db() as con:
+            if con.execute(f"UPDATE learners SET {said} WHERE id=? AND approved_at IS NULL AND refused_at IS NULL", (self.now(), team)).rowcount != 1:
+                raise ValueError("That team isn't waiting for an answer.")
 
     def stop(self, name: str) -> None:
         with self.db() as con:
-            if con.execute("UPDATE learners SET stopped_at=? WHERE name=? AND stopped_at IS NULL", (self.now(), name)).rowcount != 1:
+            if con.execute("UPDATE learners SET stopped_at=? WHERE name=? AND approved_at IS NOT NULL AND stopped_at IS NULL", (self.now(), name)).rowcount != 1:
                 raise ValueError("No team here has that name.")
+
+    def asking(self) -> list[dict]:
+        with self.look() as con:
+            return [{"id": x["id"], "name": x["name"], "languages": json.loads(x["languages"]), "about": x["about"], "link": x["link"], "at": x["at"]}
+                    for x in con.execute("SELECT * FROM learners WHERE approved_at IS NULL AND refused_at IS NULL ORDER BY at")]
 
     def teams(self) -> list[dict]:
         with self.look() as con:
             return [{"name": x["name"], "languages": json.loads(x["languages"]), "stopped": x["stopped_at"] is not None, "lessons": x["n"]}
-                    for x in con.execute("SELECT l.*, (SELECT count(*) FROM handed WHERE learner=l.id) AS n FROM learners l ORDER BY at")]
+                    for x in con.execute("SELECT l.*, (SELECT count(*) FROM handed WHERE learner=l.id) AS n FROM learners l WHERE approved_at IS NOT NULL ORDER BY at")]
 
     # ------------------------------------------------------------------ the team
 
-    def who(self, key: str) -> dict:
+    def who(self, key: str, waiting: bool = False) -> dict:
+        """`waiting` also lets in a team with no answer yet, which may only be told so."""
         with self.look() as con:
-            x = con.execute("SELECT * FROM learners WHERE key_hash=? AND stopped_at IS NULL", (link_hash(key),)).fetchone()
+            x = con.execute("SELECT * FROM learners WHERE key_hash=?", (link_hash(key),)).fetchone()
         if x is None:
             raise NotAllowed("That key doesn't open anything.")
+        if x["refused_at"] is not None:
+            raise NotAllowed("We said no to this request.")
+        if x["approved_at"] is None and not waiting:
+            raise NotAllowed("We haven't answered this request yet.")
+        if x["approved_at"] is not None and x["stopped_at"] is not None:
+            raise NotAllowed("This key has been stopped.")
         return dict(x) | {"languages": json.loads(x["languages"])}
 
     @staticmethod
@@ -84,27 +123,46 @@ class Learning:
             raise NotAllowed("Your key doesn't cover that language.")
 
     def overview(self, team: dict) -> dict:
-        s, teachers = self.scheduler, self.station.teachers()
-        seen = self._seen(team)
-        return {"team": team["name"], "test_size": EXAM_CLIPS, "languages": {x: {
-            "name": LANGUAGES[x], "lessons": len(s.for_ai(s.LESSON, teachers, x)),
-            "new_test_clips": sum(c["id"] not in seen for c in s.for_ai(s.EXAM, teachers, x))} for x in team["languages"]}}
+        out = {"team": team["name"], "waiting": team["approved_at"] is None, "test_size": EXAM_CLIPS, "page": PAGE}
+        if out["waiting"]:
+            return out | {"languages": {x: {"name": LANGUAGES[x]} for x in team["languages"]}}
+        self.close_late()
+        s, teachers, seen, had = self.scheduler, self.station.teachers(), self._seen(team), self._had(team)
+        with self.look() as con:
+            exams = [dict(e) for e in con.execute("SELECT e.*, (SELECT count(*) FROM questions WHERE exam=e.id AND state='open') AS left "
+                                                  "FROM exams e WHERE learner=? ORDER BY at DESC", (team["id"],))]
+        languages = {}
+        for x in team["languages"]:
+            open_, mine = {c["id"] for c in s.for_ai(s.LESSON, teachers, x)}, {c for c, language in had.items() if language == x}
+            now = next((e for e in exams if e["language"] == x and e["ended_at"] is None), None)
+            languages[x] = {"name": LANGUAGES[x], "lessons": len(open_), "new": len(open_ - mine), "have": len(open_ & mine), "delete": sorted(mine - open_),
+                            "new_test_clips": sum(c["id"] not in seen for c in s.for_ai(s.EXAM, teachers, x)),
+                            "test": now and {"left": now["left"], "ends_at": now["at"] + EXAM_S},
+                            "tests": [{k: e[k] for k in ("right", "clips", "people_right", "people", "lessons")} | {"at": e["ended_at"]}
+                                      for e in exams if e["language"] == x and e["ended_at"] is not None and e["clips"]]}
+        return out | {"languages": languages}
 
-    def lessons(self, team: dict, language: str) -> dict:
-        """Up to a page of lessons this team doesn't have yet, and the ones it must delete."""
+    def _had(self, team: dict) -> dict[str, str]:
+        """Every lesson they were ever given, oldest first, and its language."""
+        with self.look() as con:
+            return {r["clip"]: r["language"] for r in con.execute("SELECT clip, language FROM handed WHERE learner=? ORDER BY rowid", (team["id"],))}
+
+    def lessons(self, team: dict, language: str, again: int | None = None) -> dict:
+        """Up to a page of lessons this team doesn't have yet, and the ones it must delete. `again` gives a page of what it was
+        given before instead, starting at that number, for when a download was lost."""
         self._may(team, language)
         s, teachers = self.scheduler, self.station.teachers()
         open_ = {c["id"]: c for c in s.for_ai(s.LESSON, teachers, language)}
-        with self.look() as con:
-            had = {r["clip"] for r in con.execute("SELECT clip FROM handed WHERE learner=? AND language=?", (team["id"], language))}
-        new = [c for i, c in open_.items() if i not in had]
+        had = [c for c, x in self._had(team).items() if x == language]
+        given = set(had)
+        new = [c for i, c in open_.items() if i not in given] if again is None else [open_[i] for i in had if i in open_][max(0, again):]
         page = new[:PAGE]
         s.hand_over([c["id"] for c in page])        # first, so there's no moment when they have an answer we still check people with
         with self.db() as con:
             con.executemany("INSERT OR IGNORE INTO handed VALUES(?,?,?,?)", [(team["id"], c["id"], language, self.now()) for c in page])
         return {"lessons": [{"id": c["id"], "language": language, "seconds": round((c["duration_ms"] or 0) / 1000, 1),
                              "pictures": self._pictures(c), "answer": c["target"]} for c in page],
-                "more": len(new) > len(page), "delete": sorted(had - set(open_))}
+                "more": len(new) > len(page), "delete": sorted(given - set(open_))}
 
     @staticmethod
     def _pictures(c: dict, order: list[int] | None = None) -> list[dict]:

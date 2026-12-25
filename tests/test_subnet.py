@@ -698,6 +698,46 @@ def test_votes_become_weights_and_the_record_checks_out(payer):
     assert [c for c, ok in said.items() if not ok] == ["The rules are the ones in this code, and all of them are written down"]
 
 
+def test_a_paid_clip_becomes_a_lesson_only_if_its_speaker_said_yes(payer, monkeypatch):
+    """From the same recording: pay for the speaker, set by votes, and a lesson for an AI team, with the speaker's say."""
+    from station.learn import Learning
+    from station.school import school_app
+    monkeypatch.setattr(sched, "EXAM_SHARE", 0)
+    payer.s.school = True
+    ears, yes, no = crowd(payer), payer.join("yes"), payer.join("no")
+    choose = lambda token, learn: payer.call(token, "POST", "choices", json={"public_demo": False, "research": False, "learn": learn})  # noqa: E731
+    choose(yes, True)
+    v = payer.make()
+    decided(payer, ears, yes), decided(payer, ears, no)
+    payer.t += 101
+    v.step()
+    pay = payer.chain.sent[0]
+    assert all(pay[payer.members[payer.person(x)].uid] > 0 for x in (yes, no))      # saying no costs nothing
+    owner, web = {"Authorization": "Bearer " + "k" * 32}, TestClient(school_app(Learning(payer.s, payer.s, lambda: payer.t), "k" * 32))
+    key = web.post("/api/owner/team", json={"name": "Lab", "languages": ["ego"]}, headers=owner).json()["key"]
+    ask = lambda path: web.get("/api/ai/" + path, headers={"Authorization": "Bearer " + key})  # noqa: E731
+    page = ask("lessons?language=ego").json()
+    paid = {c["id"]: c["speaker"] for c in payer.rows("SELECT c.id, r.speaker FROM clips c JOIN rounds r ON r.task_id=c.round WHERE c.status='passed'")}
+    assert [paid[x["id"]] for x in page["lessons"]] == [payer.person(yes)] and len(paid) == 2
+    lesson = page["lessons"][0]["id"]
+    assert ask("sound/" + lesson).content[:4] == b"fLaC"
+    assert payer.person(yes) not in json.dumps(page) and "learn" not in (payer.folder / "run" / "00001-epoch.json").read_text()
+    choose(yes, False)                                                              # a change of mind reaches the school
+    payer.s.tick()
+    assert ask("sound/" + lesson).status_code == 403 and ask("lessons?language=ego").json()["delete"] == [lesson]
+    choose(yes, True)
+    payer.s.tick()
+    assert ask("sound/" + lesson).status_code == 200
+    payer.t += sched.YES_LASTS_S + 1                                                # and a yes nobody repeats runs out
+    assert ask("sound/" + lesson).status_code == 403
+
+
+def test_the_subnet_draws_no_lessons_unless_there_is_a_school(payer):
+    ears, a = crowd(payer), payer.join("speaker")
+    decided(payer, ears, a)
+    assert {c["exam"] for c in payer.rows("SELECT exam FROM clips")} == {None}
+
+
 def test_unreachable_chain_delays_pay_but_never_loses_or_doubles_it(payer):
     ears, a = crowd(payer), payer.join("speaker")
     v = payer.make()
@@ -877,7 +917,7 @@ def test_people_on_the_subnet_agree_to_words_that_say_results_are_public(net):
     net.s.tick()
     net.speak(token)
     net.s.tick()
-    assert [c["consent_version"] for c in net.rows("SELECT * FROM clips")] == ["3.0"]
+    assert [c["consent_version"] for c in net.rows("SELECT * FROM clips")] == ["3.1"]
 
 
 def test_older_consent_does_not_cover_a_public_record(net):

@@ -152,7 +152,7 @@ def make_miner_app(station: Station, subnet: Watcher, nonces: auth.Nonces, valid
         if p is None:
             return reply(Health(here=False, software=VERSION))
         return reply(Health(here=True, roles=p["roles"], languages=[x for x in p["languages"] if x in LANGUAGES],
-                            seen_s_ago=max(0.0, station.now() - p["last_seen"]), software=VERSION))
+                            seen_s_ago=max(0.0, station.now() - p["last_seen"]), learn=p["learn"], software=VERSION))
 
     @app.exception_handler(HTTPException)
     async def refused(_, e):

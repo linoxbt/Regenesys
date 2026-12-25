@@ -19,6 +19,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
+from core.address import is_address
 from core.config import CONSENT_VERSION, SUBNET_CONSENT_VERSION
 from core.protocol import Hotkey, Left, ListenResult, ListenTask, Result, SpeakResult, SpeakTask, Task, new_id
 
@@ -35,7 +36,8 @@ CREATE TABLE clips(id TEXT PRIMARY KEY, task_id TEXT UNIQUE NOT NULL REFERENCES 
 CREATE TABLE redos(task_id TEXT NOT NULL REFERENCES tasks(id), reason TEXT NOT NULL, at REAL NOT NULL);
 CREATE TABLE results(n INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL);
 """
-ADDED = {"people": {"hotkey": "TEXT", "joined_at": "REAL"},       # joined_at is set for people who started by themselves
+ADDED = {"people": {"hotkey": "TEXT", "joined_at": "REAL",        # joined_at is set for people who started by themselves
+                    "wallet": "TEXT"},       # a public address they saved for when pay starts. It puts nobody on the subnet
          "consents": {"learn": "INTEGER NOT NULL DEFAULT 0"},      # may AI learn from their recordings? Nobody was asked before 2.3
          "clips": {"at": "REAL"},
          "tasks": {"validator": "TEXT NOT NULL DEFAULT ''", "played": "INTEGER NOT NULL DEFAULT 0"},
@@ -55,6 +57,7 @@ UPDATE people SET label='' WHERE label NOT IN ('', 'deleted');
 # Somebody with a hotkey is on the subnet, and must have agreed to the words that say their results are published.
 AGREED = f"""EXISTS (SELECT 1 FROM consents WHERE person=people.id
   AND (version='{SUBNET_CONSENT_VERSION}' OR (people.hotkey IS NULL AND version='{CONSENT_VERSION}')))"""
+TEACHES = "(SELECT learn FROM consents WHERE person=people.id ORDER BY at DESC, rowid DESC LIMIT 1)=1"     # the latest answer counts
 MAX_OPEN = 4            # tasks of one kind a validator may have waiting for one person
 JOINED_KEEP_S = 24 * 3600    # someone who opened the app and never agreed is forgotten after this
 MAX_REDOS = 50          # kept per round. Past that we've learned what we can
@@ -257,7 +260,7 @@ class Station:
         with self.db() as con:
             p = self.person(con, token)
             now = con.execute("SELECT * FROM consents WHERE person=? ORDER BY at DESC, rowid DESC", (p["id"],)).fetchone()
-            learn = bool(now["learn"] if learn is None else learn and not p["hotkey"])
+            learn = bool(now["learn"] if learn is None else learn)
             if (now["public_demo"], now["research"], now["learn"]) != (public_demo, research, learn):
                 self._say(con, p["id"], now["version"], public_demo, research, now["screen"], learn)
 
@@ -265,12 +268,26 @@ class Station:
         con.execute("INSERT INTO consents(person,version,public_demo,research,screen,learn,at) VALUES(?,?,?,?,?,?,?)",
                     (person, version, public_demo, research, screen, learn, self.now()))
 
+    def set_wallet(self, token: str, address: str | None) -> None:
+        """A public address, for when pay starts. Theirs to change or take back."""
+        if address is not None and not is_address(address):
+            raise NotAllowed("That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers.")
+        with self.db() as con:
+            con.execute("UPDATE people SET wallet=? WHERE id=?", (address, self.person(con, token)["id"]))
+
+    def counts(self) -> dict:
+        """For the owner: how many people there are. Nobody can be told apart."""
+        everyone, languages = self.roster(), {}
+        for p in everyone:
+            for x in p["languages"]:
+                languages[x] = languages.get(x, 0) + 1
+        return {"people": len(everyone), "today": sum(p["last_seen"] > self.now() - 86400 for p in everyone), "languages": languages}
+
     def teachers(self) -> set[str]:
-        """People whose latest answer lets AI learn from their recordings. Nobody on the subnet is asked, so nobody there counts."""
+        """People whose latest answer lets AI learn from their recordings. On the subnet the validator asks for this too: see roster."""
         with self.look() as con:
             return {p["id"] for p in con.execute(
-                f"SELECT id FROM people WHERE left_at IS NULL AND hotkey IS NULL AND {AGREED} AND "
-                "(SELECT learn FROM consents WHERE person=people.id ORDER BY at DESC, rowid DESC LIMIT 1)=1")}
+                f"SELECT id FROM people WHERE left_at IS NULL AND {AGREED} AND {TEACHES}")}
 
     def mine(self, token: str, limit: int = 100) -> list[dict]:
         """This person's own recordings, newest first."""
@@ -343,8 +360,8 @@ class Station:
         """Who has agreed and is still here. No labels."""
         with self.look() as con:
             return [{"person": p["id"], "roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
-                     "last_seen": p["last_seen"], "joined": p["joined_at"] is not None}
-                    for p in con.execute("SELECT * FROM people WHERE left_at IS NULL AND " + AGREED)]
+                     "last_seen": p["last_seen"], "joined": p["joined_at"] is not None, "learn": bool(p["teaches"])}
+                    for p in con.execute(f"SELECT *, {TEACHES} AS teaches FROM people WHERE left_at IS NULL AND {AGREED}")]
 
     def give(self, task: Task, sound: bytes | None = None, validator: str = "") -> bool:
         """Repeating a task is safe. False means that person can't take it."""
@@ -421,7 +438,7 @@ class Station:
             p = self.person(con, token, agreed=False)
             if p["left_at"] is not None:
                 raise NotAllowed("You deleted your data. Ask for a new link to start again.")
-            said = SUBNET_CONSENT_VERSION if p["hotkey"] else CONSENT_VERSION, public_demo, research, screen, learn and not p["hotkey"]
+            said = SUBNET_CONSENT_VERSION if p["hotkey"] else CONSENT_VERSION, public_demo, research, screen, learn
             last = con.execute("SELECT version, public_demo, research, screen, learn FROM consents WHERE person=? ORDER BY at DESC, rowid DESC",
                                (p["id"],)).fetchone()
             if last is None or tuple(last) != said:         # saying the same again changes nothing, however often
@@ -451,6 +468,7 @@ class Station:
                 return out
             said = con.execute("SELECT * FROM consents WHERE person=? ORDER BY at DESC, rowid DESC", (p["id"],)).fetchone()
             out["choices"] = {k: bool(said[k]) for k in ("public_demo", "research", "learn")}
+            out["wallet"] = p["wallet"]
             out["signed"] = bool(con.execute("SELECT 1 FROM passkeys WHERE person=?", (p["id"],)).fetchone())
             done = {k["kind"]: k["n"] for k in con.execute(
                 "SELECT kind, count(*) AS n FROM tasks WHERE person=? AND status='done' GROUP BY kind", (p["id"],))}
@@ -558,7 +576,7 @@ class Station:
         con.execute("DELETE FROM consents WHERE person=?", (p["id"],))
         con.execute("DELETE FROM passkeys WHERE person=?", (p["id"],))
         con.execute("DELETE FROM keys WHERE person=? AND hash<>?", (p["id"], keep))
-        con.execute("UPDATE people SET left_at=?, label='deleted', last_seen=0 WHERE id=?", (self.now(), p["id"]))
+        con.execute("UPDATE people SET left_at=?, label='deleted', last_seen=0, wallet=NULL WHERE id=?", (self.now(), p["id"]))
         if told:
             con.execute("INSERT INTO results(body,person) VALUES(?,?)", (Left(person=p["id"]).model_dump_json(), p["id"]))
         for f in files:

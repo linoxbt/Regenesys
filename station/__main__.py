@@ -34,9 +34,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "packages")]
 
 from core.config import LANGUAGES  # noqa: E402
+from station.control import READ_IT, decide  # noqa: E402
 from station.learn import Learning  # noqa: E402
 from station.store import Station, private_folder  # noqa: E402
-from station.web import READ_IT, decide, make_app  # noqa: E402
+from station.web import make_app  # noqa: E402
 from validator.scheduler import Scheduler  # noqa: E402
 
 
@@ -88,7 +89,9 @@ def join_subnet(station: Station, network: str, netuid: int, host: str, port: in
 TEAM_KEY = "{}: {}\nSend it to this team only. It opens recordings of people's voices, and it can't be shown again."
 
 
-def show_teams(teams: list[dict]) -> None:
+def show_teams(teams: list[dict], asking: list[dict]) -> None:
+    for x in asking:
+        print(f"Waiting for your answer: {x['name']}  {' '.join(x['languages'])}  {x['link']}\n    {x['about']}\n    teams --yes {x['id']}  or  --no {x['id']}")
     for x in teams:
         print(f"{x['name']}  {' '.join(x['languages'])}  lessons: {x['lessons']}{'  stopped' if x['stopped'] else ''}")
 
@@ -110,7 +113,9 @@ def on_the_server(p, a) -> None:
     elif a.cmd == "teams":
         if a.stop:
             ask("POST", "team/stop", json={"name": a.stop})
-        show_teams(ask("GET", "teams").json()["teams"])
+        if a.yes or a.no:
+            ask("POST", "team/decide", json={"team": a.yes or a.no, "yes": bool(a.yes)})
+        show_teams(**ask("GET", "teams").json())
     elif a.cmd == "review":
         ask("POST", "review", json={"clip": a.clip, "keep": a.then == "keep"})
     else:
@@ -152,6 +157,9 @@ def main() -> None:
     g.add_argument("name", help="shown to everyone on the public chart")
     g.add_argument("--languages", nargs="+", required=True, choices=sorted(LANGUAGES))
     gs.add_argument("--stop", metavar="NAME", help="its key stops working")
+    said = gs.add_mutually_exclusive_group()
+    said.add_argument("--yes", metavar="ID", help="let in a team that asked")
+    said.add_argument("--no", metavar="ID", help="turn it down")
     for x in (r, w, g, gs):
         x.add_argument("--server", action="store_true", help="on the server at --base. Needs OWNER_KEY")
         x.add_argument("--base", default="http://localhost:8000")
@@ -192,7 +200,9 @@ def main() -> None:
         learning = Learning(station, scheduler)
         if a.stop:
             learning.stop(a.stop)
-        show_teams(learning.teams())
+        if a.yes or a.no:
+            learning.decide(a.yes or a.no, bool(a.yes))
+        show_teams(learning.teams(), learning.asking())
     elif a.cmd == "status":
         print(json.dumps(scheduler.summary() | {"recorded_again_because": station.redo_reasons()}, indent=1))
     elif a.cmd == "certificate":

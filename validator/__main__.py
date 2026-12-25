@@ -6,6 +6,10 @@
     python -m validator known               the known-answer clips there are, and how people did on each
     python -m validator status
 
+With --school-port, AI teams can learn from the clips it passed whose speakers said yes, and be tested. Set OWNER_KEY (32
+characters or more), then let teams in with `python -m station teams --server --base http://localhost:PORT`. It changes no vote
+and no pay. It answers this machine only: put HTTPS in front of it before a team uses it from elsewhere.
+
 It holds one key: the validator's hotkey, to sign requests and weights. Never a coldkey.
 Private data lives in REGENESYS_VALIDATOR_DATA (default ~/regenesys-private/validator). Evidence is written beside it
 unless you choose --evidence, and goes public only when someone puts it in the repo.
@@ -61,6 +65,16 @@ def code() -> str:
     return (git("rev-parse", "HEAD") or built or "unknown") + (" with local changes" if git("status", "--porcelain") else "")
 
 
+def serve_school(scheduler: Scheduler, port: int) -> None:
+    import uvicorn
+
+    from station.learn import Learning
+    from station.school import school_app
+    app = school_app(Learning(scheduler, scheduler, scheduler.now), os.environ.get("OWNER_KEY", ""))
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, access_log=False, server_header=False, limit_concurrency=64))
+    threading.Thread(target=server.run, daemon=True).start()
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -76,6 +90,7 @@ def main() -> None:
     r.add_argument("--every", type=float, default=1.5, help="seconds between looks at the stations")
     r.add_argument("--listen", type=float, help="seconds someone has to answer. For tests on the local chain")
     r.add_argument("--gold-delay", type=float, help="most seconds before a known-answer clip arrives. For tests on the local chain")
+    r.add_argument("--school-port", type=int, help="let AI teams learn from passed clips, at this port on this machine")
     r.add_argument("--evidence", type=Path, help="this run's folder. The same one after a restart")
     g = sub.add_parser("gold")
     g.add_argument("hotkey")
@@ -106,13 +121,15 @@ def main() -> None:
     wallet = bt.Wallet(name=a.wallet, hotkey=a.hotkey, path=a.wallet_path)
     chain = connect(a.network, a.netuid)
     subnet = Watcher(lambda: read(chain, a.netuid), every=5 if a.network == "local" else 60)
-    scheduler = Scheduler(folder(), Miners(wallet, subnet, public=a.network != "local"))
+    scheduler = Scheduler(folder(), Miners(wallet, subnet, public=a.network != "local"), school=bool(a.school_port))
     epochs = Epochs(scheduler, benchmark, a.capacity)
     run = Run(a.evidence) if a.evidence else Run.new(folder() / "evidence")
     if not entries(run.folder):
         run.add("start", **setup(a.network, a.netuid, wallet.hotkey.ss58_address, epochs, a.epoch, code(),
                                  made_up or a.network == "local"))
     validator = Validator(scheduler, epochs, chain, wallet, a.netuid, subnet, run, a.epoch)
+    if a.school_port:
+        serve_school(scheduler, a.school_port)
     stop = threading.Event()
     for s in (signal.SIGINT, signal.SIGTERM):
         signal.signal(s, lambda *_: stop.set())

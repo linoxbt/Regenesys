@@ -43,6 +43,7 @@ A_DAY, COPIES = 60, 5       # recordings, and copies of old ones, somebody may s
 OPEN_WAIT_S = 30 * 24 * 3600
 MB = 1024 * 1024
 FREE, FREE_JOINED = (0.05, 200 * MB), (0.25, 1000 * MB)     # share of the disk kept clear, and never more than this. The 20-clip test is on it too
+YES_LASTS_S = 24 * 3600     # on the subnet, a yes to AI learning counts this long after their station last repeated it
 EXAM_SHARE = 1 / 3          # heard clips kept to test AI with. The rest may become its lessons. Never both
 MAX_REPORTS = 5             # a day from one person. Past that their reports stop hiding clips until the owner looks
 MAX_SKIPS = 40              # rounds an hour someone may skip, so nobody shops for easy pictures
@@ -71,6 +72,7 @@ CREATE TABLE IF NOT EXISTS to_delete(name TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS heard_by(clip TEXT NOT NULL, owner TEXT NOT NULL, PRIMARY KEY(clip, owner));
 CREATE TABLE IF NOT EXISTS reports(clip TEXT NOT NULL, person TEXT NOT NULL, at REAL NOT NULL, PRIMARY KEY(clip, person));
 CREATE TABLE IF NOT EXISTS heard_from(person TEXT PRIMARY KEY, at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS may_learn(person TEXT PRIMARY KEY, yes INTEGER NOT NULL, at REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS seats_of ON seats(listener, asked, purpose, state);
 CREATE INDEX IF NOT EXISTS seats_open ON seats(state) WHERE state='open';
 CREATE INDEX IF NOT EXISTS clips_by ON clips(status);
@@ -90,9 +92,10 @@ class Unreachable(Exception):
 
 class Scheduler:
     def __init__(self, folder: Path, station: Station, now=time.time, rng: random.Random | None = None,
-                 open_doors: bool = False):
-        """`open_doors` is for the app anyone can join. The subnet never uses it, so its rules and pay stay as they were."""
-        self.open_doors = open_doors
+                 open_doors: bool = False, school: bool = False):
+        """`open_doors` is for the app anyone can join. The subnet never uses it, so its rules and pay stay as they were.
+        `school` lets AI teams learn from passed clips there too. It changes no vote and no pay."""
+        self.open_doors, self.school = open_doors, open_doors or school
         self.folder, self.station, self.now = private_folder(folder), station, now
         self.rng = rng or secrets.SystemRandom()
         self.path = self.folder / "validator.sqlite"
@@ -134,7 +137,7 @@ class Scheduler:
         """Worst first. One that nearly everybody misses is probably wrong, not hard."""
         with self.look() as con:
             return sorted((dict(r) for r in con.execute(
-                "SELECT c.id, r.language, count(s.task_id) AS answers, coalesce(sum(s.pick=r.target AND s.asked=r.language),0) AS right "
+                "SELECT c.id, r.language, r.pictures, r.target, count(s.task_id) AS answers, coalesce(sum(s.pick=r.target AND s.asked=r.language),0) AS right "
                 f"FROM clips c JOIN rounds r ON r.task_id=c.round LEFT JOIN seats s ON s.clip=c.id AND s.purpose='gold' AND s.state='answered' "
                 f"AND s.asked=r.language WHERE {KNOWN.replace('status', 'c.status')} GROUP BY c.id")),
                 key=lambda c: c["right"] / max(1, c["answers"]))
@@ -148,6 +151,8 @@ class Scheduler:
                 if "owner" in p:
                     con.execute("INSERT INTO owners VALUES(?,?) ON CONFLICT(person) DO UPDATE SET owner=excluded.owner",
                                 (p["person"], p["owner"]))
+                    con.execute("INSERT INTO may_learn VALUES(?,?,?) ON CONFLICT(person) DO UPDATE SET yes=excluded.yes, at=excluded.at "
+                                "WHERE yes<>excluded.yes OR at<excluded.at-3600", (p["person"], p["learn"], self.now()))
                 con.execute("INSERT INTO heard_from VALUES(?,?) ON CONFLICT(person) DO UPDATE SET at=excluded.at WHERE at<excluded.at-3600",
                             (p["person"], self.now()))
             self._let_go(con)
@@ -169,7 +174,7 @@ class Scheduler:
                 con.execute("RELEASE one_person")
             self._draw_panels(con, [p for p in here if "listen" in p["roles"]])
             self.known = None
-            if self.open_doors:
+            if self.school:
                 self._draw_exam(con)
         self.bin.empty()
         if self.now() - self.tidied > 3600:
@@ -311,6 +316,7 @@ class Scheduler:
         con.execute("DELETE FROM gold_speakers WHERE person=?", (person,))
         con.execute("DELETE FROM owners WHERE person=?", (person,))
         con.execute("DELETE FROM heard_from WHERE person=?", (person,))
+        con.execute("DELETE FROM may_learn WHERE person=?", (person,))
         con.execute("UPDATE reports SET person=? WHERE person=?", (nobody, person))      # the owner still has to hear it
 
     def _let_go(self, con) -> None:
@@ -627,6 +633,11 @@ class Scheduler:
     LESSON = "exam=0 AND c.status='passed' AND (audit<>1 OR audit_passed=1) AND held<>1 AND retired=0"
     EXAM = "exam=1 AND c.status IN ('passed','failed') AND held<>1 AND retired=0"
 
+    def teachers(self) -> set[str]:
+        """On the subnet: hotkeys whose station says yes. If it goes quiet we can't know they still do, so the yes runs out."""
+        with self.look() as con:
+            return {r["person"] for r in con.execute("SELECT person FROM may_learn WHERE yes=1 AND at>?", (self.now() - YES_LASTS_S,))}
+
     def for_ai(self, kind: str, teachers: set[str], language: str | None = None, clips: list[str] | None = None) -> list[dict]:
         """Clips whose speakers let AI learn from them. `kind` is LESSON or EXAM."""
         with self.look() as con:
@@ -675,7 +686,7 @@ class Scheduler:
         """For the owner: what's hidden and waiting for a decision, oldest first."""
         with self.look() as con:
             return [dict(r) for r in con.execute(
-                "SELECT c.id AS clip, r.language, count(p.person) AS reports, c.held=1 AS hidden FROM reports p JOIN clips c ON c.id=p.clip "
+                "SELECT c.id AS clip, r.language, r.pictures, r.target, count(p.person) AS reports, c.held=1 AS hidden FROM reports p JOIN clips c ON c.id=p.clip "
                 "JOIN rounds r ON r.task_id=c.round WHERE c.held<>2 AND c.status<>'withdrawn' AND c.status<>'removed' "
                 "GROUP BY c.id ORDER BY min(p.at)")]
 

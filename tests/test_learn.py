@@ -16,6 +16,7 @@ from test_open import KEY, Open
 from core import scenes
 from station import learn
 from station.web import make_app
+from station.store import link_hash
 from validator import scheduler as sched
 from validator.scheduler import Scheduler
 
@@ -185,7 +186,8 @@ def test_ai_has_no_vote_and_no_pay(w):
     for path in ("state", "mine"):
         assert w.call(key, "GET", path).status_code == 403              # its key is nobody's account
     assert w.call(key, "POST", "answer", json={"task_id": "0" * 32, "pick": 0, "language_ok": "yes", "answer_ms": 1}).status_code == 403
-    code = "".join(f.read_text() for f in (ROOT / "validator").glob("*.py"))
+    # The program that starts a validator can open a school beside it. Nothing that counts votes or works out pay knows of one
+    code = "".join(f.read_text() for f in (ROOT / "validator").glob("*.py") if f.name != "__main__.py")
     assert "learn.sqlite" not in code and "station.learn" not in code
 
 
@@ -241,12 +243,84 @@ def test_clips_are_drawn_for_teaching_or_testing_whether_they_passed_or_not(w):
     assert n["passed", 0] + n["passed", 1] == 150
 
 
-def test_nobody_on_the_subnet_is_asked_or_taught_from(tmp_path):
+def test_people_on_the_subnet_are_asked_too_and_it_starts_at_no(tmp_path):
     w = World(tmp_path)
     token = w.station.invite("a", ["speak"], ["ego"], "5" + "F" * 47)
-    assert w.call(token, "POST", "agree", json={"adult": True, "testing": True, "learn": True}).status_code == 200
-    assert w.station.teachers() == set() and w.state(token)["teaches"] is False
-    assert w.web.get("/api/ai").status_code == 404                                          # and no school on that server
+    assert w.state(token)["teaches"] is True
+    assert w.call(token, "POST", "agree", json={"adult": True, "testing": True}).status_code == 200
+    assert w.station.teachers() == set() and w.station.roster()[0]["learn"] is False
+    w.call(token, "POST", "choices", json={"public_demo": False, "research": False, "learn": True})
+    assert w.station.teachers() == {w.person(token)} and w.station.roster()[0]["learn"] is True
+    assert w.web.get("/api/ai").status_code == 404                                          # the school is beside the validator, not here
+
+
+ASK = {"name": "Kofi's lab", "languages": ["yor"], "about": "We build a speech model for Yoruba.", "link": "https://lab.example/yoruba", "promise": True}
+
+
+def test_a_team_that_asks_gets_a_key_that_opens_nothing_until_the_owner_says_yes(w):
+    clip = w.heard(w.teacher(), 1, exam=0)[0]
+    key = w.web.post("/api/ai/ask", json=ASK).json()["key"]
+    me = w.ask(key, "GET", "me").json()
+    assert me["waiting"] is True and me["languages"] == {"yor": {"name": "Yoruba"}}
+    for method, path, k in (("GET", "lessons", {"params": {"language": "yor"}}), ("GET", "sound/" + clip, {}), ("POST", "test", {"json": {"language": "yor"}})):
+        assert w.ask(key, method, path, **k).status_code == 403
+    asking = w.web.get("/api/owner/teams", headers=w.owner).json()
+    assert asking["teams"] == [] and {k: asking["asking"][0][k] for k in ("name", "about", "link")} == {k: ASK[k] for k in ("name", "about", "link")}
+    said = {"team": asking["asking"][0]["id"], "yes": True}
+    assert w.web.post("/api/owner/team/decide", json=said).status_code == 404               # a team can't let itself in
+    assert w.call(key, "POST", "owner/team/decide", json=said).status_code == 404
+    assert w.web.post("/api/owner/team/decide", json=said, headers=w.owner).status_code == 200
+    assert w.web.post("/api/owner/team/decide", json=said, headers=w.owner).status_code == 400      # answered already
+    assert w.ask(key, "GET", "me").json()["waiting"] is False and w.lessons(key)["lessons"][0]["id"] == clip
+    w.web.post("/api/owner/team/stop", json={"name": ASK["name"]}, headers=w.owner)
+    assert w.ask(key, "GET", "me").status_code == 403
+
+
+def test_after_a_no_the_key_stays_shut_and_the_name_is_free(w):
+    key = w.web.post("/api/ai/ask", json=ASK).json()["key"]
+    assert w.web.post("/api/ai/ask", json=ASK | {"name": "KOFI'S LAB"}).status_code == 400  # nobody can pass for them meanwhile
+    team = w.web.get("/api/owner/teams", headers=w.owner).json()["asking"][0]["id"]
+    w.web.post("/api/owner/team/decide", json={"team": team, "yes": False}, headers=w.owner)
+    assert w.ask(key, "GET", "me").json()["detail"] == "We said no to this request."
+    now = w.web.get("/api/owner/teams", headers=w.owner).json()
+    assert now == {"teams": [], "asking": []} and w.web.post("/api/ai/ask", json=ASK).status_code == 200
+
+
+@pytest.mark.parametrize("bad", [{"promise": False}, {"link": "http://lab.example"}, {"link": "javascript:alert(1)"}, {"link": "https://a b.c"}, {"name": "<b>x</b>"},
+                                 {"name": " lab"}, {"about": "hi"}, {"about": "x" * 601}, {"languages": []}, {"languages": ["xxx"]}])
+def test_a_request_without_what_the_owner_needs_is_refused(w, bad):
+    assert w.web.post("/api/ai/ask", json=ASK | bad).status_code == 400
+
+
+def test_a_flood_of_requests_stops(w, monkeypatch):
+    head = {"X-Forwarded-For": "203.0.113.9"}
+    codes = [w.web.post("/api/ai/ask", json=ASK | {"name": f"lab {n}"}, headers=head).status_code for n in range(6)]
+    assert codes == [200] * 5 + [429]
+    monkeypatch.setattr(learn, "MAX_ASKING", 5)
+    assert w.web.post("/api/ai/ask", json=ASK | {"name": "one more"}, headers={"X-Forwarded-For": "203.0.113.8"}).status_code == 400
+
+
+def test_a_team_sees_what_it_has_what_to_delete_and_how_its_test_goes(w, monkeypatch):
+    monkeypatch.setattr(learn, "PAGE", 2)
+    a, b = w.teacher(), w.teacher()
+    mine, other = w.heard(a, 2, exam=0), w.heard(b, 3, exam=0)
+    w.heard(b, 20, exam=1)
+    key = w.team()
+    see = lambda: w.ask(key, "GET", "me").json()["languages"]["yor"]  # noqa: E731
+    assert (see()["new"], see()["have"], see()["test"], see()["tests"]) == (5, 0, None, [])
+    while w.lessons(key)["more"]:
+        pass
+    assert (see()["new"], see()["have"], see()["delete"]) == (0, 5, [])
+    again = [w.ask(key, "GET", "lessons", params={"language": "yor", "again": n}).json() for n in (0, 2, 4)]
+    assert [x["id"] for p in again for x in p["lessons"]] == mine + other and [p["more"] for p in again] == [True, True, False]
+    w.call(a, "POST", "leave")
+    assert see()["have"] == 3 and see()["delete"] == sorted(mine)
+    now = w.ask(key, "POST", "test", json={"language": "yor"}).json()
+    assert see()["test"] == {"left": 20, "ends_at": w.t + learn.EXAM_S}
+    while "result" not in now:
+        now = w.ask(key, "POST", "answer", json={"question": now["question"]["id"], "pick": None}).json()
+    assert see()["test"] is None and see()["tests"][0]["right"] == 0 and see()["tests"][0]["clips"] == 20
+    assert "exam" not in json.dumps(w.ask(key, "GET", "me").json())
 
 
 def test_the_speaker_sees_that_ai_is_learning_from_a_clip(w):
@@ -268,3 +342,17 @@ def test_a_database_from_before_this_opens_and_nobody_is_taken_to_have_said_yes(
     assert again.state(a)["choices"]["learn"] is False and again.station.teachers() == set()
     again.s.tick()
     assert isinstance(again.s, Scheduler)
+
+
+def test_code_from_before_there_were_requests_keeps_a_waiting_team_out(tmp_path):
+    """That code lets in every team that isn't stopped. If we ever have to go back to it, asking mustn't be enough."""
+    w = School(tmp_path)
+    learning = learn.Learning(w.station, w.s, now=lambda: w.t)
+    key = learning.ask("Simulated team", ["yor"], "This is a simulated request.", "https://lab.example")
+    old_way = "SELECT count(*) FROM learners WHERE key_hash=? AND stopped_at IS NULL"
+    with learning.look() as con:
+        assert con.execute(old_way, (link_hash(key),)).fetchone()[0] == 0
+    learning.decide(learning.asking()[0]["id"], True)
+    with learning.look() as con:
+        assert con.execute(old_way, (link_hash(key),)).fetchone()[0] == 1
+    assert learning.who(key)["name"] == "Simulated team"
