@@ -173,6 +173,20 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | A kò mọ kọ́kọ́rọ́ ìwọlé yẹn. Ó lè jẹ́ ti àkántì tí ẹ ti pa rẹ́. | |
 | Turn on sign-in first, or you couldn't get back in. | Ẹ kọ́kọ́ tan ìwọlé, bí bẹ́ẹ̀ kọ́ ẹ kò ní lè padà wọlé. | |
 | Too many people are signing in right now. Please try again in an hour. | Àwọn ènìyàn tó ń wọlé báyìí ti pọ̀ jù. Ẹ jọ̀ọ́ ẹ tún gbìyànjú ní wákàtí kan sí i. | |
+| My pay | Owó mi | |
+| No pay yet | Kò tíì sí owó | |
+| We can't read your pay right now. | A kò lè rí owó yín báyìí. | |
+| Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Kò sí ohun tó ti mú owó wọlé níbí títí di báyìí. Owó àkọ́kọ́ yóò jẹ́ tókìnì ìdánwò, tí kò ní iye owó. | |
+| Your recordings that count | Àwọn ohùn yín tó kà | |
+| Recordings you listened to | Àwọn ohùn tí ẹ gbọ́ | |
+| Where pay will go | Ibi tí owó yóò lọ | |
+| We keep this address with your account until you remove it. | A ń tọ́jú àdírẹ́sì yìí pẹ̀lú àkáǹtì yín títí ẹ ó fi yọ ọ́ kúrò. | |
+| Remove this address | Ẹ yọ àdírẹ́sì yìí kúrò | |
+| Have a Bittensor wallet? You can save its public address for later. You don't need one to take part. | Ṣé ẹ ní wọ́lẹ́ẹ̀tì Bittensor? Ẹ lè tọ́jú àdírẹ́sì gbangba rẹ̀ fún ìgbà tó ń bọ̀. Ẹ kò nílò rẹ̀ láti kópa. | |
+| Public address | Àdírẹ́sì gbangba | |
+| Never type secret words or a private key, here or anywhere else. We'll never ask for them. | Ẹ má ṣe tẹ ọ̀rọ̀ àṣírí tàbí kọ́kọ́rọ́ àṣírí láé, níbí tàbí níbikíbi. A kò ní béèrè fún wọn láé. | |
+| Those look like secret words. Don't type them here, and don't give them to anyone. | Ó jọ pé ọ̀rọ̀ àṣírí nìyẹn. Ẹ má tẹ̀ wọ́n síbí, ẹ má sì fún ẹnikẹ́ni. | |
+| That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Ìyẹn kì í ṣe àdírẹ́sì Bittensor. Ó ń bẹ̀rẹ̀ pẹ̀lú 5, ó sì ní lẹ́tà àti nọ́ńbà bí 48. | |
 
 ## 3. The website
 

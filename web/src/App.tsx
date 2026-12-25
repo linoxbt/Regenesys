@@ -5,6 +5,7 @@ import { Listen } from './Listen'
 import { Menu } from './Menu'
 import { Invite, MyLanguages, MyRecordings, SpeakOrListen, Start } from './Open'
 import { dropAll, keepOnly, sendWaiting } from './outbox'
+import { MyPay } from './Pay'
 import { micOff, Speak } from './Speak'
 import { Big, Mark, Problem, Quiet, smoothly, Spoken, Title } from './ui'
 import { englishName, load, m, nameOf, ownName, preferred, ready, remember, show, t, tag, type Screen } from './words'
@@ -12,11 +13,11 @@ import { englishName, load, m, nameOf, ownName, preferred, ready, remember, show
 const CHECK_MS = 1500, SEND_MS = 15_000, SLOWEST_MS = 15_000        // the server counts someone as gone after two minutes
 
 // Each screen has its own address, so Back works and a page can be reopened. The link key stays after the #.
-const PLACES = ['', 'speak', 'listen', 'mine', 'languages', 'choices', 'account', 'delete'] as const
+const PLACES = ['', 'speak', 'listen', 'mine', 'languages', 'choices', 'pay', 'account', 'delete'] as const
 export type Place = typeof PLACES[number]
 const place = (): Place => PLACES.find(p => p === location.pathname.replace(/^\/app\/?/, '')) ?? ''
 // The words people agree to are on this page, so it says which version they are. tests/test_languages.py compares.
-const WORDING = { open: '2.3', subnet: '3.0' }
+const WORDING = { open: '2.3', subnet: '3.1' }
 
 export function App() {
   const [s, setS] = useState<State | null>(null), [problem, setProblem] = useState('')
@@ -66,6 +67,7 @@ export function App() {
   const choosing = at === 'choices' && s?.step === 'work' && !!s.choices && s.roles.includes('speak')
   const mine = at === 'mine' && s?.step === 'work' && s.tells !== undefined && s.roles.includes('speak')
   const tongues = at === 'languages' && s?.step === 'work' && !!s.joined
+  const pay = at === 'pay' && s?.step === 'work' && s.wallet !== undefined
   const account = at === 'account' && s?.step === 'work' && !!s.passkeys
   const [kept, setKept] = useState(() => { try { return localStorage.getItem('kept') === '1' } catch { return false } })
   const keepNow = s?.step === 'work' && !!s.joined && s.passkeys !== undefined && !s.signed && !kept      // before their first picture, once
@@ -73,15 +75,15 @@ export function App() {
   const kind = s?.step !== 'work' ? null : s.roles.length === 1 ? s.roles[0] : at === 'speak' || at === 'listen' ? at : null
   const task = kind && s?.[kind]?.task
   useEffect(() => {       // nothing to do yet: look again soon, which also tells the server we're here
-    if (s?.step !== 'work' || (task && !moving) || leaving || mine || tongues || account || keepNow) return
+    if (s?.step !== 'work' || (task && !moving) || leaving || mine || tongues || pay || account || keepNow) return
     let t = 0
     const again = () => { clearTimeout(t); if (!document.hidden) t = window.setTimeout(refresh, Math.min(SLOWEST_MS, CHECK_MS * 1.15 ** quiet.current)) }
     const back = () => { quiet.current = 0; again() }
     again()
     document.addEventListener('visibilitychange', back)
     return () => { clearTimeout(t); document.removeEventListener('visibilitychange', back) }
-  }, [turn, task, moving, leaving, mine, tongues, account, keepNow])
-  useEffect(() => { if (kind !== 'speak' || leaving || choosing || account || keepNow) micOff() }, [kind, leaving, choosing, account, keepNow])
+  }, [turn, task, moving, leaving, mine, tongues, pay, account, keepNow])
+  useEffect(() => { if (kind !== 'speak' || leaving || choosing || pay || account || keepNow) micOff() }, [kind, leaving, choosing, pay, account, keepNow])
 
   function page() {
     if (!key) return <Start />
@@ -93,6 +95,7 @@ export function App() {
     if (account) return s.signed ? <><Title>{t('Sign out')}</Title><p>{t('You can sign in again any time with your fingerprint, face or phone PIN.')}</p><SignOut s={s} /></>
       : <KeepAccount place={s.passkeys} next={() => { go(''); refresh() }} />
     if (mine) return <MyRecordings s={s} speak={() => go('speak')} />
+    if (pay) return <MyPay s={s} refresh={refresh} recordings={() => go('mine')} />
     if (tongues) return <MyLanguages s={s} back={() => { go(''); refresh() }} />
     if (choosing) return <MyChoices teaches={!!s.teaches} now={s.choices!} back={() => { go(''); refresh() }} />
     if (s.step === 'consent') return <Consent s={s} screen={shown} next={refresh} />
@@ -139,7 +142,7 @@ export function App() {
     <main className="flex flex-col gap-4 pb-6">
       {notice && <p role="status" className="enter rounded-xl bg-panel p-3 font-medium ring-1 ring-line">{t(notice)}</p>}
       {page()}
-      {s?.step === 'work' && s.earned != null && !leaving && !!(s.speak?.done || s.listen?.done) && <p className="text-sm text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
+      {s?.step === 'work' && s.earned != null && !leaving && !pay && !!(s.speak?.done || s.listen?.done) && <p className="text-sm text-soft">{t('Earned so far: {0} test tokens. They have no cash value.', s.earned.toFixed(2))}</p>}
     </main>
   </div>
 }

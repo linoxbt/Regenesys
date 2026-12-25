@@ -54,6 +54,7 @@
   .key:active:not(:disabled), .key-down { transform: translateY(4px); box-shadow: inset 0 2px 0 rgb(0 0 0 / .08), 0 1px 0 var(--edge); }
   .key:disabled { opacity: .45; }
   .key-plain { --face: var(--color-panel); }
+  .on-panel .key-plain { --face: var(--color-body); }
   .key-main { --face: var(--color-voice); --edge: var(--color-voice-edge); }
   .key-danger { --face: var(--color-stop); --edge: var(--color-stop-edge); @apply text-white; }
 
@@ -71,6 +72,21 @@
   /* Keeps all six pictures above the keys. The second number is the height of everything else on the screen. */
   .fit-speak { @apply mx-auto w-full; max-width: max(15rem, 100vh - 24.5rem); }
   .fit-listen { @apply mx-auto w-full; max-width: max(17rem, (100vh - 21.5rem) * .66); }
+
+  .key.small { @apply rounded-xl px-3 py-2 text-base; min-height: max(3rem, 44px); }
+  .field { @apply min-h-14 w-full rounded-xl border-2 border-line bg-panel px-3 py-2.5 text-base font-normal; }
+  .field:focus-visible { border-color: var(--color-ink); }
+
+  /* A row of numbers for each language. On a phone each row stacks, with its headings beside the numbers */
+  .numbers { @apply w-full text-left; border-collapse: collapse; }
+  .numbers tr { @apply grid grid-cols-2 gap-x-6 border-t border-line py-3; } .numbers thead { @apply sr-only; }
+  .numbers th { @apply col-span-2 font-bold; } .numbers th span { @apply block text-sm font-medium text-stop-edge; }
+  .numbers td { @apply flex justify-between py-1 tabular-nums; } .numbers td::before { content: attr(data-of); @apply text-sm text-soft; }
+  @media (min-width: 64rem) {
+    .numbers tr { display: table-row; } .numbers thead { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; display: table-header-group; }
+    .numbers :is(th, td) { display: table-cell; padding: .7rem 1rem .7rem 0; border-top: 1px solid var(--color-line); } .numbers td::before { content: none; }
+    .numbers thead :is(th, td) { border: 0; @apply text-sm font-medium text-soft; }
+  }
 
   .fit-one { width: 60%; max-width: 15rem; }
   .fit-pick { width: 40%; }

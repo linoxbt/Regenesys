@@ -2,11 +2,16 @@ import { m, type Screen } from './words'
 
 // The link key sits after the # in the address, so it never reaches a server log.
 // Someone who started by themselves has theirs kept on this phone too, so they can come back without it.
-const saved = () => { try { return localStorage.getItem('me') ?? '' } catch { return '' } }
-export const key = location.hash.slice(1) || saved()
-export const cameBack = !location.hash && !!key
+// The owner's page and the AI teams' page have keys of their own, typed in and never taken from an address. The owner's goes when the tab does.
+const at = location.pathname.split('/')[1], NAME = at === 'owner' || at === 'team' ? at : 'me'
+const shelf = () => NAME === 'owner' ? sessionStorage : localStorage
+const saved = () => { try { return shelf().getItem(NAME) ?? '' } catch { return '' } }
+const inLink = NAME === 'me' ? location.hash.slice(1) : ''
+export const key = inLink || saved()
+export const cameBack = !inLink && !!key
+export function keepKey(k: string) { try { shelf().setItem(NAME, k) } catch { /* private window: it has to be typed again */ } }
 /** Only if it's this person's. Somebody else on the same phone may have theirs here, and it's their only way back. */
-export function forget() { try { if (saved() === key) { localStorage.removeItem('me'); localStorage.removeItem('kept') } } catch { /* nothing was kept */ } }
+export function forget() { try { if (saved() === key) { shelf().removeItem(NAME); if (NAME === 'me') localStorage.removeItem('kept') } } catch { /* nothing was kept */ } }
 /** Opens the app again from the top, as this person, or as nobody yet. */
 export function enter(place: string, who = '') {
   try { if (who) localStorage.setItem('me', who) } catch { /* private window: the address still holds the key */ }
@@ -34,6 +39,7 @@ export type State = {
   signed?: boolean              // they have one
   teaches?: boolean             // AI can learn here, so speakers are asked
   choices?: Choices
+  wallet?: string | null        // the public address they saved
   mark?: string
   spoken: string[]
   screens: Screen[]
@@ -103,6 +109,8 @@ export const post = (path: string, body: object = {}): Promise<Done> =>
   call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, SOON_MS, json)
 export const sendClip = (task: string, sound: Blob): Promise<Done> =>
   call('clip/' + task, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: sound }, CLIP_MS, json, 1)
+/** For the two pages in English, whose replies have shapes of their own. */
+export const ask = (path: string) => call(path, {}, SOON_MS, json)
 /** For passkeys, whose questions and answers have a shape of their own. Tried once, because each question can be answered once. */
 export const api = (path: string, body: object = {}) =>
   call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, SOON_MS, json, 1)

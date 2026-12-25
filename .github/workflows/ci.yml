@@ -42,6 +42,7 @@ jobs:
       - run: PYTHON=python node tests/e2e/app.js
       - run: PYTHON=python node tests/e2e/open.js
       - run: PYTHON=python node tests/e2e/site.js
+      - run: PYTHON=python node tests/e2e/desk.js
   chain:
     runs-on: ubuntu-latest
     timeout-minutes: 10

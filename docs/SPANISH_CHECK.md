@@ -173,6 +173,20 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | No conocemos esa clave de acceso. Puede ser de una cuenta que usted borró. | |
 | Turn on sign-in first, or you couldn't get back in. | Active primero el inicio de sesión, o no podría volver a entrar. | |
 | Too many people are signing in right now. Please try again in an hour. | Ahora mismo está iniciando sesión demasiada gente. Inténtelo de nuevo en una hora. | |
+| My pay | Mis ganancias | |
+| No pay yet | Todavía no hay pagos | |
+| We can't read your pay right now. | Ahora mismo no podemos ver sus ganancias. | |
+| Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Nada de lo que hay aquí ha generado dinero todavía. Los primeros pagos serán en tokens de prueba, que no tienen valor en efectivo. | |
+| Your recordings that count | Sus grabaciones que cuentan | |
+| Recordings you listened to | Grabaciones que ha escuchado | |
+| Where pay will go | Adónde irá el pago | |
+| We keep this address with your account until you remove it. | Guardamos esta dirección con su cuenta hasta que usted la quite. | |
+| Remove this address | Quitar esta dirección | |
+| Have a Bittensor wallet? You can save its public address for later. You don't need one to take part. | ¿Tiene un monedero de Bittensor? Puede guardar su dirección pública para más adelante. No lo necesita para participar. | |
+| Public address | Dirección pública | |
+| Never type secret words or a private key, here or anywhere else. We'll never ask for them. | No escriba nunca palabras secretas ni una clave privada, ni aquí ni en ningún otro sitio. Nunca se las pediremos. | |
+| Those look like secret words. Don't type them here, and don't give them to anyone. | Eso parecen palabras secretas. No las escriba aquí ni se las dé a nadie. | |
+| That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Eso no es una dirección de Bittensor. Empieza por 5 y tiene unas 48 letras y números. | |
 
 ## 3. The website
 

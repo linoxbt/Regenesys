@@ -173,6 +173,20 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | Anyị amaghị igodo mbanye ahụ. O nwere ike ịbụ nke akaụntụ ị hichapụrụ. | |
 | Turn on sign-in first, or you couldn't get back in. | Buru ụzọ gbanye mbanye, ma ọ bụghị ya ị gaghị enwe ike ịlọghachi. | |
 | Too many people are signing in right now. Please try again in an hour. | Ọtụtụ mmadụ na-abanye ugbu a. Biko nwaa ọzọ n'otu awa. | |
+| My pay | Ụgwọ m | |
+| No pay yet | Enwebeghị ụgwọ | |
+| We can't read your pay right now. | Anyị enweghị ike ịhụ ụgwọ gị ugbu a. | |
+| Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Ọ dịbeghị ihe nwetara ego ebe a. Ụgwọ mbụ ga-abụ token nnwale, nke na-enweghị uru ego. | |
+| Your recordings that count | Ndekọ gị ndị gụrụ | |
+| Recordings you listened to | Ndekọ ị gere | |
+| Where pay will go | Ebe ụgwọ ga-aga | |
+| We keep this address with your account until you remove it. | Anyị na-edebe adreesị a na akaụntụ gị ruo mgbe i wepụrụ ya. | |
+| Remove this address | Wepụ adreesị a | |
+| Have a Bittensor wallet? You can save its public address for later. You don't need one to take part. | Ị nwere wọlet Bittensor? I nwere ike idebe adreesị ọha ya maka oge ọzọ. Ị chọghị ya iji sonye. | |
+| Public address | Adreesị ọha | |
+| Never type secret words or a private key, here or anywhere else. We'll never ask for them. | Edela okwu nzuzo ma ọ bụ igodo nzuzo mgbe ọ bụla, ebe a ma ọ bụ ebe ọzọ. Anyị agaghị ajụ gị ha. | |
+| Those look like secret words. Don't type them here, and don't give them to anyone. | Nke ahụ yiri okwu nzuzo. Edela ha ebe a, enyekwala onye ọ bụla. | |
+| That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Nke ahụ abụghị adreesị Bittensor. Ọ na-amalite na 5 ma nwee ihe dị ka mkpụrụedemede na ọnụọgụ 48. | |
 
 ## 3. The website
 

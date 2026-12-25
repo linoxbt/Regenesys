@@ -175,6 +175,20 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | Ba mu san wannan mabuɗin shiga ba. Wataƙila na asusun da kuka goge ne. | |
 | Turn on sign-in first, or you couldn't get back in. | Ku fara kunna shiga, in ba haka ba ba za ku iya dawowa ba. | |
 | Too many people are signing in right now. Please try again in an hour. | Mutane da yawa suna shiga yanzu. Ku sake gwadawa bayan awa guda. | |
+| My pay | Kuɗina | |
+| No pay yet | Babu biya tukuna | |
+| We can't read your pay right now. | Ba mu iya ganin kuɗinku yanzu. | |
+| Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Babu abin da ya samu kuɗi a nan har yanzu. Biyan farko zai kasance da alamun gwaji, waɗanda ba su da darajar kuɗi. | |
+| Your recordings that count | Sautunanku da suka ƙirgu | |
+| Recordings you listened to | Sautunan da kuka saurara | |
+| Where pay will go | Inda za a tura kuɗi | |
+| We keep this address with your account until you remove it. | Muna ajiye wannan adireshin tare da asusunku har sai kun cire shi. | |
+| Remove this address | Cire wannan adireshin | |
+| Have a Bittensor wallet? You can save its public address for later. You don't need one to take part. | Kuna da walat na Bittensor? Kuna iya ajiye adireshinsa na jama'a don gaba. Ba kwa buƙatar walat don shiga. | |
+| Public address | Adireshin jama'a | |
+| Never type secret words or a private key, here or anywhere else. We'll never ask for them. | Kada ku taɓa rubuta kalmomin sirri ko maɓallin sirri, a nan ko a ko'ina. Ba za mu taɓa tambayarku su ba. | |
+| Those look like secret words. Don't type them here, and don't give them to anyone. | Waɗannan sun yi kama da kalmomin sirri. Kada ku rubuta su a nan, kuma kada ku ba kowa. | |
+| That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Wannan ba adireshin Bittensor ba ne. Yana farawa da 5 kuma yana da haruffa da lambobi kusan 48. | |
 
 ## 3. The website
 

@@ -30,6 +30,13 @@
       "dest": "/app.html"
     },
     {
+      "src": "/(owner|team)/?",
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      },
+      "dest": "/$1.html"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "${API_URL}/api/$1",
       "env": [

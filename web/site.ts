@@ -174,7 +174,7 @@ export const site = (): Plugin => ({
   generateBundle() {
     this.emitFile({ type: 'asset', fileName: 'test.html', source: read('benchmark/gate1.html') })
     // Drafts in other languages say noindex themselves. They join the map once a native speaker has checked them
-    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nDisallow: /app\nDisallow: /test\n${HOME && `Sitemap: ${HOME}/sitemap.xml\n`}` })
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nDisallow: /app\nDisallow: /test\nDisallow: /owner\nDisallow: /team\n${HOME && `Sitemap: ${HOME}/sitemap.xml\n`}` })
     if (HOME) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES, ...SMALL].map(p => `<url><loc>${HOME}${p.path}</loc></url>`).join('')}</urlset>\n` })
   },

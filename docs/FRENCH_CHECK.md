@@ -173,6 +173,20 @@ The most important part. It has to mean the same as the English.
 | We don't know that passkey. It may belong to an account you deleted. | Nous ne connaissons pas cette clé d'accès. Elle appartient peut-être à un compte que vous avez supprimé. | |
 | Turn on sign-in first, or you couldn't get back in. | Activez d'abord la connexion, sinon vous ne pourriez plus revenir. | |
 | Too many people are signing in right now. Please try again in an hour. | Trop de personnes se connectent en ce moment. Réessayez dans une heure. | |
+| My pay | Mes gains | |
+| No pay yet | Pas encore de paiement | |
+| We can't read your pay right now. | Nous ne pouvons pas lire vos gains pour le moment. | |
+| Nothing here has earned money so far. The first pay will be in test tokens, which have no cash value. | Rien ici n'a encore rapporté d'argent. Les premiers paiements seront en jetons de test, qui n'ont aucune valeur monétaire. | |
+| Your recordings that count | Vos enregistrements qui comptent | |
+| Recordings you listened to | Enregistrements que vous avez écoutés | |
+| Where pay will go | Où ira votre paiement | |
+| We keep this address with your account until you remove it. | Nous gardons cette adresse avec votre compte jusqu'à ce que vous la retiriez. | |
+| Remove this address | Retirer cette adresse | |
+| Have a Bittensor wallet? You can save its public address for later. You don't need one to take part. | Vous avez un portefeuille Bittensor ? Vous pouvez enregistrer son adresse publique pour plus tard. Vous n'en avez pas besoin pour participer. | |
+| Public address | Adresse publique | |
+| Never type secret words or a private key, here or anywhere else. We'll never ask for them. | Ne tapez jamais de mots secrets ni de clé privée, ici ou ailleurs. Nous ne vous les demanderons jamais. | |
+| Those look like secret words. Don't type them here, and don't give them to anyone. | Cela ressemble à des mots secrets. Ne les tapez pas ici et ne les donnez à personne. | |
+| That isn't a Bittensor address. It starts with 5 and has about 48 letters and numbers. | Ce n'est pas une adresse Bittensor. Elle commence par 5 et compte environ 48 lettres et chiffres. | |
 
 ## 3. The website
 
