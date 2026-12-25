@@ -2,7 +2,18 @@
 
 The owner opened testnet on 25 December 2026, before the 20-clip test. That test and its pass rule haven't changed. **Until it gives a language a rate, the validator burns every token,** so nobody is paid for a gap we haven't measured. The code can't reach mainnet (`packages/chain/__init__.py`).
 
-**Regenesys is subnet 782 on testnet,** made at block 8,737,800 on 25 December 2026. Nobody has joined it yet, and its validator isn't running yet.
+**Regenesys is subnet 782 on testnet,** made at block 8,737,800 on 25 December 2026. Its validator has run on our hosted server since 15:20 UTC that day. It sent its first shares at 16:32 UTC, all burned. No speaker or listener has joined.
+
+**Every key on it so far is ours,** so none of these is an independent user:
+
+| What | Public address | Kept |
+|---|---|---|
+| Owner wallet | `5Gy9bCQj3ucnmnG5nR7wRhyxZnhZwSZMT697DTdVh11kAG9J` | our workspace |
+| Owner's place (uid 0) | `5DX75m3XQbz7gAyKcmZ81bW4pu1f2npJknedp4Y5XFXxYnHo` | our workspace |
+| Validator (uid 1) | `5H6bHpa6skcnjx89JqFfzd3kmpgmZRb8Zc6AWfv8QcdmUmee` | the server |
+| Payer, for people's places | `5G9YMpgSjpbPnWEQPeRUp2w7BAXgxmfeQ6L3t8rQUfRh3zv5` | the server |
+
+The owner's place holds far more stake than the validator (about 1,179 against 30 at block 8,739,435) and sends no shares. Until the chain counts it as inactive, 5,000 blocks after it was made, it can outweigh the validator.
 
 Testnet tokens have no cash value. **We made every key below and we hold them.** They show who did what. They don't show that people are independent.
 

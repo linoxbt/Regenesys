@@ -23,7 +23,7 @@ The owner asked for two things: let listeners browse, and connect the chain, usi
 - The server could have paid twice for one person's place, by trusting an old copy of the subnet. It now looks at the chain first, and there's a test for it
 - Opening testnet made one of our own checks weaker. A validator that calls a simulated run a testnet run used to be caught twice, and is now caught once, by the language rates. We still catch 20 of 24 lies. `evidence/attacks/validator.md` has the new result
 
-**On testnet:** Regenesys is subnet 782. The second try got the slot for 1 test token. A place on it costs about 1 token at first and halves every 72 minutes, so the validator can't join cheaply until the evening.
+**On testnet:** Regenesys is subnet 782. The second try got the slot for 1 test token. A place on it costs about 1 token at first and halves every 72 minutes, so the validator can't join cheaply until the evening. It joined at about 15:07 UTC for 0.116, got its permit, and sent its first shares at 16:32 UTC. All of them are burned, because no language has a measured rate yet. They stay hidden on the chain for a while.
 
 **Tried on a private chain, with scripted people:** `scripts/hosted_round.py`. With no language rate, every token was burned, as it should be.
 
