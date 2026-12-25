@@ -10,7 +10,7 @@
 <b>Live site:</b> <a href="https://regenesys-two.vercel.app">regenesys-two.vercel.app</a> ·
 <b>Speak or listen:</b> <a href="https://regenesys-two.vercel.app/app">/app</a> ·
 <b>Play a round:</b> <a href="https://regenesys-two.vercel.app/play">/play</a> ·
-<b>Video:</b> not published yet ·
+<b>Video:</b> <a href="https://youtu.be/dhsNdTnD_Zk">watch the demo</a> ·
 <b>Verify:</b> <a href="#run-it-yourself">run the tests and attacks</a>
 </p>
 
@@ -22,7 +22,7 @@ Built for the 2026 Bittensor Global Hackathon, Track 1. Testnet rewards have no 
 
 ## The result so far
 
-**There isn't one yet.** The first test compares Eggon speakers with the best AI on the same 20 recordings. Nobody has recorded for it yet, so there's no score to show. The subnet works on a private chain on one computer. It isn't on any public network.
+**There isn't one yet.** The first test compares Eggon speakers with the best AI on the same 20 recordings. Nobody has recorded for it yet, so there's no score to show. The subnet works on a private chain on one computer. It's also subnet 782 on Bittensor's testnet, where every key so far is ours and all pay is burned until this test is done. [What's there](docs/TESTNET.md).
 
 The [pass rule](evidence/PROTOCOL.md) was fixed before any recording. Results go here whichever way they fall, with the sample size beside them.
 
@@ -152,7 +152,7 @@ This is the plan for the test network, where rewards have no cash value. It alre
 - **A listener who can spot every known-answer clip** can click through everything else and still be paid.
 - **We can't prove a mother tongue,** only that strangers understood.
 - **Short copied clips can slip past the copy check.** New pictures every round are the main defence.
-- **Not shown yet:** real speakers, a real phone, a public subnet, a video.
+- **Not shown yet:** real speakers, a real phone, people on the public test subnet.
 
 [The full list](docs/LIMITS.md)
 
