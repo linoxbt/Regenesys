@@ -58,9 +58,9 @@ No install, no key, no wallet.
 | Criterion | Weight | Where to look | What's missing |
 |---|---|---|---|
 | Incentive design | 30 | [How pay works](#how-pay-works), [`scoring.py`](packages/core/scoring.py), [20 attacks on the real code](evidence/attacks/system.md) | Real people instead of assumed ones |
-| Technical execution | 25 | [Run it yourself](#run-it-yourself), [`tests/`](tests), [whole round on a local chain](scripts/local_round.py), [the hosted server on one](scripts/hosted_round.py), `make verify` | A public network |
+| Technical execution | 25 | [Run it yourself](#run-it-yourself), [`tests/`](tests), [whole round on a local chain](scripts/local_round.py), [the hosted server on one](scripts/hosted_round.py), `make verify` | Real people on testnet |
 | Market | 15 | [Published error rates by language](FACTS.md#eggon-and-ai) | A named buyer |
-| Bittensor fit | 10 | [`packages/chain/`](packages/chain), [facts we checked](FACTS.md#bittensor) | A subnet on testnet |
+| Bittensor fit | 10 | [`packages/chain/`](packages/chain), [facts we checked](FACTS.md#bittensor), [subnet 782 on testnet](docs/TESTNET.md) | Independent people on it |
 | Scalability and economics | 10 | A language's rate falls as AI catches up, so pay moves to where it's needed | Measured costs per clip |
 | Go-to-market | 10 | [Plan](PLAN.md): start with Eggon and Hausa around Lafia | Real speakers, not signed up yet |
 
