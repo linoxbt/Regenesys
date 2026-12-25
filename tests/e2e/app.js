@@ -64,7 +64,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     };
     const listener = async () => {
       // This person's server is one version behind the site, which happens on every update
-      const ctx = await person(); await ctx.route('**/api/state', async r => { const a = await r.fetch(), s = await a.json(); delete s.on_subnet; delete s.earned; await r.fulfill({response: a, json: s}); });
+      const ctx = await person(); await ctx.route('**/api/state*', async r => { const a = await r.fetch(), s = await a.json(); delete s.on_subnet; delete s.earned; if (s.listen) { delete s.listen.list; delete s.listen.chosen; delete s.listen.waiting; } await r.fulfill({response: a, json: s}); });
       const page = await open(ctx, links.listener);
       assert(!/record your voice/.test(await page.textContent('body')), 'listeners aren\'t asked about voice');
       await agree(page);
@@ -83,7 +83,9 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     };
     const both = async () => {
       const page = await open(await person(), links.both);
-      await agree(page); await page.click('button:has-text("Listen")'); await page.waitForSelector('text=Which picture?');
+      await agree(page); await page.click('button:has-text("Listen")'); await page.waitForSelector('h1:text-is("Choose a recording")');
+      assert(await page.locator('main img').count() === 0 && /seconds/.test(await page.textContent('main li')) && await fits(page), 'the list says the language and the length, and shows no pictures'); await shot(page, '7b-list');
+      await page.locator('main li button').last().click(); await page.waitForSelector('text=Which picture?');
       await page.click('[aria-label="Open the menu"]'); await page.click('dialog button:text-is("Dashboard")'); await page.click('main button:has-text("Speak")'); await page.click('button:text-is("Turn on")');
       await page.waitForSelector('text=Describe the glowing'); const first = await page.locator('main img').first().getAttribute('src');
       await page.click('text=No word for this');
@@ -120,7 +122,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
       await page.click(`[aria-label="${said['Open the menu']}"]`); await page.waitForTimeout(400); await shot(page, '12-hausa-menu');
       await page.click(`dialog button:text-is("${said['Dashboard']}")`); await page.waitForSelector(`h1:text-is("${said['Dashboard']}")`); await clean('dashboard');
       await page.click(`[aria-label="${said['Open the menu']}"]`); await page.click(`dialog button:text-is("${said['Account']}")`); await page.waitForSelector(`h1:text-is("${said['Account']}")`); await clean('account'); await page.goBack();
-      await page.click(`button:has-text("${said['Listen']}")`); await page.waitForSelector(`text=${said['Which picture?']}`); await clean('listening page');
+      await page.click(`button:has-text("${said['Listen']}")`); await page.waitForSelector(`text=${said['Choose a recording']}`); await clean('list of recordings'); await page.click('main li button'); await page.waitForSelector(`text=${said['Which picture?']}`); await clean('listening page');
       await page.click(`button:has-text("${said['Play']}")`); await page.waitForSelector(`text=/${said['Stop']}|${said['Play again']}/`); await tap('I can\'t tell');
       await page.waitForSelector(`text=${said['Mixed with another language']}`); await clean('language question'); await shot(page, '11-hausa-listen');
     };
@@ -185,7 +187,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     };
     const closed = async () => {
       const page = await open(await person(), links.closed), sound = '**/api/sound/*';
-      await page.route(sound, r => r.fulfill({status: 403, json: {detail: 'That recording isn\'t available any more.'}})); await agree(page);
+      await page.route(sound, r => r.fulfill({status: 403, json: {detail: 'That recording isn\'t available any more.'}})); await agree(page); await page.click('main li button');
       await page.waitForSelector('text=That one came too late to count.'); await page.unroute(sound); await page.waitForSelector('button:has-text("Play")'); assert(true, 'a listener whose round closed moves on by itself');
       let asked = 0; page.on('request', r => { asked += /api\/state/.test(r.url()); }); await page.waitForTimeout(2500); assert(asked <= 1, 'a page with work on it leaves the server alone');
     };

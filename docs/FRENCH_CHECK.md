@@ -189,6 +189,11 @@ The most important part. It has to mean the same as the English.
 | Account | Compte | |
 | Saved | Enregistré | |
 | Show all {0} | Tout afficher ({0}) | |
+| Choose a recording | Choisissez un enregistrement | |
+| {0} seconds | {0} secondes | |
+| {0} waiting | {0} en attente | |
+| Finish the one you started first. | Terminez d'abord celui que vous avez commencé. | |
+| Another person who speaks your language has to listen before a recording can count. | Une autre personne qui parle votre langue doit écouter avant qu'un enregistrement puisse compter. | |
 
 ## 3. The website
 

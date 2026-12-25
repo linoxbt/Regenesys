@@ -23,6 +23,8 @@ export function enter(place: string, who = '') {
 export type Task = { task_id: string; language: string; pictures: string[] }
 export type SpeakTask = Task & { target: number; min_s: number; max_s: number }
 export type Work<T> = { done: number; task: T | null }
+/** One on someone's list. The language and the length are all anyone sees before they pick it. */
+export type Waiting = { task_id: string; language: string; seconds: number | null }
 export type Choices = { public_demo: boolean; research: boolean; learn?: boolean }
 export type State = {
   step: 'consent' | 'work' | 'left'
@@ -47,7 +49,7 @@ export type State = {
   screens: Screen[]
   draft_screens: Screen[]
   speak?: Work<SpeakTask>
-  listen?: Work<Task>
+  listen?: Work<Task> & { list?: Waiting[]; chosen?: boolean; waiting?: number }     // no list: a server from before there was one
 }
 
 export type Doors = { open: boolean; name: string; language_names: Record<string, string>; passkeys?: string | null }

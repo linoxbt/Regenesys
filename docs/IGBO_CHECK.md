@@ -189,6 +189,11 @@ The most important part. It has to mean the same as the English.
 | Account | Akaụntụ | |
 | Saved | Echekwala | |
 | Show all {0} | Gosi ha niile {0} | |
+| Choose a recording | Họrọ ndekọ olu | |
+| {0} seconds | Sekọnd {0} | |
+| {0} waiting | {0} na-eche | |
+| Finish the one you started first. | Buru ụzọ mechaa nke ị malitere. | |
+| Another person who speaks your language has to listen before a recording can count. | Onye ọzọ na-asụ asụsụ gị ga-ege ntị tupu ndekọ olu agụọ. | |
 
 ## 3. The website
 

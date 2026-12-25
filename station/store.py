@@ -40,7 +40,8 @@ ADDED = {"people": {"hotkey": "TEXT", "joined_at": "REAL",        # joined_at is
                     "wallet": "TEXT"},       # a public address they saved for when pay starts. It puts nobody on the subnet
          "consents": {"learn": "INTEGER NOT NULL DEFAULT 0"},      # may AI learn from their recordings? Nobody was asked before 2.3
          "clips": {"at": "REAL"},
-         "tasks": {"validator": "TEXT NOT NULL DEFAULT ''", "played": "INTEGER NOT NULL DEFAULT 0"},
+         "tasks": {"validator": "TEXT NOT NULL DEFAULT ''", "played": "INTEGER NOT NULL DEFAULT 0",
+                   "chosen": "INTEGER NOT NULL DEFAULT 0", "seconds": "INTEGER"},
          "results": {"person": "TEXT", "validator": "TEXT"}}      # a result with no validator is for all of them
 INDEXES = """
 CREATE TABLE IF NOT EXISTS to_delete(name TEXT PRIMARY KEY);
@@ -58,7 +59,7 @@ UPDATE people SET label='' WHERE label NOT IN ('', 'deleted');
 AGREED = f"""EXISTS (SELECT 1 FROM consents WHERE person=people.id
   AND (version='{SUBNET_CONSENT_VERSION}' OR (people.hotkey IS NULL AND version='{CONSENT_VERSION}')))"""
 TEACHES = "(SELECT learn FROM consents WHERE person=people.id ORDER BY at DESC, rowid DESC LIMIT 1)=1"     # the latest answer counts
-MAX_OPEN = 4            # tasks of one kind a validator may have waiting for one person
+MAX_OPEN = 6            # tasks of one kind a validator may have waiting for one person
 JOINED_KEEP_S = 24 * 3600    # someone who opened the app and never agreed is forgotten after this
 MAX_REDOS = 50          # kept per round. Past that we've learned what we can
 SEEN_EVERY_S = 30       # how often an open page is written down as open
@@ -66,6 +67,15 @@ SEEN_EVERY_S = 30       # how often an open page is written down as open
 
 class NotAllowed(Exception):
     """Message is safe to show to the person."""
+
+
+def flac_seconds(sound: bytes) -> int | None:
+    """How long a recording is, from the first block of the file. None if it doesn't say."""
+    if len(sound) < 26 or sound[:4] != b"fLaC":
+        return None
+    n = int.from_bytes(sound[18:26])
+    rate, samples = n >> 44, n & (1 << 36) - 1
+    return max(1, round(samples / rate)) if rate and samples else None
 
 
 def private_folder(folder: Path) -> Path:
@@ -379,8 +389,9 @@ class Station:
                 return False
             if sound is not None:
                 write_file(self.to_hear(task.task_id), sound)
-            con.execute("INSERT INTO tasks(id,person,kind,body,given_at,expires_at,validator) VALUES(?,?,?,?,?,?,?)",
-                        (task.task_id, task.person, task.kind, task.model_dump_json(), self.now(), task.expires_at, validator))
+            con.execute("INSERT INTO tasks(id,person,kind,body,given_at,expires_at,validator,seconds) VALUES(?,?,?,?,?,?,?,?)",
+                        (task.task_id, task.person, task.kind, task.model_dump_json(), self.now(), task.expires_at, validator,
+                         sound and flac_seconds(sound)))
             return True
 
     def results(self, source: str = "", after: int = 0, limit: int = 50,
@@ -473,9 +484,13 @@ class Station:
             done = {k["kind"]: k["n"] for k in con.execute(
                 "SELECT kind, count(*) AS n FROM tasks WHERE person=? AND status='done' GROUP BY kind", (p["id"],))}
             for kind in out["roles"]:
-                t = con.execute("SELECT body FROM tasks WHERE person=? AND kind=? AND status='open' AND expires_at>? AND "
-                                "(kind='listen' OR json_extract(body,'$.language') IN (SELECT value FROM json_each(?))) ORDER BY given_at, rowid LIMIT 1", (p["id"], kind, now, p["languages"])).fetchone()
-                out[kind] = {"done": done.get(kind, 0), "task": json.loads(t["body"]) if t else None}
+                open_ = con.execute("SELECT * FROM tasks WHERE person=? AND kind=? AND status='open' AND expires_at>? AND "
+                                    "(kind='listen' OR json_extract(body,'$.language') IN (SELECT value FROM json_each(?))) "
+                                    "ORDER BY chosen DESC, given_at, rowid", (p["id"], kind, now, p["languages"])).fetchall()
+                out[kind] = {"done": done.get(kind, 0), "task": json.loads(open_[0]["body"]) if open_ else None}
+                if kind == "listen":        # they pick any of these. All it says is the language and the length
+                    out[kind] |= {"chosen": bool(open_ and open_[0]["chosen"]), "list": [
+                        {"task_id": t["id"], "language": json.loads(t["body"])["language"], "seconds": t["seconds"]} for t in open_]}
             return out
 
     def _open(self, con, person: str, task_id: str, kind: str) -> sqlite3.Row:
@@ -527,7 +542,20 @@ class Station:
             if t["status"] == "open":
                 self._finish(con, task_id, "skipped", SpeakResult(task_id=task_id, status="skipped"))
 
+    def pick(self, token: str, task_id: str) -> None:
+        """Take one from their list. Then it's the only one until it's answered or its time is up. Leaving the hard ones unanswered
+        would make somebody look like a better listener than they are."""
+        with self.db() as con:
+            t = self._open(con, self.person(con, token)["id"], task_id, "listen")
+            if t["status"] != "open" or t["expires_at"] <= self.now():
+                raise NotAllowed("That recording isn't available any more.")
+            if con.execute("SELECT 1 FROM tasks WHERE person=? AND kind='listen' AND status='open' AND chosen=1 AND id<>? AND expires_at>?",
+                           (t["person"], task_id, self.now())).fetchone():
+                raise NotAllowed("Finish the one you started first.")
+            con.execute("UPDATE tasks SET chosen=1 WHERE id=?", (task_id,))
+
     def sound(self, token: str, task_id: str) -> bytes:
+        self.pick(token, task_id)
         with self.look() as con:
             t = self._open(con, self.person(con, token)["id"], task_id, "listen")
         path = self.to_hear(task_id)

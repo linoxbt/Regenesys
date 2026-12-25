@@ -30,6 +30,7 @@ SPEAK_S = 24 * 3600         # a recording made with no signal can still arrive t
 LISTEN_S = 15 * 60          # a held seat blocks a panel, so it's short
 GRACE_S = 30                # an answer given just in time may still be on its way to us
 AHEAD = 2                   # tasks waiting on each phone, so slow data doesn't mean waiting
+HAND = 6                    # recordings on somebody's list. They're dealt by lot, and the person picks from them in any order
 AUDIT_WAIT_S = 24 * 3600    # after that a second panel isn't coming, and the speaker is paid on the first
 GOLD_DELAY_S = 300          # a known-answer clip comes at some moment up to this long after it was drawn
 CLIP_WAIT_S = 7 * 24 * 3600 # a clip too few people came to hear is let go. Those who did are paid
@@ -453,7 +454,7 @@ class Scheduler:
         while. Real clips would be wasted on them."""
         held = con.execute("SELECT count(*) FROM seats WHERE listener=? AND state='open'", (p["person"],)).fetchone()[0]
         learning = [x for x in p["languages"] if not self._ready(con, p["person"], x)]
-        for _ in range(AHEAD - held):
+        for _ in range(HAND - held):
             for language in self.rng.sample(learning, len(learning)):
                 if clip := self._gold_clip(con, p["person"], language):
                     self._seat(con, clip, p["person"], "gold", language)
@@ -546,12 +547,12 @@ class Scheduler:
         holds up the rest."""
         with self.db() as con:
             rounds = con.execute("SELECT * FROM rounds WHERE sent=0 AND state='open'").fetchall()
-            # A phone holds two at a time. The rest of someone's seats wait here, and their time starts when they're sent.
+            # A phone holds a few at a time. The rest of someone's seats wait here, and their time starts when they're sent.
             seats = [s for s in con.execute(
                 "SELECT s.*, c.sha256, r.pictures, row_number() OVER (PARTITION BY s.listener ORDER BY s.sent=0, s.given_at, s.rowid) "
                 "AS place FROM seats s JOIN clips c ON c.id=s.clip JOIN rounds r ON r.task_id=c.round WHERE s.state='open' "
                 "AND (s.sent<>0 OR s.given_at<=?)", (self.now(),))
-                if s["place"] <= AHEAD and s["sent"] != 1]
+                if s["place"] <= HAND and s["sent"] != 1]
             con.executemany("UPDATE seats SET sent=2, expires_at=? WHERE task_id=?",        # 2 means tried, not delivered yet
                             [(self.now() + LISTEN_S, s["task_id"]) for s in seats if s["sent"] == 0])
             cancel = con.execute("SELECT * FROM to_cancel").fetchall()
@@ -620,6 +621,13 @@ class Scheduler:
                 self._close(con, s["task_id"])
 
     # ------------------------------------------------- the open app, in this same process
+
+    def waiting_for(self, person: str, languages: list[str]) -> int:
+        """Recordings that still need a listener like this one."""
+        with self.look() as con:
+            return con.execute(f"SELECT count(*) FROM clips c JOIN rounds r ON r.task_id=c.round WHERE c.status='waiting' AND held<>1 AND "
+                               f"r.language IN (SELECT value FROM json_each(:l)) AND {self.NEW_TO_THEM} AND {self.EARS}<:n",
+                               {"p": person, "l": json.dumps(languages), "n": PANEL}).fetchone()[0]
 
     def progress(self, person: str) -> dict[str, dict]:
         """What became of someone's recordings: how many strangers heard each, and how many found the picture."""

@@ -408,3 +408,47 @@ def test_a_voice_nobody_came_back_to_hear_is_not_kept(w, tmp_path):
     w.t += 3600
     w.station.tidy()
     assert not list((tmp_path / "station/to_hear").glob("*.flac"))
+
+
+def test_a_listener_picks_from_a_list_that_says_only_the_language_and_the_length(w):
+    a, b, ear = w.start("yor"), w.start("yor"), w.start("yor", "hau")
+    for x in (a, b):
+        w.s.tick(), w.speak(x, synthetic_tune(101, seconds=7.0) if x == b else None)
+    w.s.tick()
+    listen = w.state(ear)["listen"]
+    assert listen["waiting"] == 0 and not listen["chosen"] and len(listen["list"]) == 2      # both are on their list already
+    assert all(set(x) == {"task_id", "language", "seconds"} for x in listen["list"])
+    assert sorted(x["seconds"] for x in listen["list"]) == [6, 7] and {x["language"] for x in listen["list"]} == {"yor"}
+    second = listen["list"][1]["task_id"]
+    assert w.call(ear, "POST", "pick", json={"task_id": second}).status_code == 200
+    now = w.state(ear)["listen"]
+    assert now["chosen"] and now["task"]["task_id"] == second
+
+
+def test_whoever_starts_a_recording_has_to_finish_it_before_another(w):
+    """Leaving the hard ones would make somebody look like a better listener than they are."""
+    a, ear = w.start("yor"), w.start("yor")
+    for _ in range(2):
+        w.s.tick(), w.speak(a)
+    w.s.tick()
+    first, second = (x["task_id"] for x in w.state(ear)["listen"]["list"])
+    assert w.call(ear, "GET", f"sound/{first}").status_code == 200
+    for how in (("POST", "pick", {"json": {"task_id": second}}), ("GET", f"sound/{second}", {})):
+        r = w.call(ear, how[0], how[1], **how[2])
+        assert r.status_code == 403 and "Finish the one" in r.json()["detail"]
+    assert w.call(ear, "POST", "answer", json={"task_id": second, "pick": 1, "language_ok": "yes", "answer_ms": 9}).status_code == 403
+    assert w.call(ear, "POST", "answer", json={"task_id": first, "pick": None, "language_ok": "yes", "answer_ms": 9}).json()["counted"]
+    assert w.call(ear, "POST", "pick", json={"task_id": second}).status_code == 200
+    assert w.call(a, "POST", "pick", json={"task_id": second}).status_code == 403       # and never one that was dealt to somebody else
+
+
+def test_people_are_told_how_many_recordings_need_them(w):
+    a, ear = w.start("yor"), w.start("yor")
+    w.s.tick(), w.speak(a)
+    w.t += 600
+    w.s.tick()                  # the listener's page has been closed for a while, so nothing was dealt to them
+    assert w.state(ear)["listen"]["waiting"] == 1 and w.state(a)["listen"]["waiting"] == 0     # never their own
+    w.s.tick()
+    assert (w.state(ear)["listen"]["waiting"], len(w.state(ear)["listen"]["list"])) == (0, 1)
+    w.listen(ear), w.s.tick()
+    assert (w.state(ear)["listen"]["waiting"], w.state(ear)["listen"]["list"]) == (0, [])

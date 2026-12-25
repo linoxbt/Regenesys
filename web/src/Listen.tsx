@@ -1,7 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
-import { getSound, post, Refused, type Task } from './api'
-import { Big, picture, Pictures, Player, Problem, Small, smoothly, Title } from './ui'
-import { m, t } from './words'
+import { getSound, post, Refused, type Task, type Waiting } from './api'
+import { Big, Icon, picture, Pictures, Player, Problem, Small, smoothly, Title } from './ui'
+import { m, nameOf, t } from './words'
+
+/** The recordings dealt to this person, by lot. They hear them in any order, and finish each one they start. */
+export function Choose({ list, names, done, picked }: { list: Waiting[]; names: Record<string, string>; done: number; picked: () => Promise<string> }) {
+  const [busy, setBusy] = useState(''), [problem, setProblem] = useState('')
+  async function pick(id: string) {
+    setBusy(id); setProblem('')
+    try { await post('pick', { task_id: id }) } catch (e) { setProblem((e as Error).message) }
+    await picked(); setBusy('')
+  }
+  return <>
+    <Title>{t('Choose a recording')}</Title>
+    <Problem>{problem}</Problem>
+    <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-4">{list.map(x => <li key={x.task_id} className="enter">
+      <button type="button" disabled={!!busy} onClick={() => pick(x.task_id)} className="flex min-h-20 w-full items-center gap-4 rounded-2xl bg-panel p-4 text-left ring-1 ring-line active:bg-body disabled:opacity-60">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-voice"><Icon is="play" /></span>
+        <span className="flex flex-col"><span className="font-bold">{nameOf(x.language, names[x.language])}</span>
+          {x.seconds && <span className="text-sm text-soft">{t('{0} seconds', x.seconds)}</span>}</span>
+      </button></li>)}</ul>
+    <p className="text-sm text-soft">{t('{0} finished', done)}</p>
+  </>
+}
 
 export function Listen({ task, language, done, next, reported }: { task: Task; language: string; done: number; next: (late?: boolean) => void; reported?: (hidden: boolean) => void }) {
   const [sound, setSound] = useState<Blob | null>(null), [heard, setHeard] = useState(false), [problem, setProblem] = useState('')

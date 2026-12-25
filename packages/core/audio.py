@@ -67,6 +67,8 @@ def process(upload: bytes, limit_s: int = 40) -> Audio:
                   "-ar", str(RATE), "-f", "s16le", "pipe:1"], upload)
     flac = ffmpeg(["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1",
                    "-f", "flac", "pipe:1"], pcm)
+    # Writing to a pipe, ffmpeg can't go back to say how long it is. The length goes in the last 36 bits of these eight bytes.
+    flac = flac[:18] + (int.from_bytes(flac[18:26]) >> 36 << 36 | len(pcm) // 2).to_bytes(8) + flac[26:]
     x = np.frombuffer(pcm, dtype="<i2").astype(np.float64) / 32768
     window = max(1, min(len(x), RATE // 2))
     total = np.concatenate(([0.0], np.cumsum(x**2)))

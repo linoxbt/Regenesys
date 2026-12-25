@@ -246,6 +246,7 @@ def test_eggon_and_hausa_run_side_by_side(world):
 def test_panels_are_drawn_from_everyone_not_from_whoever_is_free_first(world, monkeypatch):
     """Friends who never left and answered at once once got half the seats on a cheat's panels, with 30% of the listeners."""
     monkeypatch.setattr(sched, "GOLD_SHARE", 0.0)
+    monkeypatch.setattr(sched, "HAND", 2)
     ears = [world.join(f"l{i}", roles=("listen",)) for i in range(5)]
     world.qualify(ears), world.drain(ears)
     a = world.join("speaker")
@@ -253,7 +254,7 @@ def test_panels_are_drawn_from_everyone_not_from_whoever_is_free_first(world, mo
         world.s.tick(), world.speak(a)
     world.s.tick()              # nobody has answered anything, so everyone is busy, and still in every draw
     assert [r["n"] for r in world.rows("SELECT count(*) AS n FROM seats WHERE purpose='panel' GROUP BY clip")] == [5, 5, 5]
-    for x in ears:              # but a phone never holds more than two
+    for x in ears:              # but a phone never holds more than its hand
         me = world.person(x)
         with world.station.db() as con:
             assert con.execute("SELECT count(*) FROM tasks WHERE person=? AND status='open'", (me,)).fetchone()[0] == 2

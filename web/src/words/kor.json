@@ -172,5 +172,10 @@
 "Dashboard": "대시보드",
 "Account": "계정",
 "Saved": "저장했습니다",
-"Show all {0}": "{0}개 모두 보기"
+"Show all {0}": "{0}개 모두 보기",
+"Choose a recording": "녹음을 고르세요",
+"{0} seconds": "{0}초",
+"{0} waiting": "{0}개 대기 중",
+"Finish the one you started first.": "먼저 시작한 것을 끝내 주세요.",
+"Another person who speaks your language has to listen before a recording can count.": "같은 언어를 쓰는 다른 사람이 들어야 녹음이 인정될 수 있습니다."
 }

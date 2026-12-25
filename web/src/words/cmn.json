@@ -172,5 +172,10 @@
 "Dashboard": "概览",
 "Account": "账户",
 "Saved": "已保存",
-"Show all {0}": "显示全部 {0} 条"
+"Show all {0}": "显示全部 {0} 条",
+"Choose a recording": "选择一段录音",
+"{0} seconds": "{0} 秒",
+"{0} waiting": "{0} 段等待中",
+"Finish the one you started first.": "请先完成您已经开始的那一段。",
+"Another person who speaks your language has to listen before a recording can count.": "需要另一位会说您的语言的人听过，录音才能算数。"
 }

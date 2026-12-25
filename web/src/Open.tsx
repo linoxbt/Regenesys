@@ -17,10 +17,10 @@ const Choice = ({ look, low, title, about, disabled, onClick, children }: { look
   </Big>
 
 /** `low` is for the dashboard, where other things need room. `only` leaves out what someone wasn't invited to do. */
-export const SpeakOrListen = ({ go, disabled, low, only }: { go: (to: 'speak' | 'listen') => void; disabled?: boolean; low?: boolean; only?: State['roles'] }) => <div className={`flex flex-col gap-4 lg:grid lg:auto-cols-fr lg:grid-flow-col ${low ? 'lg:gap-5' : 'lg:gap-6'}`}>
+export const SpeakOrListen = ({ go, disabled, low, only, waiting }: { waiting?: number; go: (to: 'speak' | 'listen') => void; disabled?: boolean; low?: boolean; only?: State['roles'] }) => <div className={`flex flex-col gap-4 lg:grid lg:auto-cols-fr lg:grid-flow-col ${low ? 'lg:gap-5' : 'lg:gap-6'}`}>
   {only?.includes('speak') !== false && <Choice look="main" low={low} title={t('Speak')} about={t('Describe a picture')} disabled={disabled} onClick={() => go('speak')}>
     <circle cx="0" cy="60" r="26" /><g fill="none" stroke="currentColor" strokeWidth="13" strokeLinecap="round"><path d="M38 28A50 50 0 0 1 38 92M62 4A84 84 0 0 1 62 116" /></g></Choice>}
-  {only?.includes('listen') !== false && <Choice look="plain" low={low} title={t('Listen')} about={t('Find the picture')} disabled={disabled} onClick={() => go('listen')}>
+  {only?.includes('listen') !== false && <Choice look="plain" low={low} title={t('Listen')} about={waiting ? t('{0} waiting', waiting) : t('Find the picture')} disabled={disabled} onClick={() => go('listen')}>
     {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i % 2 * 48 + 8} y={(i >> 1) * 42 - 1} width="40" height="34" rx="8" className={i === 3 ? 'fill-voice' : 'fill-line'} />)}</Choice>}
 </div>
 

@@ -186,6 +186,8 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
                 keep = {"task_id", "language", "min_s", "max_s"} | ({"target"} if kind == "speak" else set())
                 s[kind]["task"] = {k: v for k, v in task.items() if k in keep} | {
                     "pictures": [scenes.svg(scenes.Scene(**p)) for p in task["pictures"]]}
+        if scheduler and s.get("listen"):
+            s["listen"]["waiting"] = scheduler.waiting_for(station.id_of(token), s["languages"])
         hotkey = s.pop("hotkey")
         s |= {"on_subnet": bool(hotkey), "earned": earned_by(hotkey) if earned_by and hotkey and s["step"] == "work" else None}
         return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "tells": scheduler is not None,
@@ -278,6 +280,12 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     @app.post("/api/skip")
     def skip(token: Token, body: TaskOnly):
         station.skip(token, body.task_id)
+        return {"ok": True}
+
+    @app.post("/api/pick")
+    def pick(token: Token, body: TaskOnly):
+        """The one they want to hear, from the list they were dealt."""
+        station.pick(token, body.task_id)
         return {"ok": True}
 
     @app.get("/api/sound/{task_id}")

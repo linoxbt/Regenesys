@@ -191,6 +191,11 @@ The most important part. It has to mean the same as the English.
 | Account | Asusu | |
 | Saved | An ajiye | |
 | Show all {0} | Nuna duka {0} | |
+| Choose a recording | Zaɓi rikodi | |
+| {0} seconds | Daƙiƙa {0} | |
+| {0} waiting | {0} suna jira | |
+| Finish the one you started first. | Ka fara gama wanda ka fara. | |
+| Another person who speaks your language has to listen before a recording can count. | Dole wani mai jin harshenka ya saurara kafin rikodi ya ƙidaya. | |
 
 ## 3. The website
 

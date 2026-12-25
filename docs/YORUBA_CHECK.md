@@ -189,6 +189,11 @@ The most important part. It has to mean the same as the English.
 | Account | Àkántì | |
 | Saved | A ti fi pamọ́ | |
 | Show all {0} | Fi gbogbo {0} hàn | |
+| Choose a recording | Yan ohùn kan | |
+| {0} seconds | Ìṣẹ́jú àáyá {0} | |
+| {0} waiting | {0} ń dúró | |
+| Finish the one you started first. | Kọ́kọ́ parí èyí tí o ti bẹ̀rẹ̀. | |
+| Another person who speaks your language has to listen before a recording can count. | Ẹlòmíràn tó ń sọ èdè rẹ gbọ́dọ̀ gbọ́ ọ kí ohùn kan tó lè kà. | |
 
 ## 3. The website
 

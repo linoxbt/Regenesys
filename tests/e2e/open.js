@@ -62,7 +62,7 @@ const assert = (ok, why) => { if (!ok) throw new Error('FAILED: ' + why); consol
     const bisi = await person();
     await bisi.goto(BASE + '/app?speak=yor'); await bisi.click('button:has-text("Listen")'); await agree(bisi);
     await bisi.click('text=I can\'t do this here'); await bisi.waitForSelector('text=Save your private link'); await shot(bisi, 'o7b-link'); await bisi.click('button:text-is("Carry on")');
-    await bisi.waitForSelector('text=Which picture?'); await bisi.click('button:has-text("Play")'); await bisi.waitForTimeout(600); await shot(bisi, 'o8-listen');
+    await bisi.waitForSelector('h1:text-is("Choose a recording")'); await shot(bisi, 'o7c-list'); await bisi.click('main li button'); await bisi.waitForSelector('text=Which picture?'); await bisi.click('button:has-text("Play")'); await bisi.waitForTimeout(600); await shot(bisi, 'o8-listen');
     assert(await fits(bisi), 'someone who follows a shared link hears a stranger at once');
     await bisi.click('main img >> nth=0'); await bisi.waitForSelector('text=Was that Yoruba?'); await bisi.click('button:text-is("Yes")');
     await bisi.waitForFunction(() => /1 finished|Nothing to hear yet/.test(document.body.textContent));

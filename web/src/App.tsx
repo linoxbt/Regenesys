@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { KeepAccount } from './Account'
 import { cameBack, enter, forget, getState, key, post, Refused, type State } from './api'
 import { Dashboard } from './Dashboard'
-import { Listen } from './Listen'
+import { Choose, Listen } from './Listen'
 import { Menu } from './Menu'
 import { Invite, Start } from './Open'
 import { dropAll, keepOnly, sendWaiting } from './outbox'
@@ -71,7 +71,8 @@ export function App() {
   // Someone invited to do one thing goes straight to it. Everyone else starts at the dashboard
   const desk = at === 'dashboard' || at === 'account' || at === 'pay' || at === 'delete' ? at : null
   const kind = s?.step !== 'work' || desk || keepNow ? null : s.roles.length === 1 ? s.roles[0] : at === 'speak' || at === 'listen' ? at : null
-  const task = kind && s?.[kind]?.task
+  const list = kind === 'listen' && !s?.listen?.chosen ? s?.listen?.list : undefined        // nothing picked from it yet
+  const task = kind && !list && s?.[kind]?.task
   useEffect(() => {       // nothing to do yet: look again soon, which also tells the server we're here
     if (!kind || (task && !moving)) return
     let t = 0
@@ -94,6 +95,7 @@ export function App() {
     if (keepNow) return <KeepAccount place={s.passkeys} next={carryOn} />
     if (desk === 'account' || desk === 'pay') return <MyAccount s={s} refresh={refresh} open={desk === 'pay' ? 'pay' : undefined} leave={() => go('delete')} />
     if (!kind) return <Dashboard s={s} work={work} address={() => go('pay')} />
+    if (!moving && list?.length) return <Choose list={list} names={s.language_names} done={s.listen!.done} picked={refresh} />
     if (moving || (!task && quiet.current < 2 && !problem)) return <Quiet><Title>{t('Getting the next one…')}</Title><Problem>{problem}</Problem></Quiet>
     if (!task && kind === 'speak' && s.joined && s.speak!.done > 0) return <>
       <Title>{t('That\'s plenty for now')}</Title>
