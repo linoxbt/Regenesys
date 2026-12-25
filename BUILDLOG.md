@@ -2,6 +2,26 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 25 December 2026: a list to choose from, and testnet
+
+The owner asked for two things: let listeners browse, and connect the chain, using the test tokens claimed the day before. That opens testnet before the 20-clip test. The test and its pass rule are unchanged.
+
+**Built**
+
+- **Listeners choose from a list** of up to six recordings. Which six is drawn by lot, and the list shows only the language and length, so nobody can go looking for a friend's clip. Once they start one they must finish it, or say it's bad
+- The dashboard says how many recordings are waiting, and tells speakers that someone else has to listen
+- **The hosted server can be on the subnet.** It makes and holds its own keys, gives each invited person a place, and runs its own validator beside the app. If the chain is down, the app carries on
+- The control page shows the subnet: the validator, places, the last pay round, and when to add test tokens
+
+**Went wrong**
+
+- The first try to make the subnet on testnet was refused, because someone else had taken the slot seconds before. Nothing was spent. The script now waits for the block a slot opens
+- Stopping the server left its validator running. It now stops with it
+- The server could have paid twice for one person's place, by trusting an old copy of the subnet. It now looks at the chain first, and there's a test for it
+- Opening testnet made one of our own checks weaker. A validator that calls a simulated run a testnet run used to be caught twice, and is now caught once, by the language rates. We still catch 20 of 24 lies. `evidence/attacks/validator.md` has the new result
+
+**Tried on a private chain, with scripted people:** `scripts/hosted_round.py`. With no language rate, every token was burned, as it should be.
+
 ## 25 December 2026: one dashboard, one account page
 
 The owner found the app's pages scattered. Recordings, pay, languages, choices and sign-in each had a page of their own.

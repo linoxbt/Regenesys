@@ -7,8 +7,10 @@ import './index.css'
 
 type Language = { code: string; name: string; people: number; waiting: number; passed: number; failed: number; known: number; trusted: number; lessons: number; out_of_known: number; oldest_waiting_hours: number | null }
 type Asking = { id: string; name: string; languages: string[]; about: string; link: string; at: number }
+type Subnet = { network: string; netuid: number; block: number | null; validator: string; people: number; payer: string; payer_has: number | null; validator_joined: boolean; validator_ready: boolean
+  places: number; places_ready: number; pay: { epoch: number; at: string; burned: number; clips: number } | null }
 type All = {
-  sum: { people: number; today: number; consent_recorded: string[]; languages: Language[] }
+  sum: { subnet?: Subnet | null; people: number; today: number; consent_recorded: string[]; languages: Language[] }
   reports: { clip: string; language: string; reports: number; hidden: number; picture: string }[]
   known: { known: { id: string; language: string; answers: number; right: number; picture: string }[]; more: number }
   ai: { asking: Asking[]; teams: { name: string; languages: string[]; stopped: boolean; lessons: number }[] }
@@ -57,12 +59,23 @@ function Known({ c, done }: { c: All['known']['known'][0]; done: () => void }) {
 
 const KINDS = [['gold', 'Record known answers', 'They speak, and you sit beside them to check each clip.'], ['speak', 'Speak', ''], ['listen', 'Listen', ''], ['both', 'Speak and listen', '']] as const
 
-function Invite({ recorded }: { recorded: string[] }) {
-  const [kind, setKind] = useState<string>('gold'), [on, setOn] = useState<string[]>([]), [read, setRead] = useState(false), [link, setLink] = useState('')
+function OnChain({ s }: { s: Subnet }) {
+  const rows: [string, string][] = [
+    ['Validator', s.validator_ready ? 'Working' : s.validator_joined ? 'On the subnet, and needs more stake' : 'Not on the subnet yet'],
+    ['People with a place', `${s.places_ready} of ${s.places}`],
+    ['Last pay round', s.pay ? `Round ${s.pay.epoch}, ${new Date(s.pay.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. ${s.pay.clips} recordings judged, ${Math.round(s.pay.burned * 100)}% burned` : 'None yet'],
+    ['Test tokens for new places', s.payer_has == null ? 'Checking' : s.payer_has.toFixed(3)]]
+  return <Panel className="max-w-[60rem]"><dl className="flex flex-col">{rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-6 border-t border-line py-2.5 first:border-0"><dt className="text-soft">{k}</dt><dd className="font-bold">{v}</dd></div>)}</dl>
+    {s.payer_has != null && s.payer_has < 0.05 && <><p>To give more people a place, send test tokens to this address:</p><p className="break-all font-medium">{s.payer}</p><Copy text={s.payer}>Copy the address</Copy></>}
+  </Panel>
+}
+
+function Invite({ recorded, subnet }: { recorded: string[]; subnet: boolean }) {
+  const [kind, setKind] = useState<string>('gold'), [on, setOn] = useState<string[]>([]), [read, setRead] = useState(false), [paid, setPaid] = useState(false), [link, setLink] = useState('')
   const { busy, problem, run } = useDo(), must = on.length > 0 && !on.some(x => recorded.includes(x))
   const make = () => run(async () => {
     const speaks = kind !== 'listen', listens = kind === 'listen' || kind === 'both'
-    const { key: who } = await api('owner/invite', { speak: speaks, listen: listens, gold: kind === 'gold', languages: on, ...(must && { read_aloud: read }) })
+    const { key: who } = await api('owner/invite', { speak: speaks, listen: listens, gold: kind === 'gold', languages: on, ...(subnet && paid && { subnet: true }), ...(must && { read_aloud: read }) })
     setLink(`${location.origin}/app#${who}`)
   })
   if (link) return <Panel className="max-w-[44rem]"><h3 className="font-bold">Send this link to that person only</h3><p className="break-all">{link}</p><p className="text-sm text-soft">It's their account, and we can't show it again.</p>
@@ -72,6 +85,7 @@ function Invite({ recorded }: { recorded: string[] }) {
       <label key={k} className="flex min-h-14 items-center gap-3 rounded-xl bg-panel px-3 py-2 font-medium ring-1 ring-line has-checked:ring-2 has-checked:ring-ink"><input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} /><span>{name}{about && <span className="block text-sm font-normal text-soft">{about}</span>}</span></label>)}</fieldset>
     <fieldset><legend className="mb-2 font-medium">Which languages do they speak?</legend><Pick names={NAMES} on={on} set={setOn} /></fieldset>
     {must && <label className="flex max-w-[44rem] items-center gap-3 rounded-xl bg-panel p-3 font-medium ring-1 ring-line"><input type="checkbox" checked={read} onChange={e => setRead(e.target.checked)} />I'll read them the consent words myself, in a language they understand, before they agree.</label>}
+    {subnet && <label className="flex max-w-[44rem] items-center gap-3 rounded-xl bg-panel p-3 font-medium ring-1 ring-line"><input type="checkbox" checked={paid} onChange={e => setPaid(e.target.checked)} /><span>Put them on the test subnet<span className="block text-sm font-normal text-soft">Their results go on a public record. Known answers and listeners there are separate from the app's.</span></span></label>}
     <Problem>{problem}</Problem>
     <Big look="main" className="max-w-[27rem]" disabled={busy || !on.length || (must && !read)} onClick={make}>Make a link</Big>
   </div>
@@ -96,7 +110,10 @@ function Control() {
         <tbody>{used.map(l => <tr key={l.code}><th scope="row">{l.name}{next(l) && <span>{next(l)}</span>}</th>{COLUMNS.map(([h, of]) => <td key={h} data-of={h}>{of(l).toLocaleString('en')}</td>)}</tr>)}</tbody></table>}
       {used.length < sum.languages.length && <p className="text-soft">Nobody yet: {sum.languages.filter(l => !used.includes(l)).map(l => l.name).join(', ')}</p>}
     </Section>
-    <Section title="Invite someone" note="Known answers come first. Until a language has them, listeners can't be checked and nothing counts."><Invite recorded={sum.consent_recorded} /></Section>
+    <div className={sum.subnet ? 'grid items-start gap-10 xl:grid-cols-2' : 'contents'}>
+    <Section title="Invite someone" note="Known answers come first. Until a language has them, listeners can't be checked and nothing counts."><Invite recorded={sum.consent_recorded} subnet={!!sum.subnet} /></Section>
+    {sum.subnet && <Section title={`Subnet ${sum.subnet.netuid} on ${sum.subnet.network === 'test' ? 'testnet' : 'a private chain'}`} note="Test tokens have no cash value. Until the 20-clip test sets a language's rate, all of them are burned."><OnChain s={sum.subnet} /></Section>}
+    </div>
     <Section title="Known-answer clips" note={known.known.length ? 'Worst first. If nearly everyone misses one, the clip is probably wrong.' : 'None yet. Invite someone to record them, and sit beside them while they do.'}>
       {!!known.known.length && <div className={GRID}>{known.known.map(c => <Known key={c.id} c={c} done={turn} />)}</div>}
       {!!known.more && <p>{known.more} more aren't shown.</p>}</Section>

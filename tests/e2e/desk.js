@@ -50,6 +50,12 @@ const must = (ok, what) => { if (!ok) throw new Error(what) }
     await owner.check('text=I\'ll read them the consent words'); await owner.click('button:text-is("Make a link")')
     const link = await owner.locator('p:has-text("/app#")').textContent()
 
+    await owner.waitForSelector('h2:text-is("Subnet 2 on a private chain")'); await owner.waitForSelector('text=2 recordings judged, 100% burned'); await owner.waitForSelector('text=3 of 4')
+    await owner.click('button:text-is("Invite someone else")'); await owner.check('text=Put them on the test subnet')
+    if (!await owner.locator('label:text-is("Yoruba") input').isChecked()) await owner.check('label:text-is("Yoruba")')
+    await owner.check('text=I\'ll read them the consent words'); const asked = owner.waitForRequest(r => r.url().endsWith('/api/owner/invite')); await owner.click('button:text-is("Make a link")')
+    must((await asked).postDataJSON().subnet === true, 'the invitation is for the subnet'); await owner.waitForSelector('p:has-text("/app#")'); await see(owner, 'owner-subnet')
+
     await team.reload(); await team.waitForSelector('text=54 lessons waiting for you'); await see(team, 'team')
     const [file] = await Promise.all([team.waitForEvent('download', { timeout: 30000 }), team.click('button:has-text("Download 50 lessons")')])
     const zip = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lessons-')), 'a.zip'); await file.saveAs(zip)

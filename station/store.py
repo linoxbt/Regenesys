@@ -346,9 +346,10 @@ class Station:
         with self.look() as con:
             return self.person(con, token, agreed=False)["id"]
 
-    def on_subnet(self, token: str) -> bool:
+    def on_subnet(self, token: str) -> str | None:
+        """Their hotkey, if they have a place there."""
         with self.look() as con:
-            return self.person(con, token, agreed=False)["hotkey"] is not None
+            return self.person(con, token, agreed=False)["hotkey"]
 
     def listen_task(self, token: str, task_id: str) -> str:
         """The same name back, once we know it's theirs."""
@@ -370,7 +371,8 @@ class Station:
         """Who has agreed and is still here. No labels."""
         with self.look() as con:
             return [{"person": p["id"], "roles": json.loads(p["roles"]), "languages": json.loads(p["languages"]),
-                     "last_seen": p["last_seen"], "joined": p["joined_at"] is not None, "learn": bool(p["teaches"])}
+                     "last_seen": p["last_seen"], "joined": p["joined_at"] is not None, "learn": bool(p["teaches"]),
+                     "on_subnet": p["hotkey"] is not None}
                     for p in con.execute(f"SELECT *, {TEACHES} AS teaches FROM people WHERE left_at IS NULL AND {AGREED}")]
 
     def give(self, task: Task, sound: bytes | None = None, validator: str = "") -> bool:

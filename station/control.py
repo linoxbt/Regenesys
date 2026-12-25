@@ -32,6 +32,7 @@ class Invite(Body):
     listen: bool = False
     languages: Languages
     gold: bool = False
+    subnet: bool = False            # on the subnet, with a hotkey we make and hold for them
     read_aloud: bool = False        # the owner will read them the consent words, because nobody has recorded them yet
 
 
@@ -52,8 +53,11 @@ def shown(c: dict) -> dict:
     return {k: v for k, v in c.items() if k not in ("pictures", "target")} | {"picture": scenes.svg(scenes.Scene(**picture))}
 
 
-def add_control(app: FastAPI, station: Station, scheduler, learning, owner, trust_as_gold=None) -> None:
+def add_control(app: FastAPI, station: Station, scheduler, learning, owner, trust_as_gold=None, subnet=None) -> None:
     guard = [Depends(owner)]
+    if subnet:
+        from station.subnet import Both
+        scheduler = Both(scheduler, subnet.rounds)
 
     @app.get("/api/owner/overview", dependencies=guard)
     def overview():
@@ -63,7 +67,7 @@ def add_control(app: FastAPI, station: Station, scheduler, learning, owner, trus
             known[c["language"]] = known.get(c["language"], 0) + 1
         if learning:
             lessons = {x["code"]: x["lessons"] for x in learning.chart()["languages"]}
-        return {"people": people["people"], "today": people["today"], "consent_recorded": [x for x in LANGUAGES if not station.must_be_read_to([x])],
+        return {"subnet": subnet and subnet.for_owner(), "people": people["people"], "today": people["today"], "consent_recorded": [x for x in LANGUAGES if not station.must_be_read_to([x])],
                 "languages": [{
                     "code": x, "name": name, "people": people["languages"].get(x, 0), "lessons": lessons.get(x, 0), "known": known.get(x, 0),
                     "waiting": clips.get(x, {}).get("waiting", 0), "passed": clips.get(x, {}).get("passed", 0), "failed": clips.get(x, {}).get("failed", 0),
@@ -107,7 +111,12 @@ def add_control(app: FastAPI, station: Station, scheduler, learning, owner, trus
             raise HTTPException(400, "Choose speak, listen or both. Known-answer clips come from people who only speak.")
         if station.must_be_read_to(body.languages) and not body.read_aloud:
             raise HTTPException(400, READ_IT)
-        link = station.invite(body.label, roles, body.languages)
-        if body.gold:
+        if body.subnet and not subnet:
+            raise HTTPException(400, "This server isn't on the subnet yet.")
+        hotkey = subnet.new_place() if body.subnet else None
+        link = station.invite(body.label, roles, body.languages, hotkey)
+        if body.gold and hotkey:
+            subnet.rounds.trust_as_gold(hotkey)
+        elif body.gold:
             trust_as_gold(station.id_of(link))
         return {"key": link}

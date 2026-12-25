@@ -94,6 +94,18 @@ jobs:
       - run: python scripts/local_round.py --open --hard
       - run: scripts/localnet.sh stop
         if: always()
+  round-hosted: # the server as it's hosted, making its own keys and running its own validator, on hidden weights
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: pip install -c requirements.lock -e '.[chain]' & scripts/localnet.sh start & wait %1 && wait %2
+      - run: python scripts/hosted_round.py
+      - run: scripts/localnet.sh stop
+        if: always()
   image:        # the server as it's hosted: starts on an empty volume, answers, and holds no powers
     runs-on: ubuntu-latest
     timeout-minutes: 10

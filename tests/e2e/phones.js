@@ -75,7 +75,7 @@ class Phone {
   }
 
   async listen() {
-    await this.title('Which picture?');
+    await this.title('Choose a recording'); await this.page.click('main li button'); await this.title('Which picture?');
     for (let i = 0; !this.sounds.length; i++) { if (i > 100) throw new Error('no sound came'); await this.page.waitForTimeout(100); }
     const sound = (await this.sounds.shift()).toString('base64'), heard = await this.ask('/hear', {sound, pictures: await this.pictures()});
     if (!this.done) await this.shot('2-listening');

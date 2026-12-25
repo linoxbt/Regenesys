@@ -78,6 +78,9 @@ Gwandara (`gwn`) and Tiv (`tiv`) aren't in the table. Other models may still kno
 | Local chain | `subtensor-localnet:devnet`, spec 602, pinned by hash in `scripts/localnet.sh`. Blocks every 0.25 s, ready in about 25 s | Ran it |
 | Hidden weights | The chain fetches `api.drand.sh` to reveal them. Without it, the commit is accepted and **the weights never appear, with no error** | Seen on the local chain |
 | Spending limit and new subnets | With `max_spend_tao` set, `RegisterSubnet` is refused, because its price isn't known beforehand. On testnet we read the price, get the owner's yes, then send that one step without the limit | Seen on the local chain |
+| Trying too early for a new subnet | Refused with "rate limit", and nothing is spent | Tried on testnet, 25 December |
+| How fast a free slot goes | Within seconds. The last ones were 720 or 721 blocks apart, so `scripts/subnet.py create --slots 1` waits for the block | Live read, testnet, 25 December |
+| Stake a validator needs, testnet | Any amount above zero | Live read, `StakeThreshold` is 0 |
 | Subnet settings | Can't be changed in the last blocks before an epoch. Wait and send again | Seen on the local chain |
 
 So never mine on the owner's hotkey, because its pay would be burned.

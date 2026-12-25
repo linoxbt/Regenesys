@@ -1,48 +1,46 @@
-# Putting Regenesys on testnet
+# Regenesys on testnet
 
-**Not allowed yet.** This waits for the 20-clip result and the owner's yes. Until then the code refuses every network but the private one (`packages/chain/__init__.py`). The same commands run a whole subnet on the private chain in `scripts/local_round.py`, so each has been tried there. None has been tried on testnet.
+The owner opened testnet on 25 December 2026, before the 20-clip test. That test and its pass rule haven't changed. **Until it gives a language a rate, the validator burns every token,** so nobody is paid for a gap we haven't measured. The code can't reach mainnet (`packages/chain/__init__.py`).
 
-Testnet tokens have no cash value. The hotkeys below are all ours, and the site and README must say so.
+Testnet tokens have no cash value. **We made every key below and we hold them.** They show who did what. They don't show that people are independent.
 
-## Before
+## Who holds what
 
-1. The 20-clip test passed, and `evidence/benchmark/rates.json` exists: `python benchmark/report.py --rates`.
-2. The owner said yes. Then add `"test"` with its address from [Bittensor's docs](https://docs.learnbittensor.org) to `NETWORKS`, and change `test_operator_script_only_reaches_the_networks_we_allow` in the same commit.
-3. **The owner makes the wallets on their own computer** with `btcli wallet create`, and never pastes a key, a seed phrase or a password into a chat. One for the subnet's owner, one for the validator, and one per person who takes part.
-4. Testnet tokens in those wallets. A subnet's price changes by the hour, and only one can be made network-wide every 2.4 hours, so check it the day before.
+| Key | Where | What it does |
+|---|---|---|
+| Subnet owner | The build machine, with a backup the owner of Regenesys holds | Made the subnet. Pay sent to it is burned |
+| Payer | The server's private volume | Pays for people's places. What's in it is the most that can be spent |
+| Validator | The server's private volume | Hands out rounds, counts votes, sets weights |
+| One for each invited person | The server's private volume | Their place on the subnet. They never need a wallet |
 
-## On the day
+Nobody is put on the subnet without an invitation that says so, and they agree to wording 3.1 first, which says their results go on a public record. People who joined the open app stay off it.
+
+## Setting it up
 
 ```bash
 pip install -c requirements.lock -e ".[chain]"
 
-# 1. The subnet. It prints its number. Say the most you'll spend, and it stops if the price is higher
-python scripts/subnet.py create --network test --wallet owner --most 5
-python scripts/subnet.py start  --network test --netuid N --wallet owner     # if the chain made you wait before starting it
+# 1. The subnet. One can be made every 2.4 hours network-wide, so this waits for the next free slot. Say the most you'll spend
+python scripts/subnet.py create --network test --wallet owner --most 1.2 --slots 1
+python scripts/subnet.py start  --network test --netuid N --wallet owner     # only if create couldn't start it
 
-# 2. A place for the validator, and enough stake to set weights
-python scripts/subnet.py join  --network test --netuid N --wallet validator --most 5
-python scripts/subnet.py stake --network test --netuid N --wallet validator --amount 100 --most 100
+# 2. The server makes its own keys. The control page shows the payer's address, and /api/subnet the validator's
+#    Build with EXTRAS=[chain], open a TCP proxy to port 8091, and set SUBNET=test:N
+#    On Railway the proxy's address is found by itself. Elsewhere set SUBNET_ADDRESS=host:port
 
-# 3. A place for each person, then where to reach the server that serves them
-python scripts/subnet.py join --network test --netuid N --wallet ada --most 5
-python -m station certificate                       # on the server
-python scripts/subnet.py publish --network test --netuid N --wallet ada --ip SERVER_IP --port 8091 --certificate FROM_ABOVE
+# 3. A place and a little stake for the server's validator, paid by the owner's wallet. Then send the payer some test tokens
+python scripts/subnet.py join  --network test --netuid N --wallet owner --address VALIDATOR --most 0.01
+python scripts/subnet.py stake --network test --netuid N --wallet owner --address VALIDATOR --amount 0.1 --most 0.12
 
-# 4. Invite them, and serve
-python -m station invite "Ada" --speak --languages ego --hotkey ADAS_ADDRESS
-python -m station serve --network test --netuid N --miner-host SERVER_IP --validator VALIDATOR_ADDRESS
-
-# 5. The validator, on its own machine
-python -m validator gold RECORDERS_ADDRESS          # someone who records beside you
-python -m validator run --network test --netuid N --wallet validator --benchmark evidence/benchmark/rates.json --evidence evidence/runs/testnet-1
-#    add --school-port 8100 and OWNER_KEY to let approved AI teams learn from clips whose speakers said yes. It listens on this machine only
+# 4. Invite people from the control page, and tick "Put them on the test subnet"
 ```
 
-The server needs one address and port the outside can reach directly, because validators talk to it by IP. Railway gives a service a shared web address, not its own IP, so the station for testnet probably has to live on a small rented machine. That hasn't been tried.
+`python scripts/hosted_round.py` does all of this on a private chain with scripted people, and checks that votes became weights.
 
-## After
+Someone else can still run the parts apart, with keys of their own: `python -m station serve --netuid N` and `python -m validator run --netuid N`. `scripts/local_round.py` does that with three stations.
 
-- `make verify` on the published run
-- Update the README, the site and `docs/LIMITS.md`, with the NetUID and a list of the hotkeys that are ours
-- Stop the validator with Ctrl+C. Starting it again with the same `--evidence` folder carries on the same record
+## Not done yet
+
+- People who already use the app can't move themselves onto the subnet
+- Language rates, which wait for the 20-clip test
+- `make verify` on a testnet record, and a list of our hotkeys, once there is one

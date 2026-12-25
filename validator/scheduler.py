@@ -144,7 +144,8 @@ class Scheduler:
                 key=lambda c: c["right"] / max(1, c["answers"]))
 
     def tick(self) -> None:
-        news, everyone = self._fetch(), self.station.roster()
+        news = self._fetch()
+        everyone = [p for p in self.station.roster() if not p.get("on_subnet")]       # beside a subnet, its people get their rounds from there
         with self.db() as con:
             self._collect(con, news)
             self._expire(con)

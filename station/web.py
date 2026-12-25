@@ -82,14 +82,22 @@ PAGE_HEADERS = {
 
 def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: Path | None = BUILT,
              owner_key: str = "", trust_as_gold=None, earned_by=None, scheduler=None, open_doors: bool = False,
-             site: str = "") -> FastAPI:
+             site: str = "", subnet=None) -> FastAPI:
     """`built` holds the pages. Pass None for a server that only answers the app, with the pages hosted elsewhere.
     `earned_by` gives the tokens the chain holds for a hotkey, or None when we can't tell.
     `scheduler` is given when rounds come from this same process. It can say how a recording did, and take reports.
+    `subnet` is given when the server also has people on the subnet. Their rounds come from there, and so does what became of them.
     `open_doors` lets anyone start without an invitation, and lets AI learn from the speakers who say yes.
     `site` is the address people see, such as https://example.org. Without it nobody can sign in with a passkey."""
     owner = owner_only(owner_key)
     screens = SCREENS if drafts else CHECKED_SCREENS
+    earned_by = subnet.earned if subnet else earned_by
+
+    def judge(token: str) -> tuple:
+        """Who hands this person their rounds, if it's in this process, and what they call them."""
+        hotkey = station.on_subnet(token)
+        return (subnet and subnet.rounds, hotkey) if hotkey else (scheduler, station.id_of(token))
+
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     uploads, arrivals, sign_ins = Uploads(), Arrivals(), Arrivals(network=300, everyone=10_000)
     passkeys = Passkeys(station, site) if site else None
@@ -186,11 +194,12 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
                 keep = {"task_id", "language", "min_s", "max_s"} | ({"target"} if kind == "speak" else set())
                 s[kind]["task"] = {k: v for k, v in task.items() if k in keep} | {
                     "pictures": [scenes.svg(scenes.Scene(**p)) for p in task["pictures"]]}
-        if scheduler and s.get("listen"):
-            s["listen"]["waiting"] = scheduler.waiting_for(station.id_of(token), s["languages"])
+        rounds, who = judge(token)
+        if rounds and s.get("listen"):
+            s["listen"]["waiting"] = rounds.waiting_for(who, s["languages"])
         hotkey = s.pop("hotkey")
         s |= {"on_subnet": bool(hotkey), "earned": earned_by(hotkey) if earned_by and hotkey and s["step"] == "work" else None}
-        return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "tells": scheduler is not None,
+        return s | {"name": NAME, "language_names": LANGUAGES, "pay_note": pay_note, "tells": rounds is not None,
                     "passkeys": passkeys and passkeys.place, "teaches": learning is not None or bool(hotkey),
                     "version": SUBNET_CONSENT_VERSION if hotkey else CONSENT_VERSION, "screens": screens,
                     "draft_screens": [x for x in screens if x not in CHECKED_SCREENS], "spoken": [
@@ -226,7 +235,8 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     @app.get("/api/mine")
     def mine(token: Token):
         """Someone's own recordings and what became of them."""
-        known = scheduler.progress(station.id_of(token)) if scheduler else {}
+        rounds, who = judge(token)
+        known = rounds.progress(who) if rounds else {}
         return {"clips": [{"clip": c["clip"], "language": c["task"]["language"], "at": c["at"],
                            "picture": scenes.svg(scenes.Scene(**c["task"]["pictures"][c["task"]["target"]])),
                            **known.get(c["clip"], {"status": "waiting", "heard": 0, "found": 0})} for c in station.mine(token)]}
@@ -239,10 +249,11 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
     def report(token: Token, body: TaskOnly):
         """A listener says a recording shouldn't be here."""
         hidden = False
-        if scheduler:
-            person, task = station.id_of(token), station.listen_task(token, body.task_id)
-            hidden = scheduler.report(person, task)
-            station.cancel(person, task)
+        rounds, who = judge(token)
+        if rounds:
+            task = station.listen_task(token, body.task_id)
+            hidden = rounds.report(who, task)
+            station.cancel(station.id_of(token), task, subnet.me if subnet and rounds is subnet.rounds else "")
         return {"ok": True, "hidden": hidden}
 
     @app.post("/api/clip/{task_id}")
@@ -309,7 +320,11 @@ def make_app(station: Station, pay_note: str = "", drafts: bool = False, built: 
         return {"ok": True}
 
     # ------------------------------------------------- the owner, and AI that learns. AI gets no vote and no pay
-    add_control(app, station, scheduler, learning, owner, trust_as_gold)
+    add_control(app, station, scheduler, learning, owner, trust_as_gold, subnet)
+    if subnet:
+        @app.get("/api/subnet")
+        def on_chain():
+            return subnet.status()
     if learning:
         add_school(app, learning, owner)
 

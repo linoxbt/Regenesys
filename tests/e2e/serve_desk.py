@@ -14,7 +14,7 @@ from test_learn import School  # noqa: E402
 from test_open import KEY  # noqa: E402
 
 from station.web import make_app  # noqa: E402
-from validator.scheduler import new_id  # noqa: E402
+from validator.scheduler import Scheduler, new_id  # noqa: E402
 
 w = School(Path(tempfile.mkdtemp(prefix="desk-")))
 w.t = time.time()
@@ -26,6 +26,26 @@ with w.s.db() as con:
     con.execute("INSERT INTO reports VALUES(?,?,?)", (bad, new_id(), w.t))
     con.execute("UPDATE clips SET held=1 WHERE id=?", (bad,))
 w.team("Simulated team A", "yor")
+
+
+class MadeUpSubnet:
+    """What station/subnet.py tells the control page. No chain is behind it."""
+    me, rounds = "5" + "V" * 47, Scheduler(Path(tempfile.mkdtemp(prefix="desk-subnet-")), None)
+
+    def earned(self, hotkey: str) -> None:
+        return None
+
+    def new_place(self) -> str:
+        return "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"
+
+    def status(self) -> dict:
+        return {"network": "local", "netuid": 2, "block": 900, "validator": self.me, "people": 3,
+                "pay": {"epoch": 4, "at": "2026-12-25T10:14:44Z", "burned": 1.0, "clips": 2, "seen": 4}}
+
+    def for_owner(self) -> dict:
+        return {**self.status(), "payer": "5" + "P" * 47, "payer_has": 0.012, "validator_ready": True, "validator_joined": True, "places": 4, "places_ready": 3}
+
+
 print(a, flush=True)      # the key of a simulated speaker with many recordings
-uvicorn.run(make_app(w.station, scheduler=w.s, open_doors=True, owner_key=KEY, trust_as_gold=w.s.trust_as_gold, site=f"http://localhost:{sys.argv[1]}"),
+uvicorn.run(make_app(w.station, scheduler=w.s, open_doors=True, owner_key=KEY, trust_as_gold=w.s.trust_as_gold, subnet=MadeUpSubnet(), site=f"http://localhost:{sys.argv[1]}"),
             port=int(sys.argv[1]), access_log=False, log_level="error")

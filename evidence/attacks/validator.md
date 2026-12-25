@@ -22,7 +22,7 @@
 | Lower the pass mark | Yes: the rules are the ones in this code, and all of them are written down fails |
 | Check listeners less often | Yes: the rules are the ones in this code, and all of them are written down fails |
 | Leave the rules out | Yes: the rules are the ones in this code, and all of them are written down fails |
-| Call a simulated run real | Yes: the run says which network it was on, and calls the private one simulated fails |
+| Call a simulated run real | Yes: the rates are the ones our published test measured fails |
 | Change a published file and hope nobody looks | Yes: every file follows from the one before it fails |
 | Invent votes, and redo everything that follows | **No** |
 | Say a speaker whose clip passed had deleted everything | **No** |

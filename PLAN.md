@@ -17,6 +17,8 @@ About 6 hours a day, which is a guess until the owner confirms it. That makes ro
 
 **Changed 24 December:** the owner asked for the app to start before Gate 1, with the 20-clip rule unchanged. The app and its server came forward. The owner then asked for the app's look and logo, which are done. Later that day the owner took the public site off hold too, so it came forward and is live. On the same day the owner said yes to building the subnet on a local chain before Gate 1. Testnet, spending and the 20-clip pass rule still wait.
 
+**Changed 25 December:** the owner brought testnet forward, before the 20-clip test, using free test tokens. The test and its pass rule haven't changed. Until it sets a language's rate, the validator burns every token. Mainnet stays closed.
+
 ## The core, on a local chain
 
 | Phase | What gets built | Done when |
@@ -24,7 +26,7 @@ About 6 hours a day, which is a guess until the owner confirms it. That makes ro
 | **0. Set up** | Chain, SDK, checks, facts | `scripts/chain_check.py` passes here and on GitHub |
 | **1. Risky part** | The 20-clip test. Needs real speakers, so it runs alongside | **Gate 1:** the owner decides |
 | **2. Core** | Miner and validator as separate programs with signed messages. Votes to points, points to weights. Evidence files | **Gate 2:** a full round on the local chain with scripted people. `scripts/local_round.py` |
-| **3. Full loop** | The phone app on top of the miner, two languages, whole rounds on the local chain | `scripts/local_round.py --phones` passes here and on GitHub. **Testnet waits for Gate 1 and the owner's yes.** Gate 3 also needs real people on their own phones |
+| **3. Full loop** | The phone app on top of the miner, two languages, whole rounds on the local chain | `scripts/local_round.py --phones` passes here and on GitHub. The owner opened testnet on 25 December, before Gate 1. Gate 3 also needs real people on their own phones |
 | **4. Numbers** | Many rounds, every attack in section 8.4, a dead station, restarts, duplicate uploads | Every result published, bad ones included: `evidence/attacks/`. `scripts/local_round.py --hard` passes here and on GitHub |
 | **5. Feel real** | The site shows the subnet's own evidence, labelled as simulated until people take part | Built: the `/run` page and the real attack results. Still to do: watch a first-time visitor use it |
 | **6. Audit** | Every issue a hard review found | Each one fixed with a test, or listed as waiting on people, money or the owner: `docs/AUDIT.md` |

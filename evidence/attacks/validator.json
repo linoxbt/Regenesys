@@ -155,7 +155,6 @@
    "lie": "Call a simulated run real",
    "caught": true,
    "by": [
-    "The run says which network it was on, and calls the private one simulated",
     "The rates are the ones our published test measured"
    ],
    "expected": true

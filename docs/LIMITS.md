@@ -24,6 +24,8 @@
 - **Sealing hides what is said, not that it's said.** Everything between our programs is encrypted, but someone on the network can still see which servers talk, when, and how much.
 - **Second panels need ten trusted listeners** for a language. With fewer, no second panel is drawn, so that check on cheats is off.
 - **A station trusts the validators its owner names,** and they hear its people's voices. We name only our own.
+- **We hold the keys of everyone on the test subnet.** People need no wallet that way, but it means the chain shows one operator, not many independent people. It would have to change before real money.
+- **A record that says "testnet" is only the validator's word** until someone compares its weights with the chain. `make verify` doesn't do that yet.
 - **The chain pays again and again on the same weights** until new ones replace them, so a round that stays up longer pays more tokens. Shares within a round are right.
 - **A debt can be dodged with a new hotkey.** Points owed after a failed second panel stay with the old one.
 - **The record names hotkeys,** so someone's votes can be linked to each other. The subnet's consent text says so, but no lawyer or native speaker has checked it.
