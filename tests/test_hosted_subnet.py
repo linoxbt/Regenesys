@@ -1,6 +1,8 @@
 """The hosted server's side of the subnet, without a chain. scripts/hosted_round.py runs it on a real private one."""
 from __future__ import annotations
 
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -178,3 +180,26 @@ def test_only_the_owner_can_bring_out_the_validators_record(station, subnet, tmp
         assert refused.status_code != 200 and "00000" not in refused.text
     files = client.get("/api/owner/record", headers=owner).json()
     assert list(files) == ["00000-start.json"] and files["00000-start.json"] == (subnet.record / "00000-start.json").read_text()
+
+
+@pytest.mark.parametrize("on_stop", ["time.sleep(0.5); os._exit(0)", "None"], ids=["finishing something", "stuck"])
+def test_the_server_never_leaves_its_validator_running(subnet, on_stop):
+    subnet.program = subprocess.Popen([sys.executable, "-c", f"""import os, signal, time
+signal.signal(signal.SIGTERM, lambda *_: [{on_stop.replace(";", ",")}])
+print("ready", flush=True)
+while True: time.sleep(0.1)"""], stdout=subprocess.PIPE)
+    subnet.program.stdout.readline()
+    subnet.close(patience=3 if "sleep" in on_stop else 0.3)
+    assert subnet.program.returncode == (0 if "sleep" in on_stop else -9)
+
+
+def test_no_validator_starts_once_the_server_is_stopping(subnet, monkeypatch):
+    started = []
+    monkeypatch.setattr("station.subnet.subprocess.Popen", lambda *a, **k: started.append(a))
+
+    def look():         # the server is told to stop just as the validator is about to start
+        subnet.close()
+        return SimpleNamespace(members={subnet.me: None})
+    monkeypatch.setattr(subnet.graph, "get", look)
+    subnet._keep_validator()
+    assert not started

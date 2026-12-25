@@ -46,7 +46,7 @@ class Subnet:
         self.rounds = Scheduler(self.folder / "validator", None, now=now)       # the validator's own record. It does the work, we read it
         self.chain = None
         self.graph = Watcher(self._look, every=5 if network == "local" else 60)
-        self.stop, self.program, self.balance = threading.Event(), None, None
+        self.stop, self.starting, self.program, self.balance = threading.Event(), threading.Lock(), None, None
 
     def _look(self):
         self.chain = self.chain or connect(self.network, self.netuid, self.most)
@@ -169,18 +169,29 @@ class Subnet:
             if graph is None or self.me not in graph.members:       # not on the subnet yet
                 self.stop.wait(5 if self.network == "local" else EVERY_S)
                 continue
-            self.program = subprocess.Popen(
-                [sys.executable, "-m", "validator", "run", "--network", self.network, "--netuid", str(self.netuid), "--wallet", VALIDATOR,
-                 "--wallet-path", str(self.wallets), "--evidence", str(self.record), *self.extra],
-                cwd=ROOT, env={**os.environ, "REGENESYS_VALIDATOR_DATA": str(self.rounds.folder)})
+            with self.starting:
+                if self.stop.is_set():
+                    return
+                self.program = subprocess.Popen(
+                    [sys.executable, "-m", "validator", "run", "--network", self.network, "--netuid", str(self.netuid), "--wallet", VALIDATOR,
+                     "--wallet-path", str(self.wallets), "--evidence", str(self.record), *self.extra],
+                    cwd=ROOT, env={**os.environ, "REGENESYS_VALIDATOR_DATA": str(self.rounds.folder)})
             self.program.wait()
             logging.warning("The validator stopped and will be started again")
             self.stop.wait(15)
 
-    def close(self) -> None:
+    def close(self, patience: float = 10) -> None:
+        """Returns once the validator has gone. It may finish what it's doing, but not for ever: it carries on from its own record."""
         self.stop.set()
-        if self.program and self.program.poll() is None:
-            self.program.terminate()
+        with self.starting:         # so none can start behind our back
+            program = self.program
+        if program and program.poll() is None:
+            program.terminate()
+            try:
+                program.wait(patience)
+            except subprocess.TimeoutExpired:
+                program.kill()
+                program.wait()
 
     # ------------------------------------------------------------ what it says
 

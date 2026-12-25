@@ -2,6 +2,11 @@
 
 Newest first. AI coding tools wrote most of the code and docs, under the owner's direction.
 
+## 25 December 2026: the repo is public, and two faults its checks found
+
+- **A test asked too early.** The hosted round looked for a scripted speaker's recordings before that speaker had agreed to take part. The server rightly refused. The test now waits. Its pass rule is the same
+- **A stopping server didn't wait for its validator.** The validator could run on for a moment by itself. The server now waits up to 10 seconds, then ends it, and none can start while the server is stopping: `test_the_server_never_leaves_its_validator_running`, `test_no_validator_starts_once_the_server_is_stopping`
+
 ## 25 December 2026: a list to choose from, and testnet
 
 The owner asked for two things: let listeners browse, and connect the chain, using the test tokens claimed the day before. That opens testnet before the 20-clip test. The test and its pass rule are unchanged.
