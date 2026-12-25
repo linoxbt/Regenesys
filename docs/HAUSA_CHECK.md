@@ -243,7 +243,7 @@ The most important part. It has to mean the same as the English.
 | Who gets paid | Wa ake biya | |
 | Speakers | Masu magana | |
 | Listeners | Masu sauraro | |
-| The plan for testnet, where rewards have no cash value. Not running there yet. | Shirin testnet ne, inda lada ba shi da darajar kuɗi. Bai fara aiki a can ba tukuna. | |
+| The plan for testnet, where rewards have no cash value. Our validator runs there, but there's no pay yet. | Shirin testnet ne, inda lada ba shi da darajar kuɗi. Mai tantancewarmu yana aiki a can, amma babu biyan kuɗi tukuna. | |
 | See it on a private chain | Duba shi a sarkar sirri | |
 | What sets the rate? | Me yake ƙayyade kuɗin? | |
 | How far people beat the best AI in that language. If AI catches up, the rate drops to zero. | Yadda mutane suka fi AI mafi kyau a wannan harshe. Idan AI ta kamo su, kuɗin zai koma sifili. | |
@@ -333,7 +333,7 @@ The most important part. It has to mean the same as the English.
 | Hand out rounds, count votes and set the pay. | Suna raba zagaye, su ƙirga ƙuri'u, su tsara lada. | |
 | The chain | Sarƙar | |
 | Pays what the votes earned. | Tana biyan abin da ƙuri'u suka samu. | |
-| On a private chain for now, with one validator: ours. | A yanzu a kan sarƙa ta sirri, da mai tantancewa ɗaya: namu. | |
+| On Bittensor's test network as subnet 782, with one validator: ours. | A kan hanyar gwaji ta Bittensor, subnet 782, da mai tantancewa ɗaya: namu. | |
 | Your voice is yours | Muryarku taku ce | |
 | You agree first | Ku fara yarda | |
 | No names | Babu sunaye | |
@@ -353,14 +353,14 @@ The most important part. It has to mean the same as the English.
 | First test with Eggon speakers | Gwajin farko da masu magana da Eggon | |
 | Next | Na gaba | |
 | Bittensor's test network | Hanyar gwaji ta Bittensor | |
-| After that test | Bayan wannan gwajin | |
+| Subnet 782 is up, with no pay yet | Subnet 782 yana aiki, babu biyan kuɗi tukuna | |
 | Questions | Tambayoyi | |
 | Am I talking to an AI? | Shin da AI nake magana? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | A'a. Wasu mutane ne suke saurare su yanke ko sautinku ya ƙirgu. AI za ta iya sarrafa wasu sauti don mu auna yadda take fahimta, amma ba ta taɓa yanke ko sauti ya ci ba. | |
 | Which languages can I speak? | Waɗanne harsuna zan iya magana da su? | |
 | Can I join now? | Zan iya shiga yanzu? | |
 | Is the pay real money? | Ladan kuɗi ne na gaske? | |
-| No. Test tokens have no cash value, and we aren't on a public network yet. | A'a. Alamun gwaji ba su da darajar kuɗi, kuma har yanzu ba mu kan hanyar sadarwa ta jama'a. | |
+| No. Test tokens have no cash value. We're on Bittensor's test network, but there's no pay yet. | A'a. Alamun gwaji ba su da darajar kuɗi. Muna kan hanyar gwaji ta Bittensor, amma babu biyan kuɗi tukuna. | |
 | What if my dialect is different? | Idan karin harshena dabam ne fa? | |
 | A good clip can fail because the listeners speak another dialect. We haven't solved that yet. | Sauti mai kyau zai iya faɗuwa saboda masu sauraro suna da wani karin harshe. Ba mu warware wannan ba tukuna. | |
 | Could someone use a machine voice? | Wani zai iya amfani da muryar inji? | |

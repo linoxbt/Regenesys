@@ -49,6 +49,7 @@ def test_the_site_never_sends_a_voice_anywhere():
 def test_the_site_says_what_the_money_is_worth_and_that_it_is_not_live():
     foot = SITE[SITE.index("const foot"):SITE.index("const head")]
     assert "Prototype" in foot and "no cash value" in foot
+    assert "no pay yet" in PAGES["how"] and "Subnet 782 is up, with no pay yet" in PAGES["index"]
     assert "No results from real people yet" in PAGES["results"]
     assert "Simulated, with no real people" in PAGES["cheat"] and "Simulated, with no real people" in PAGES["index"]
 
@@ -154,8 +155,10 @@ def test_every_figure_on_the_home_page_has_a_source():
     assert "One clip in five is a test" in home and scheduler.GOLD_SHARE == 0.2
     assert "About 15 in 100 passed clips" in home and scheduler.AUDIT_SHARE == 0.15
     assert "that language stops paying" in home and language_gap(190, 200, 190, 200) == 0
+    runs = [json.loads(f.read_text()) for f in (ROOT / "evidence/runs").glob("*/00000-start.json")]
+    assert "as subnet 782" in home and [r["netuid"] for r in runs if r["network"] == "test"] == [782]
     # a new number needs a source here first
-    assert set(re.findall(r"\d[\d,.]*\d|\d", home)) == {"270,000", "6.5", "836", "5", "20", "7", "60", "40", "15", "100", "3", "10", "18"}
+    assert set(re.findall(r"\d[\d,.]*\d|\d", home)) == {"270,000", "6.5", "836", "5", "20", "7", "60", "40", "15", "100", "3", "10", "18", "782"}
 
 
 def test_anyone_can_start_speaking_from_every_page_in_any_language_we_take():
@@ -169,7 +172,7 @@ def test_anyone_can_start_speaking_from_every_page_in_any_language_we_take():
 def test_the_home_page_says_what_is_not_done_yet():
     home = PAGES["index"]
     for said in ("only simulated people have used the app", "Example figures, not measurements", "still looking for our first customer",
-                 "with one validator: ours", "we can't detect it yet", "aren't on a public network yet"):
+                 "with one validator: ours", "we can't detect it yet", "test network, but there's no pay yet"):
         assert said in home, said
     done, waiting = home.split('state-of">')[1].split("</ul>")[0].split("First test with Eggon speakers")
-    assert done.count('class="done"') == 3 and 'class="done"' not in waiting
+    assert done.count('class="done"') == 4 and 'class="done"' not in waiting

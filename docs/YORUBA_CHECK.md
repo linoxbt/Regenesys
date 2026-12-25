@@ -241,7 +241,7 @@ The most important part. It has to mean the same as the English.
 | Who gets paid | Ta ló ń gba owó | |
 | Speakers | Àwọn tó ń sọ̀rọ̀ | |
 | Listeners | Àwọn tó ń gbọ́ | |
-| The plan for testnet, where rewards have no cash value. Not running there yet. | Ètò fún testnet nìyí, níbi tí èrè kò ti ní iye owó kankan. Kò tíì bẹ̀rẹ̀ níbẹ̀. | |
+| The plan for testnet, where rewards have no cash value. Our validator runs there, but there's no pay yet. | Ètò fún testnet nìyí, níbi tí èrè kò ti ní iye owó kankan. Olùfọwọ́sí wa ń ṣiṣẹ́ níbẹ̀, ṣùgbọ́n kò sí owó síbẹ̀. | |
 | See it on a private chain | Wò ó lórí ẹ̀wọ̀n àdáni | |
 | What sets the rate? | Kí ló ń pinnu iye owó? | |
 | How far people beat the best AI in that language. If AI catches up, the rate drops to zero. | Bí èèyàn ṣe ta AI tó dára jù yọ tó nínú èdè yẹn. Bí AI bá bá wọn dọ́gba, iye owó yóò di òdo. | |
@@ -331,7 +331,7 @@ The most important part. It has to mean the same as the English.
 | Hand out rounds, count votes and set the pay. | Wọ́n ń pín ìpele, wọ́n ń ka ìbò, wọ́n sì ń pinnu èrè. | |
 | The chain | Ẹ̀wọ̀n náà | |
 | Pays what the votes earned. | Ó ń san ohun tí ìbò mú wá. | |
-| On a private chain for now, with one validator: ours. | Lórí ẹ̀wọ̀n àdáni fún ìsinsìnyí, pẹ̀lú olùfọwọ́sí kan: tiwa. | |
+| On Bittensor's test network as subnet 782, with one validator: ours. | Lórí nẹ́tíwọ́ọ̀kì ìdánwò Bittensor, subnet 782, pẹ̀lú olùfọwọ́sí kan: tiwa. | |
 | Your voice is yours | Tiyín ni ohùn yín | |
 | You agree first | Ẹ kọ́kọ́ gbà | |
 | No names | Kò sí orúkọ | |
@@ -351,14 +351,14 @@ The most important part. It has to mean the same as the English.
 | First test with Eggon speakers | Ìdánwò àkọ́kọ́ pẹ̀lú àwọn tó ń sọ Eggon | |
 | Next | Èyí tó kàn | |
 | Bittensor's test network | Nẹ́tíwọ́ọ̀kì ìdánwò Bittensor | |
-| After that test | Lẹ́yìn ìdánwò yẹn | |
+| Subnet 782 is up, with no pay yet | Subnet 782 ti ń ṣiṣẹ́, kò sí owó síbẹ̀ | |
 | Questions | Àwọn ìbéèrè | |
 | Am I talking to an AI? | Ṣé AI ni mò ń bá sọ̀rọ̀? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | Rárá. Àwọn èèyàn mìíràn ló ń gbọ́, tí wọ́n sì ń pinnu bóyá ohùn yín kà. AI lè ṣiṣẹ́ lórí àwọn ohùn kan kí a lè wọn bó ṣe yé e tó, ṣùgbọ́n kì í pinnu bóyá ohùn kan yege. | |
 | Which languages can I speak? | Èdè wo ni mo lè sọ? | |
 | Can I join now? | Ṣé mo lè dara pọ̀ báyìí? | |
 | Is the pay real money? | Ṣé owó gidi ni èrè náà? | |
-| No. Test tokens have no cash value, and we aren't on a public network yet. | Rárá. Tókìnnì ìdánwò kò ní iye owó kankan, a kò sì tíì wà lórí nẹ́tíwọ́ọ̀kì gbogbo èèyàn. | |
+| No. Test tokens have no cash value. We're on Bittensor's test network, but there's no pay yet. | Rárá. Tókìnnì ìdánwò kò ní iye owó kankan. A wà lórí nẹ́tíwọ́ọ̀kì ìdánwò Bittensor, ṣùgbọ́n kò sí owó síbẹ̀. | |
 | What if my dialect is different? | Bí ẹ̀ka èdè mi bá yàtọ̀ ńkọ́? | |
 | A good clip can fail because the listeners speak another dialect. We haven't solved that yet. | Ohùn tó dára lè kùnà nítorí pé àwọn olùgbọ́ ń sọ ẹ̀ka èdè mìíràn. A kò tíì yanjú ìyẹn. | |
 | Could someone use a machine voice? | Ṣé ẹnì kan lè lo ohùn ẹ̀rọ? | |

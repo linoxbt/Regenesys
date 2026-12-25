@@ -241,7 +241,7 @@ The most important part. It has to mean the same as the English.
 | Who gets paid | Qui est payé | |
 | Speakers | Ceux qui parlent | |
 | Listeners | Ceux qui écoutent | |
-| The plan for testnet, where rewards have no cash value. Not running there yet. | Prévu pour le réseau de test, où les récompenses n'ont aucune valeur monétaire. Pas encore en service. | |
+| The plan for testnet, where rewards have no cash value. Our validator runs there, but there's no pay yet. | Prévu pour le réseau de test, où les récompenses n'ont aucune valeur monétaire. Notre validateur y fonctionne, mais il n'y a pas encore de paiement. | |
 | See it on a private chain | Voir sur une chaîne privée | |
 | What sets the rate? | Qu'est-ce qui fixe le tarif ? | |
 | How far people beat the best AI in that language. If AI catches up, the rate drops to zero. | L'avance des humains sur la meilleure IA dans cette langue. Si l'IA les rattrape, le tarif tombe à zéro. | |
@@ -331,7 +331,7 @@ The most important part. It has to mean the same as the English.
 | Hand out rounds, count votes and set the pay. | Ils distribuent les manches, comptent les votes et fixent la paie. | |
 | The chain | La chaîne | |
 | Pays what the votes earned. | Elle paie ce que les votes ont fait gagner. | |
-| On a private chain for now, with one validator: ours. | Pour l'instant sur une chaîne privée, avec un seul validateur : le nôtre. | |
+| On Bittensor's test network as subnet 782, with one validator: ours. | Sur le réseau de test de Bittensor, subnet 782, avec un seul validateur : le nôtre. | |
 | Your voice is yours | Votre voix vous appartient | |
 | You agree first | Vous acceptez d'abord | |
 | No names | Pas de noms | |
@@ -351,14 +351,14 @@ The most important part. It has to mean the same as the English.
 | First test with Eggon speakers | Premier test avec des personnes parlant eggon | |
 | Next | Ensuite | |
 | Bittensor's test network | Le réseau de test de Bittensor | |
-| After that test | Après ce test | |
+| Subnet 782 is up, with no pay yet | Le subnet 782 est en service, sans paiement pour l'instant | |
 | Questions | Questions | |
 | Am I talking to an AI? | Est-ce que je parle à une IA ? | |
 | No. Other people listen and decide whether your clip counts. AI may process some recordings so we can measure how much it understands, but it never decides whether a clip passes. | Non. D'autres personnes écoutent et décident si votre extrait compte. Une IA peut traiter certains enregistrements pour que nous mesurions ce qu'elle comprend, mais elle ne décide jamais si un extrait est accepté. | |
 | Which languages can I speak? | Quelles langues puis-je parler ? | |
 | Can I join now? | Puis-je participer maintenant ? | |
 | Is the pay real money? | La paie est-elle de l'argent réel ? | |
-| No. Test tokens have no cash value, and we aren't on a public network yet. | Non. Les jetons de test n'ont aucune valeur monétaire, et nous ne sommes pas encore sur un réseau public. | |
+| No. Test tokens have no cash value. We're on Bittensor's test network, but there's no pay yet. | Non. Les jetons de test n'ont aucune valeur monétaire. Nous sommes sur le réseau de test de Bittensor, mais il n'y a pas encore de paiement. | |
 | What if my dialect is different? | Et si mon dialecte est différent ? | |
 | A good clip can fail because the listeners speak another dialect. We haven't solved that yet. | Un bon extrait peut échouer parce que les personnes qui écoutent parlent un autre dialecte. Nous n'avons pas encore résolu cela. | |
 | Could someone use a machine voice? | Peut-on utiliser une voix de machine ? | |
